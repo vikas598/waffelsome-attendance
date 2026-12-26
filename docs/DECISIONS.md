@@ -20,3 +20,4 @@ Business decisions are in SRS section 10. This file records technical choices. A
 | 2026-12-26 | Shift is optional at approval. Blank uses the outlet's shift, else the default shift policy, which the admin creates first. No default is seeded | An employee-level shift on everyone would stop outlet shifts from ever applying |
 | 2026-12-26 | Indian phone numbers only: 10 digits, or `+91` and 10 digits, stored as `+91` form. Other countries are refused | Staff type their number as they normally would |
 | 2026-12-26 | Passwords need at least 8 characters, including one letter and one number | The SRS sets no rule; chosen by the project owner |
+| 2026-12-26 | Employee codes are numbered automatically at approval: `WF001`, `WF002`, and so on. Never edited or reused | Nothing extra on the approval form and no duplicates |
