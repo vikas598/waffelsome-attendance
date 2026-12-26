@@ -19,9 +19,7 @@
       "Bash(git reset *)",
       "Bash(git clean *)",
       "Bash(rm *)",
-      "Bash(alembic downgrade *)",
-      "Bash(docker compose down *)",
-      "Bash(docker volume *)"
+      "Bash(alembic downgrade *)"
     ],
     "deny": [
       "Read(.env)",
