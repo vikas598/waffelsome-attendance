@@ -1,0 +1,11 @@
+.env
+.env.local
+.env.production
+secrets/
+.claude/settings.local.json
+CLAUDE.local.md
+__pycache__/
+.venv/
+.pytest_cache/
+node_modules/
+dist/
