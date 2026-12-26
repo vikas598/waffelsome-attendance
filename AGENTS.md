@@ -68,6 +68,7 @@ Created in Phase 1. Correct this list if any command changes.
 | Task | Command |
 | --- | --- |
 | Apply migrations | `cd backend && uv run alembic upgrade head` |
+| Create the first admin | `cd backend && uv run python -m app.cli create-admin` |
 | Run backend | `cd backend && uv run uvicorn app.main:app --reload` |
 | Test backend | `cd backend && uv run pytest` |
 | Run frontend | `cd frontend && npm run dev` |

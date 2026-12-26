@@ -22,3 +22,13 @@ Business decisions are in SRS section 10. This file records technical choices. A
 | 2026-12-26 | Passwords need at least 8 characters, including one letter and one number | The SRS sets no rule; chosen by the project owner |
 | 2026-12-26 | Employee codes are numbered automatically at approval: `WF001`, `WF002`, and so on. Never edited or reused | Nothing extra on the approval form and no duplicates |
 | 2026-12-26 | A password reset by an admin must be changed at next login | The admin knows the temporary password, so it should not stay usable |
+| 2026-12-26 | Any account can log in to see its status; only active employees use employee routes. A wrong phone and a wrong password give the same error | People need to know why they are waiting; errors should not reveal who is registered |
+| 2026-12-26 | The admin types the temporary password. An admin added by an admin must change theirs; the first admin need not | The first admin chose their own password at the setup command |
+| 2026-12-26 | "Edit employee" changes name and phone only | Outlet, shift and salary have their own dated actions |
+| 2026-12-26 | Deactivating records today as the leaving date. Reactivating clears it and is refused if the number is now used elsewhere. A rejected account stays rejected | Keeps one live account per number and an honest history |
+| 2026-12-26 | Transfers, shift changes, salary changes and temporary cover start today or later; only the joining date may be in the past. "Today" is the 5 AM attendance day | Past days must not change silently |
+| 2026-12-26 | A new transfer, shift or salary change replaces anything scheduled from that date on. Temporary cover never replaces: overlapping cover is refused | A later, separate cover should not disappear because an earlier one was added |
+| 2026-12-26 | The first salary takes effect from the joining date, with the reason "Initial salary" | Every payable day has a salary |
+| 2026-12-26 | An outlet with employees can be deactivated; the form shows how many are assigned | Closing an outlet must not be blocked by history |
+| 2026-12-26 | The first shift policy becomes the default. The default can be moved, not removed | A blank shift always has a fallback |
+| 2026-12-26 | Access token held in memory; refresh cookie limited to `/api/v1/auth`. Changing or resetting a password ends other sessions through `token_version` | Scripts cannot read the refresh token, and a reset takes effect at once |

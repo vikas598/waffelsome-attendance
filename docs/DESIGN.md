@@ -72,7 +72,7 @@ Support tables · app\_settings, notifications, audit\_logs, sheet\_sync\_jobs
 
 | Table | Key columns | Purpose |
 | --- | --- | --- |
-| `users` | phone, password\_hash, role, status, token\_version | Login for employees and admins |
+| `users` | phone, password\_hash, role, status, token\_version, failed\_login\_count, locked\_until, must\_change\_password | Login for employees and admins |
 | `employee_profiles` | user\_id, employee\_code, joining\_date, left\_on | Created when an admin approves an account |
 | `outlets` | name, address, latitude, longitude, radius\_m, shift\_policy\_id, is\_active, created\_by | Entered by admin; empty at launch |
 | `shift_policies` | name, required\_minutes, red\_below\_pct, is\_default | 8-hour, 10-hour and other shifts |
@@ -209,6 +209,20 @@ Every error returns `{"code": "...", "message": "..."}`, with extra fields where
 | `OUTLET_LEAVE_LIMIT` | 409 | Returns the full dates; admin can resend with a reason |
 | `LEAVE_OVERLAP` | 409 | Dates overlap another pending or approved request |
 | `MONTH_FINALIZED` | 409 | Change affects a locked month |
+| `NOT_AUTHENTICATED` | 401 | No token, or it is expired or no longer valid |
+| `INVALID_CREDENTIALS` | 401, 422 | Wrong phone or password at login; wrong or reused password at change |
+| `ACCOUNT_LOCKED` | 429 | Five wrong passwords. Returns `retry_after_seconds` |
+| `PASSWORD_CHANGE_REQUIRED` | 403 | A temporary password has not been replaced yet |
+| `FORBIDDEN` | 403 | The route belongs to the other role |
+| `PHONE_IN_USE` | 409 | A pending, active or suspended account has the number |
+| `OUTLET_NAME_IN_USE` | 409 | Another outlet has the name, ignoring case |
+| `SHIFT_NAME_IN_USE` | 409 | Another shift policy has the name |
+| `NO_SHIFT_POLICY` | 409 | Approval with no shift chosen, none on the outlet and no default |
+| `INVALID_STATUS_CHANGE` | 409 | The action does not fit the account's status or current assignment |
+| `INVALID_DATE` | 422 | A change that would reach into the past, or cover that already started |
+| `ASSIGNMENT_OVERLAP` | 409 | Temporary cover already exists on some of those dates |
+
+Invalid input returns `VALIDATION_ERROR` (422) with a `fields` list.
 
 ## Project structure
 
