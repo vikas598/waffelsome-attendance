@@ -220,6 +220,7 @@ function Approval({ employee, outlets, shifts, change }: Props) {
 function OutletSection({ employee, outlets, change }: Props) {
   const transfer = useAction();
   const cover = useAction();
+  const removal = useAction();
   const [to, setTo] = useState("");
   const [from, setFrom] = useState(employee.today);
   const [at, setAt] = useState("");
@@ -239,9 +240,9 @@ function OutletSection({ employee, outlets, change }: Props) {
               <button
                 type="button"
                 className="ml-3 min-h-9 text-bad underline"
-                disabled={cover.busy}
+                disabled={removal.busy}
                 onClick={() =>
-                  void cover.run(() =>
+                  void removal.run(() =>
                     change(`/admin/temporary-assignments/${row.id}`, undefined, "DELETE"),
                   )
                 }
@@ -252,7 +253,7 @@ function OutletSection({ employee, outlets, change }: Props) {
           </li>
         ))}
       </ul>
-      <Notice error={transfer.error || cover.error} done={transfer.done || cover.done} />
+      <Notice error={removal.error} />
       <Fold summary="Transfer to another outlet">
         <form
           className="space-y-3"
@@ -273,6 +274,7 @@ function OutletSection({ employee, outlets, change }: Props) {
             onChange={(e) => setFrom(e.target.value)}
           />
           <p className="text-sm">This replaces any transfer planned from that date on.</p>
+          <Notice error={transfer.error} done={transfer.done} />
           <Button type="submit" disabled={transfer.busy}>
             Transfer
           </Button>
@@ -310,6 +312,7 @@ function OutletSection({ employee, outlets, change }: Props) {
             value={end}
             onChange={(e) => setEnd(e.target.value)}
           />
+          <Notice error={cover.error} done={cover.done} />
           <Button type="submit" disabled={cover.busy}>
             Add cover
           </Button>
@@ -444,7 +447,6 @@ function AccountSection({ employee, change }: Props) {
 
   return (
     <Section title="Account">
-      <Notice error={details.error || password.error} done={details.done || password.done} />
       <Fold summary="Edit name or phone">
         <form
           className="space-y-3"
@@ -461,6 +463,7 @@ function AccountSection({ employee, change }: Props) {
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
           />
+          <Notice error={details.error} done={details.done} />
           <Button type="submit" disabled={details.busy}>
             Save details
           </Button>
@@ -484,6 +487,7 @@ function AccountSection({ employee, change }: Props) {
             value={temporary}
             onChange={(e) => setTemporary(e.target.value)}
           />
+          <Notice error={password.error} done={password.done} />
           <Button type="submit" disabled={password.busy}>
             Reset password
           </Button>

@@ -50,7 +50,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     void start();
   }, [start]);
 
-  const useToken = async ({ access_token }: Token) => {
+  const applyToken = async ({ access_token }: Token) => {
     setAccessToken(access_token);
     await reload();
   };
@@ -59,14 +59,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     me,
     reload,
     signIn: async (phone, password) =>
-      useToken(await api<Token>("/auth/login", { method: "POST", body: { phone, password } })),
+      applyToken(await api<Token>("/auth/login", { method: "POST", body: { phone, password } })),
     signOut: async () => {
       await api("/auth/logout", { method: "POST" });
       setAccessToken(null);
       setMe(null);
     },
     changePassword: async (current, next) =>
-      useToken(
+      applyToken(
         await api<Token>("/auth/change-password", {
           method: "POST",
           body: { current_password: current, new_password: next },
