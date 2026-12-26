@@ -3,16 +3,18 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from app.core.config import get_jwt_secret
 from app.core.database import get_engine
 from app.core.errors import register_error_handlers
-from app.routers import health
+from app.routers import auth, health, me
 
 API_PREFIX = "/api/v1"
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    # Fail at startup if DATABASE_URL is missing. This does not open a connection.
+    # Fail at startup if a required setting is missing. This does not open a connection.
+    get_jwt_secret()
     engine = get_engine()
     yield
     engine.dispose()
@@ -21,7 +23,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 def create_app() -> FastAPI:
     app = FastAPI(title="Wafflesome attendance", lifespan=lifespan)
     register_error_handlers(app)
-    app.include_router(health.router, prefix=API_PREFIX)
+    for module in (health, auth, me):
+        app.include_router(module.router, prefix=API_PREFIX)
     return app
 
 

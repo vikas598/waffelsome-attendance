@@ -37,7 +37,10 @@ async def _handle_app_error(request: Request, exc: AppError) -> JSONResponse:
 async def _handle_validation_error(request: Request, exc: RequestValidationError) -> JSONResponse:
     # Report where and why, never the submitted value: it may be a password or a location.
     fields = [
-        {"field": ".".join(str(part) for part in error["loc"]), "message": error["msg"]}
+        {
+            "field": ".".join(str(part) for part in error["loc"]),
+            "message": error["msg"].removeprefix("Value error, "),
+        }
         for error in exc.errors()
     ]
     return _response(422, "VALIDATION_ERROR", "Some fields are missing or invalid.", fields=fields)

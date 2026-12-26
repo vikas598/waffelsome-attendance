@@ -24,5 +24,6 @@ def get_engine() -> Engine:
 
 
 def get_session() -> Iterator[Session]:
-    with Session(get_engine()) as session:
+    # Services commit once per action, so an action and its audit entry succeed or fail together.
+    with Session(get_engine(), expire_on_commit=False) as session:
         yield session

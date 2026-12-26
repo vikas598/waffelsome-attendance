@@ -1,4 +1,5 @@
 import os
+import secrets
 import uuid
 from collections.abc import Callable, Iterator
 from pathlib import Path
@@ -6,10 +7,14 @@ from pathlib import Path
 import pytest
 from alembic import command
 from alembic.config import Config
-from sqlalchemy import create_engine, pool
+from fastapi.testclient import TestClient
+from sqlalchemy import Engine, create_engine, pool
 from sqlalchemy.engine import URL
+from sqlalchemy.orm import Session
 
 from app.core.config import database_url_from, get_settings
+from app.core.database import get_session
+from app.main import app
 from tests.db_guard import check_test_database
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
@@ -28,6 +33,7 @@ def pytest_configure(config: pytest.Config) -> None:
     test_value = settings.test_database_url.get_secret_value()
     os.environ["DATABASE_URL"] = test_value
     os.environ["DATABASE_URL_UNPOOLED"] = test_value
+    os.environ["JWT_SECRET"] = secrets.token_urlsafe(48)
     get_settings.cache_clear()
 
 
@@ -71,3 +77,44 @@ def migrated_url(make_database: Callable[[], URL]) -> URL:
     config.attributes["database_url"] = url
     command.upgrade(config, "head")
     return url
+
+
+@pytest.fixture(scope="session")
+def engine(migrated_url: URL) -> Iterator[Engine]:
+    engine = create_engine(migrated_url, connect_args={"prepare_threshold": None})
+    yield engine
+    engine.dispose()
+
+
+@pytest.fixture
+def new_session(engine: Engine) -> Iterator[Callable[[], Session]]:
+    """Sessions inside one transaction that is rolled back after the test."""
+    with engine.connect() as connection:
+        transaction = connection.begin()
+
+        def make() -> Session:
+            # commit() in the app then only releases a savepoint.
+            return Session(
+                connection, join_transaction_mode="create_savepoint", expire_on_commit=False
+            )
+
+        yield make
+        transaction.rollback()
+
+
+@pytest.fixture
+def db(new_session: Callable[[], Session]) -> Iterator[Session]:
+    with new_session() as session:
+        yield session
+
+
+@pytest.fixture
+def client(new_session: Callable[[], Session]) -> Iterator[TestClient]:
+    def override() -> Iterator[Session]:
+        with new_session() as session:
+            yield session
+
+    app.dependency_overrides[get_session] = override
+    # https, so the Secure refresh cookie is sent back.
+    yield TestClient(app, base_url="https://testserver")
+    app.dependency_overrides.clear()

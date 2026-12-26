@@ -16,11 +16,19 @@ class Settings(BaseSettings):
     database_url: SecretStr | None = None
     database_url_unpooled: SecretStr | None = None
     test_database_url: SecretStr | None = None
+    jwt_secret: SecretStr | None = None
 
 
 @lru_cache
 def get_settings() -> Settings:
     return Settings()
+
+
+def get_jwt_secret() -> str:
+    value = get_settings().jwt_secret
+    if value is None or len(value.get_secret_value()) < 32:
+        raise RuntimeError("JWT_SECRET must be set in .env and be at least 32 characters.")
+    return value.get_secret_value()
 
 
 def database_url_from(value: SecretStr | None, variable: str) -> URL:
