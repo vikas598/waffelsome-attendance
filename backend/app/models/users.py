@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import Index, String, text
+from sqlalchemy import Index, SmallInteger, String, text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base, identity_pk, now_column
@@ -28,3 +28,6 @@ class User(Base):
     token_version: Mapped[int] = mapped_column(server_default=text("0"))
     created_at: Mapped[datetime] = now_column()
     updated_at: Mapped[datetime] = now_column()
+    failed_login_count: Mapped[int] = mapped_column(SmallInteger, server_default=text("0"))
+    locked_until: Mapped[datetime | None]
+    must_change_password: Mapped[bool] = mapped_column(server_default=text("false"))

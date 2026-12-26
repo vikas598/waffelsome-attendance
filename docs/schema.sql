@@ -35,7 +35,11 @@ CREATE TABLE users (
     status          account_status NOT NULL DEFAULT 'pending',
     token_version   INTEGER        NOT NULL DEFAULT 0,  -- raise to log a user out everywhere
     created_at      TIMESTAMPTZ    NOT NULL DEFAULT now(),
-    updated_at      TIMESTAMPTZ    NOT NULL DEFAULT now()
+    updated_at      TIMESTAMPTZ    NOT NULL DEFAULT now(),
+    -- 5 wrong passwords lock the account for 15 minutes
+    failed_login_count    SMALLINT    NOT NULL DEFAULT 0,
+    locked_until          TIMESTAMPTZ,
+    must_change_password  BOOLEAN     NOT NULL DEFAULT FALSE  -- set when an admin sets the password
 );
 -- A rejected or deactivated number may register again
 CREATE UNIQUE INDEX uq_users_live_phone ON users (phone)
