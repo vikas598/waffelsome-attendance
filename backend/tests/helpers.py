@@ -32,3 +32,28 @@ def make_admin(db: Session, phone: str = ADMIN_PHONE) -> User:
 def admin_headers(client: TestClient, db: Session) -> dict[str, str]:
     make_admin(db)
     return login(client, ADMIN_PHONE)
+
+
+def add_shift(client: TestClient, admin: dict[str, str], **changes: object) -> dict:
+    body = {"name": "8 hours", "required_minutes": 480, **changes}
+    response = client.post("/api/v1/admin/shift-policies", headers=admin, json=body)
+    assert response.status_code == 201, response.text
+    return response.json()
+
+
+def outlet_body(**changes: object) -> dict:
+    # Made-up test data. Real outlets are entered by an admin.
+    return {
+        "name": "Test outlet",
+        "address": "Test address",
+        "latitude": 12.5,
+        "longitude": 77.5,
+        "radius_m": 100,
+        **changes,
+    }
+
+
+def add_outlet(client: TestClient, admin: dict[str, str], **changes: object) -> dict:
+    response = client.post("/api/v1/admin/outlets", headers=admin, json=outlet_body(**changes))
+    assert response.status_code == 201, response.text
+    return response.json()
