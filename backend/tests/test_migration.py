@@ -101,7 +101,7 @@ def test_no_outlets_or_users_are_seeded(migrated_url: URL) -> None:
         assert connection.exec_driver_sql("SELECT count(*) FROM users").scalar() == 0
 
 
-def test_database_server_is_postgres_16(migrated_url: URL) -> None:
+def test_database_server_is_postgres_18(migrated_url: URL) -> None:
     engine = create_engine(migrated_url, poolclass=pool.NullPool)
     with engine.connect() as connection:
-        assert connection.dialect.server_version_info[0] == 16
+        assert connection.dialect.server_version_info[0] == 18

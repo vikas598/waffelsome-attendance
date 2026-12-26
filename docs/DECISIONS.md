@@ -10,7 +10,7 @@ Business decisions are in SRS section 10. This file records technical choices. A
 | 2026-12-26 | Open months are calculated live; only finalized months are stored | Avoids stale totals |
 | 2026-12-26 | Google Sheets sync uses a queue table, tried right after each change and retried by the job | An outage never blocks attendance |
 | 2026-12-26 | First admin is created by a command | No public route can create an admin |
-| 2026-12-26 | PostgreSQL 16 on Neon instead of Docker, with a separate branch for tests | No local database to run; tests stay away from real data |
+| 2026-12-26 | PostgreSQL 18 on Neon instead of Docker, with a separate branch for tests | No local database to run; tests stay away from real data. The Neon project was created on 18 (first planned: 16) and `schema.sql` matches on it |
 | 2026-12-26 | `uv` project in `backend/` on Python 3.12; one `.env` at the repository root | Matches the structure in `DESIGN.md` |
 | 2026-12-26 | psycopg 3 with prepared statements off; pool of 3 plus 2 overflow | No session state behind Neon's pooler; Neon sleeps when idle |
 | 2026-12-26 | The first migration runs a frozen copy of `schema.sql` and cannot be downgraded | The database matches the tested SQL exactly; a downgrade would drop every table |

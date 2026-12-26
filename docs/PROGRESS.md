@@ -1,10 +1,10 @@
 # Progress
 
-**Current phase:** 1 (built, not finished: waiting on the PostgreSQL version)
+**Current phase:** 2 (not started)
 
 | Phase | Status | Notes |
 | --- | --- | --- |
-| 1. Foundation | Waiting | Code done and both apps start. Migration not yet applied to the main Neon database |
+| 1. Foundation | Done | 26 tests pass on PostgreSQL 18, both apps start, migration `0001` applied to the main Neon database |
 | 2. Login, outlets, employees | Not started | |
 | 3. Attendance | Not started | |
 | 4. First deployment | Not started | Needs a check on a real phone |
@@ -14,10 +14,9 @@
 | 8. Final check | Not started | |
 
 ## Next step
-Settle the PostgreSQL version (below), run `cd backend && uv run pytest`, then `cd backend && uv run alembic upgrade head`. Then plan Phase 2.
+Settle the Phase 2 questions below, one at a time, then plan Phase 2 in plan mode.
 
 ## Known problems
-- The Neon databases run PostgreSQL 18, but the project specifies 16. `test_database_server_is_postgres_16` fails for this reason; the other tests pass, including the schema comparison on 18.
 - Starlette warns that `TestClient` with `httpx` is deprecated in favour of `httpx2`. Changing the dependency needs approval.
 
 ## Open questions to settle before each phase
@@ -36,6 +35,5 @@ Ask one at a time.
 - Phase 6: the SRS asks for date-range filtering, but the performance endpoint takes only a month. Also: transferred employees' totals, finalizing with pending requests, best-performer ties.
 
 ## Waiting on a person
-- Choose the PostgreSQL version: a Neon project on 16, or change the project to 18.
 - Wafflesome to confirm the items in SRS section 10.3.
 - Accounts: Cloudinary, Google service account with a blank Sheet, hosting.

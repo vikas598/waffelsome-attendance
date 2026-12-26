@@ -5,7 +5,7 @@ Employee attendance, leave and salary-estimate web app for multiple cafe outlets
 ## Read first
 - `docs/SRS.md`: what to build. Wins over the other files on business rules.
 - `docs/DESIGN.md`: architecture, endpoints, error codes, project structure.
-- `docs/schema.sql`: tested PostgreSQL 16 schema. Match its tables, constraints and names exactly.
+- `docs/schema.sql`: tested PostgreSQL schema, also verified on 18. Match its tables, constraints and names exactly.
 - `docs/BUILD_PHASES.md`: build order. Work on one phase at a time.
 - `docs/PROGRESS.md`: what is done, what is next, known problems. Read it at the start of every session.
 - `docs/DECISIONS.md`: choices already made and why. Do not reverse one without asking.
@@ -13,7 +13,7 @@ Employee attendance, leave and salary-estimate web app for multiple cafe outlets
 If two files disagree, or a rule is missing, stop and ask. Ask one question at a time.
 
 ## Stack
-FastAPI, SQLAlchemy 2, Alembic, Pydantic v2, pytest. React, TypeScript, Vite, Tailwind. PostgreSQL 16 on Neon.
+FastAPI, SQLAlchemy 2, Alembic, Pydantic v2, pytest. React, TypeScript, Vite, Tailwind. PostgreSQL 18 on Neon.
 
 ## Database (Neon)
 - The app uses `DATABASE_URL` (Neon pooled connection).
