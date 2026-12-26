@@ -1,0 +1,544 @@
+import { useState, type ReactNode } from "react";
+import { Link, useParams } from "react-router-dom";
+
+import { api } from "../api/client";
+import type { EmployeeDetail, Outlet, ShiftPolicy } from "../api/types";
+import { useAction, useLoad } from "../components/hooks";
+import { PASSWORD_HINT } from "../components/RegisterPage";
+import { Button, Field, Notice, PageTitle, Select, StatusText } from "../components/ui";
+
+type Props = {
+  employee: EmployeeDetail;
+  outlets: Outlet[];
+  shifts: ShiftPolicy[];
+  /** Sends one change and shows the reloaded record. */
+  change: (path: string, body?: unknown, method?: "POST" | "PATCH" | "DELETE") => Promise<void>;
+};
+
+export default function EmployeeDetailPage() {
+  const { employeeId } = useParams();
+  const employee = useLoad<EmployeeDetail>(`/admin/employees/${employeeId}`);
+  const outlets = useLoad<Outlet[]>("/admin/outlets");
+  const shifts = useLoad<ShiftPolicy[]>("/admin/shift-policies");
+
+  const loadError = employee.error || outlets.error || shifts.error;
+  if (loadError) return <Notice error={loadError} />;
+  if (!employee.data || !outlets.data || !shifts.data) return <p>Loading…</p>;
+
+  const data = employee.data;
+  const props: Props = {
+    employee: data,
+    outlets: outlets.data.filter((outlet) => outlet.is_active),
+    shifts: shifts.data,
+    change: async (path, body, method = "POST") => {
+      await api(path, { method, body });
+      await employee.reload();
+    },
+  };
+  const current = data.status === "active" || data.status === "suspended";
+
+  return (
+    <div className="max-w-xl space-y-6" key={data.id}>
+      <Link to="/admin/employees" className="underline">
+        All employees
+      </Link>
+      <PageTitle>{data.full_name}</PageTitle>
+      <p>
+        <StatusText status={data.status} />
+        <span className="ml-3">
+          {[data.employee_code, data.phone, data.outlet_name].filter(Boolean).join(", ")}
+        </span>
+      </p>
+      {data.joining_date && (
+        <p className="text-sm">
+          Joined {data.joining_date}.{data.left_on && ` Left ${data.left_on}.`}
+        </p>
+      )}
+
+      {data.status === "pending" && <Approval {...props} />}
+      {data.status === "rejected" && <p>This registration was rejected.</p>}
+      {current && (
+        <>
+          <OutletSection {...props} />
+          <ShiftSection {...props} />
+          <SalarySection {...props} />
+        </>
+      )}
+      {(current || data.status === "deactivated") && (
+        <>
+          <AccountSection {...props} />
+          <StatusSection {...props} />
+        </>
+      )}
+    </div>
+  );
+}
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="space-y-3 border-t border-line pt-4">
+      <h2 className="text-lg font-bold">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+/** A form that stays folded away until it is needed. */
+function Fold({ summary, children }: { summary: string; children: ReactNode }) {
+  return (
+    <details>
+      <summary className="min-h-11 cursor-pointer py-2 font-semibold underline">{summary}</summary>
+      <div className="space-y-3 py-2">{children}</div>
+    </details>
+  );
+}
+
+function OutletOptions({ outlets }: { outlets: Outlet[] }) {
+  return (
+    <>
+      <option value="">Choose an outlet</option>
+      {outlets.map((outlet) => (
+        <option key={outlet.id} value={outlet.id}>
+          {outlet.name}
+        </option>
+      ))}
+    </>
+  );
+}
+
+function ShiftOptions({ shifts, blank }: { shifts: ShiftPolicy[]; blank: string }) {
+  return (
+    <>
+      <option value="">{blank}</option>
+      {shifts.map((shift) => (
+        <option key={shift.id} value={shift.id}>
+          {shift.name}
+        </option>
+      ))}
+    </>
+  );
+}
+
+function Approval({ employee, outlets, shifts, change }: Props) {
+  const approve = useAction();
+  const reject = useAction();
+  const [outlet, setOutlet] = useState("");
+  const [joined, setJoined] = useState(employee.today);
+  const [shift, setShift] = useState("");
+  const [salary, setSalary] = useState("");
+  const [reason, setReason] = useState("");
+  const base = `/admin/employees/${employee.id}`;
+
+  return (
+    <>
+      <Section title="Approve">
+        {outlets.length === 0 ? (
+          <p className="rounded-md bg-batter p-3">
+            There is no active outlet yet.{" "}
+            <Link to="/admin/outlets/new" className="font-semibold underline">
+              Add an outlet
+            </Link>{" "}
+            before approving employees.
+          </p>
+        ) : (
+          <form
+            className="space-y-3"
+            onSubmit={approve.submit(() =>
+              change(`${base}/approve`, {
+                outlet_id: Number(outlet),
+                joining_date: joined,
+                shift_policy_id: shift ? Number(shift) : null,
+                monthly_salary: salary,
+              }),
+            )}
+          >
+            <p>Check that {employee.phone} belongs to this person before you approve.</p>
+            <Select
+              label="Outlet"
+              required
+              value={outlet}
+              onChange={(event) => setOutlet(event.target.value)}
+            >
+              <OutletOptions outlets={outlets} />
+            </Select>
+            <Field
+              label="Joining date"
+              type="date"
+              required
+              value={joined}
+              onChange={(event) => setJoined(event.target.value)}
+            />
+            <Select label="Shift" value={shift} onChange={(event) => setShift(event.target.value)}>
+              <ShiftOptions shifts={shifts} blank="Use the outlet's or default shift" />
+            </Select>
+            {shifts.length === 0 && (
+              <p>
+                <Link to="/admin/shifts" className="font-semibold underline">
+                  Add a shift
+                </Link>{" "}
+                first, so there is one to fall back on.
+              </p>
+            )}
+            <Field
+              label="Monthly salary in rupees"
+              type="number"
+              min={0}
+              step="0.01"
+              required
+              value={salary}
+              onChange={(event) => setSalary(event.target.value)}
+            />
+            <Notice error={approve.error} />
+            <Button type="submit" disabled={approve.busy}>
+              Approve
+            </Button>
+          </form>
+        )}
+      </Section>
+      <Section title="Reject">
+        <form
+          className="space-y-3"
+          onSubmit={reject.submit(() => change(`${base}/reject`, { reason }))}
+        >
+          <Field
+            label="Reason"
+            required
+            maxLength={500}
+            value={reason}
+            onChange={(event) => setReason(event.target.value)}
+          />
+          <Notice error={reject.error} />
+          <Button type="submit" variant="danger" disabled={reject.busy}>
+            Reject
+          </Button>
+        </form>
+      </Section>
+    </>
+  );
+}
+
+function OutletSection({ employee, outlets, change }: Props) {
+  const transfer = useAction();
+  const cover = useAction();
+  const [to, setTo] = useState("");
+  const [from, setFrom] = useState(employee.today);
+  const [at, setAt] = useState("");
+  const [start, setStart] = useState(employee.today);
+  const [end, setEnd] = useState(employee.today);
+  const base = `/admin/employees/${employee.id}`;
+
+  return (
+    <Section title="Outlet">
+      <ul className="space-y-1">
+        {employee.assignments.map((row) => (
+          <li key={row.id}>
+            <span className="font-semibold">{row.outlet_name}</span>
+            {row.is_temporary ? " (temporary cover)" : ""}, from {row.start_date}
+            {row.end_date ? ` to ${row.end_date}` : ""}
+            {row.is_temporary && row.start_date > employee.today && (
+              <button
+                type="button"
+                className="ml-3 min-h-9 text-bad underline"
+                disabled={cover.busy}
+                onClick={() =>
+                  void cover.run(() =>
+                    change(`/admin/temporary-assignments/${row.id}`, undefined, "DELETE"),
+                  )
+                }
+              >
+                Remove
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+      <Notice error={transfer.error || cover.error} done={transfer.done || cover.done} />
+      <Fold summary="Transfer to another outlet">
+        <form
+          className="space-y-3"
+          onSubmit={transfer.submit(
+            () => change(`${base}/transfer`, { outlet_id: Number(to), start_date: from }),
+            "Transfer saved.",
+          )}
+        >
+          <Select label="New home outlet" required value={to} onChange={(e) => setTo(e.target.value)}>
+            <OutletOptions outlets={outlets} />
+          </Select>
+          <Field
+            label="From date"
+            type="date"
+            required
+            min={employee.today}
+            value={from}
+            onChange={(e) => setFrom(e.target.value)}
+          />
+          <p className="text-sm">This replaces any transfer planned from that date on.</p>
+          <Button type="submit" disabled={transfer.busy}>
+            Transfer
+          </Button>
+        </form>
+      </Fold>
+      <Fold summary="Add temporary cover">
+        <form
+          className="space-y-3"
+          onSubmit={cover.submit(
+            () =>
+              change(`${base}/temporary-assignments`, {
+                outlet_id: Number(at),
+                start_date: start,
+                end_date: end,
+              }),
+            "Cover saved.",
+          )}
+        >
+          <Select label="Cover at" required value={at} onChange={(e) => setAt(e.target.value)}>
+            <OutletOptions outlets={outlets} />
+          </Select>
+          <Field
+            label="First day"
+            type="date"
+            required
+            min={employee.today}
+            value={start}
+            onChange={(e) => setStart(e.target.value)}
+          />
+          <Field
+            label="Last day"
+            type="date"
+            required
+            min={start}
+            value={end}
+            onChange={(e) => setEnd(e.target.value)}
+          />
+          <Button type="submit" disabled={cover.busy}>
+            Add cover
+          </Button>
+        </form>
+      </Fold>
+    </Section>
+  );
+}
+
+function ShiftSection({ employee, shifts, change }: Props) {
+  const action = useAction();
+  const [shift, setShift] = useState("");
+  const [from, setFrom] = useState(employee.today);
+
+  return (
+    <Section title="Shift">
+      {employee.shift_overrides.length === 0 ? (
+        <p>No shift of their own. The outlet's shift, or the default, applies.</p>
+      ) : (
+        <ul>
+          {employee.shift_overrides.map((row) => (
+            <li key={row.start_date}>
+              <span className="font-semibold">{row.name}</span>, from {row.start_date}
+              {row.end_date ? ` to ${row.end_date}` : ""}
+            </li>
+          ))}
+        </ul>
+      )}
+      <Notice error={action.error} done={action.done} />
+      <Fold summary="Change shift">
+        <form
+          className="space-y-3"
+          onSubmit={action.submit(
+            () =>
+              change(`/admin/employees/${employee.id}/shift-policy`, {
+                shift_policy_id: shift ? Number(shift) : null,
+                start_date: from,
+              }),
+            "Shift saved.",
+          )}
+        >
+          <Select label="Shift" value={shift} onChange={(e) => setShift(e.target.value)}>
+            <ShiftOptions shifts={shifts} blank="Use the outlet's or default shift" />
+          </Select>
+          <Field
+            label="From date"
+            type="date"
+            required
+            min={employee.today}
+            value={from}
+            onChange={(e) => setFrom(e.target.value)}
+          />
+          <Button type="submit" disabled={action.busy}>
+            Save shift
+          </Button>
+        </form>
+      </Fold>
+    </Section>
+  );
+}
+
+function SalarySection({ employee, change }: Props) {
+  const action = useAction();
+  const [amount, setAmount] = useState("");
+  const [from, setFrom] = useState(employee.today);
+  const [reason, setReason] = useState("");
+
+  return (
+    <Section title="Salary">
+      <ul>
+        {employee.salaries.map((row) => (
+          <li key={row.effective_from}>
+            <span className="font-semibold">₹{row.monthly_amount.toLocaleString("en-IN")}</span> from{" "}
+            {row.effective_from}: {row.reason}
+          </li>
+        ))}
+      </ul>
+      <Notice error={action.error} done={action.done} />
+      <Fold summary="Change salary">
+        <form
+          className="space-y-3"
+          onSubmit={action.submit(
+            () =>
+              change(`/admin/employees/${employee.id}/salary`, {
+                monthly_amount: amount,
+                effective_from: from,
+                reason,
+              }),
+            "Salary saved.",
+          )}
+        >
+          <Field
+            label="Monthly salary in rupees"
+            type="number"
+            min={0}
+            step="0.01"
+            required
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+          />
+          <Field
+            label="From date"
+            type="date"
+            required
+            min={employee.today}
+            value={from}
+            onChange={(e) => setFrom(e.target.value)}
+          />
+          <Field
+            label="Reason"
+            required
+            maxLength={500}
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+          />
+          <Button type="submit" disabled={action.busy}>
+            Save salary
+          </Button>
+        </form>
+      </Fold>
+    </Section>
+  );
+}
+
+function AccountSection({ employee, change }: Props) {
+  const details = useAction();
+  const password = useAction();
+  const [name, setName] = useState(employee.full_name);
+  const [phone, setPhone] = useState(employee.phone);
+  const [temporary, setTemporary] = useState("");
+  const base = `/admin/employees/${employee.id}`;
+
+  return (
+    <Section title="Account">
+      <Notice error={details.error || password.error} done={details.done || password.done} />
+      <Fold summary="Edit name or phone">
+        <form
+          className="space-y-3"
+          onSubmit={details.submit(
+            () => change(base, { full_name: name, phone }, "PATCH"),
+            "Details saved.",
+          )}
+        >
+          <Field label="Full name" required value={name} onChange={(e) => setName(e.target.value)} />
+          <Field
+            label="Phone number"
+            type="tel"
+            required
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+          />
+          <Button type="submit" disabled={details.busy}>
+            Save details
+          </Button>
+        </form>
+      </Fold>
+      <Fold summary="Reset password">
+        <form
+          className="space-y-3"
+          onSubmit={password.submit(async () => {
+            await change(`${base}/reset-password`, { temporary_password: temporary });
+            setTemporary("");
+          }, "Password reset. Tell the employee the temporary password.")}
+        >
+          <Field
+            label="Temporary password"
+            autoComplete="off"
+            required
+            minLength={8}
+            maxLength={128}
+            hint={`${PASSWORD_HINT} They must change it at next sign-in.`}
+            value={temporary}
+            onChange={(e) => setTemporary(e.target.value)}
+          />
+          <Button type="submit" disabled={password.busy}>
+            Reset password
+          </Button>
+        </form>
+      </Fold>
+    </Section>
+  );
+}
+
+function StatusSection({ employee, change }: Props) {
+  const action = useAction();
+  const [confirming, setConfirming] = useState(false);
+
+  const set = (next: "suspend" | "reactivate" | "deactivate") =>
+    void action.run(async () => {
+      await change(`/admin/employees/${employee.id}/status`, { action: next });
+      setConfirming(false);
+    });
+
+  return (
+    <Section title="Access">
+      <Notice error={action.error} />
+      <div className="flex flex-wrap gap-3">
+        {employee.status === "active" && (
+          <Button variant="plain" disabled={action.busy} onClick={() => set("suspend")}>
+            Suspend
+          </Button>
+        )}
+        {employee.status !== "active" && (
+          <Button variant="plain" disabled={action.busy} onClick={() => set("reactivate")}>
+            Reactivate
+          </Button>
+        )}
+        {employee.status !== "deactivated" && !confirming && (
+          <Button variant="danger" onClick={() => setConfirming(true)}>
+            Deactivate
+          </Button>
+        )}
+      </div>
+      {confirming && employee.status !== "deactivated" && (
+        <div className="space-y-3 rounded-md border border-bad p-3">
+          <p>
+            Deactivate {employee.full_name}? Today is recorded as their leaving date. Their history
+            is kept.
+          </p>
+          <div className="flex gap-3">
+            <Button variant="danger" disabled={action.busy} onClick={() => set("deactivate")}>
+              Yes, deactivate
+            </Button>
+            <Button variant="plain" onClick={() => setConfirming(false)}>
+              Keep account
+            </Button>
+          </div>
+        </div>
+      )}
+    </Section>
+  );
+}
