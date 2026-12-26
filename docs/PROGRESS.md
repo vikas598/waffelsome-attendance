@@ -22,7 +22,7 @@ Settle the Phase 2 questions below, one at a time, then plan Phase 2 in plan mod
 ## Open questions to settle before each phase
 Ask one at a time.
 
-- Phase 2: phone number normalisation (`+91`), password rules, employee code format, forced change of a temporary password.
+- Phase 2: password rules, employee code format, forced change of a temporary password.
 - Phase 3: when is a GPS reading too inaccurate to accept? Can someone check in on an approved leave day?
 - Phase 3 and 6: does an incomplete day show a full shift of short time?
 - Phase 3: `DESIGN.md` allows postponing temporary assignments, but the SRS requires them.
