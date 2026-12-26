@@ -1,5 +1,7 @@
 """Test data. Every row made here is rolled back after the test."""
 
+from datetime import date
+
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
@@ -51,6 +53,30 @@ def outlet_body(**changes: object) -> dict:
         "radius_m": 100,
         **changes,
     }
+
+
+def pending_employee(client: TestClient, admin: dict[str, str], phone: str = EMPLOYEE_PHONE) -> int:
+    register(client, phone=phone)
+    pending = client.get("/api/v1/admin/employees?status=pending", headers=admin).json()
+    return next(item["id"] for item in pending if item["phone"] == phone)
+
+
+def approve(client: TestClient, admin: dict[str, str], employee_id: int, **changes: object):
+    body = {"joining_date": date.today().isoformat(), "monthly_salary": "15000", **changes}
+    return client.post(
+        f"/api/v1/admin/employees/{employee_id}/approve", headers=admin, json=body
+    )
+
+
+def active_employee(client: TestClient, admin: dict[str, str], **changes: object) -> int:
+    """An approved employee, with a shift and an outlet made for them unless given."""
+    if "outlet_id" not in changes:
+        add_shift(client, admin)
+        changes["outlet_id"] = add_outlet(client, admin)["id"]
+    employee_id = pending_employee(client, admin)
+    response = approve(client, admin, employee_id, **changes)
+    assert response.status_code == 200, response.text
+    return employee_id
 
 
 def add_outlet(client: TestClient, admin: dict[str, str], **changes: object) -> dict:
