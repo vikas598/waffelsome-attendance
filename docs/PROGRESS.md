@@ -14,8 +14,10 @@
 | 8. Final check | Not started | |
 
 ## Next step
-1. Project owner: set `JWT_SECRET` in `.env` (the app will not start without it), then run `create-admin` (see `AGENTS.md`).
-2. Settle the Phase 3 questions below, one at a time, then plan Phase 3 in plan mode.
+1. Project owner: create a Neon project in Singapore on PostgreSQL 18 with a test branch, and put its three URLs in `.env`.
+2. Agent: check the three hosts are in `ap-southeast-1` without printing the URLs, run the tests, then `alembic upgrade head`.
+3. Project owner: set `JWT_SECRET` in `.env` (the app will not start without it), then run `create-admin` (see `AGENTS.md`). Do this after the move, so the account is in the new database.
+4. Settle the Phase 3 questions below, one at a time, then plan Phase 3 in plan mode.
 
 ## Checked in Phase 2
 In a browser against a throwaway database on the test branch: empty outlet list, add outlet with map preview, add shift, register, approve, suspend, salary change, transfer, temporary cover and its removal, shift change, name edit, password reset and the forced change.
@@ -23,7 +25,7 @@ In a browser against a throwaway database on the test branch: empty outlet list,
 Covered by backend tests but not clicked through: reject, deactivate and reactivate, adding an admin, editing an existing outlet or shift. Nothing has been tried on a real phone.
 
 ## Known problems
-- The Neon project is in US East (Ohio). Tests take about 15 minutes, and each action in the app takes several seconds from India. Host the backend near the database, or move the database (for example to Singapore) before real data goes in.
+- The Neon project is in US East (Ohio). Tests take about 15 minutes, and each action in the app takes several seconds from India. A move to Singapore is agreed and not yet done (see "Next step"). Host the backend near the database.
 - The frontend has no automated tests. Adding them needs a new dependency.
 - The employee count on an outlet leaves out people whose joining date or transfer is still in the future.
 - Temporary cover is checked against the home outlet on its first day only, so a later transfer can overlap cover at the same outlet.
