@@ -67,9 +67,9 @@ Created in Phase 1. Correct this list if any command changes.
 
 | Task | Command |
 | --- | --- |
-| Apply migrations | `cd backend && alembic upgrade head` |
-| Run backend | `cd backend && uvicorn app.main:app --reload` |
-| Test backend | `cd backend && pytest` |
+| Apply migrations | `cd backend && uv run alembic upgrade head` |
+| Run backend | `cd backend && uv run uvicorn app.main:app --reload` |
+| Test backend | `cd backend && uv run pytest` |
 | Run frontend | `cd frontend && npm run dev` |
 | Check frontend | `cd frontend && npm run build` |
 
