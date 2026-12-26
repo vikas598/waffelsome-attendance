@@ -21,4 +21,4 @@ None yet.
 
 ## Waiting on a person
 - Wafflesome to confirm the items in SRS section 10.3.
-- Accounts: managed PostgreSQL, Cloudinary, Google service account with a blank Sheet, hosting.
+- Accounts: Neon project with a test branch, Cloudinary, Google service account with a blank Sheet, hosting.

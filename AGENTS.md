@@ -13,7 +13,14 @@ Employee attendance, leave and salary-estimate web app for multiple cafe outlets
 If two files disagree, or a rule is missing, stop and ask. Ask one question at a time.
 
 ## Stack
-FastAPI, SQLAlchemy 2, Alembic, Pydantic v2, pytest. React, TypeScript, Vite, Tailwind. PostgreSQL 16.
+FastAPI, SQLAlchemy 2, Alembic, Pydantic v2, pytest. React, TypeScript, Vite, Tailwind. PostgreSQL 16 on Neon.
+
+## Database (Neon)
+- The app uses `DATABASE_URL` (Neon pooled connection).
+- Alembic uses `DATABASE_URL_UNPOOLED` (Neon direct connection).
+- Tests use only `TEST_DATABASE_URL`, a separate Neon branch. Tests must refuse to run if it is missing or points to the same database host as either of the other two, ignoring `-pooler` in the host name.
+- Use `pool_pre_ping=True` and a small pool, because Neon sleeps when idle.
+- Don't rely on session-level state such as `SET` or session advisory locks. Row locks inside a transaction are fine.
 
 ## Rules that are easy to get wrong
 - The outlets table starts empty. Admin enters every outlet with its coordinates and radius. Never seed, hardcode or invent outlets outside tests.
@@ -60,7 +67,6 @@ Created in Phase 1. Correct this list if any command changes.
 
 | Task | Command |
 | --- | --- |
-| Start database | `docker compose up -d` |
 | Apply migrations | `cd backend && alembic upgrade head` |
 | Run backend | `cd backend && uvicorn app.main:app --reload` |
 | Test backend | `cd backend && pytest` |

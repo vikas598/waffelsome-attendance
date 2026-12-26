@@ -3,7 +3,7 @@
 Finish and verify one phase before starting the next. Phases 1 to 4 are day 1; phases 5 to 8 are day 2.
 
 ## Phase 1: foundation
-Build: repo structure from `DESIGN.md`, Docker Compose for local PostgreSQL 16, settings, database session, SQLAlchemy models, first Alembic migration, error format, `/health`, Vite app with Tailwind and routing.
+Build: repo structure from `DESIGN.md`, Neon connection (pooled for the app, direct for Alembic), a separate Neon test branch, settings, database session, SQLAlchemy models, first Alembic migration, error format, `/health`, Vite app with Tailwind and routing.
 Done when: `alembic upgrade head` on an empty database gives the same tables, constraints, indexes and trigger as `docs/schema.sql`, and both apps start.
 
 ## Phase 2: login, outlets and employees

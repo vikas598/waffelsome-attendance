@@ -9,8 +9,8 @@ One React app, one FastAPI service and one PostgreSQL database cover the whole o
 | Choice | Decision | Reason |
 | --- | --- | --- |
 | Shape | Single backend, no microservices | About 80 users; one service is faster to build and deploy |
-| Live updates | Dashboard polls every 30 seconds | WebSockets add work without a visible benefit at this size |
-| Background work | One jobs endpoint called by a scheduler every 5 minutes | Works even on hosts that put idle services to sleep |
+| Live updates | Dashboard polls every 30 seconds, only while its browser tab is visible | WebSockets add work without a visible benefit at this size; a hidden tab should not keep the database awake |
+| Background work | One jobs endpoint called by a scheduler every 30 minutes | Lets Neon and idle hosts sleep between runs |
 | Monthly totals | Calculated live; stored only when a month is finalized | No stale totals after a correction |
 | Outlets | Table starts empty; admin enters every outlet | No seed data or hardcoded coordinates anywhere |
 | First admin | Created by a command during setup | No public route can create an admin |
@@ -25,7 +25,7 @@ Employee app (phone browser)      Admin panel (same React app)
                HTTPS, JSON, access token
                           |
                    FastAPI backend
-        Routers -> Services | Jobs (every 5 min)
+        Routers -> Services | Jobs (every 30 min)
               /           |            \
      PostgreSQL       Cloudinary      Google Sheets
   (source of truth) (private photos) (one-way copy)
@@ -37,7 +37,7 @@ HTTPS, JSON, access token\
 FastAPI backend\
 Routers · Validate input · Check login and role\
 Services · Radius, hours, leave, salary · One transaction per action · Write audit log and alerts\
-Jobs, every 5 minutes · Mark missed checkouts · Delete media after 45 days · Sync Google Sheets\
+Jobs, every 30 minutes · Mark missed checkouts · Delete media after 45 days · Retry Google Sheets sync\
 PostgreSQL · Source of truth · Constraints block bad data\
 Cloudinary · Private check-in photos · Opened by short-lived links\
 Google Sheets · One-way reporting copy · No photos or coordinates
@@ -50,7 +50,7 @@ Google Sheets · One-way reporting copy · No photos or coordinates
 4. If the distance is within the radius, it uploads the photo and saves the session with the server’s time.
 5. If saving fails, it deletes the uploaded photo.
 
-**Google Sheets sync.** Each change adds a row to `sheet_sync_jobs` in the same transaction. The job sends pending rows, retries failures up to 5 times, and shows remaining failures to the admin. A Google outage therefore never blocks attendance.
+**Google Sheets sync.** Each change adds a row to `sheet_sync_jobs` in the same transaction. Once that commits, the backend tries to send the row right away, without making the request wait for Google. The job sends whatever is still pending, retries failures up to 5 times, and shows remaining failures to the admin. A Google outage therefore never blocks attendance.
 
 **Login.** Access tokens last 15 minutes. The refresh token sits in an httpOnly cookie for 7 days. Account status is checked on every request, so a suspension takes effect at once. The frontend host should forward `/api` to the backend, because browsers may block cookies between two different sites.
 
@@ -237,7 +237,9 @@ wafflesome/
 
 | Backend variable | Purpose |
 | --- | --- |
-| `DATABASE_URL` | PostgreSQL connection |
+| `DATABASE_URL` | Neon pooled connection, used by the app |
+| `DATABASE_URL_UNPOOLED` | Neon direct connection, used by Alembic |
+| `TEST_DATABASE_URL` | Separate Neon branch, used only by tests |
 | `JWT_SECRET` | Signs tokens |
 | `CLOUDINARY_URL` | Photo storage |
 | `GOOGLE_SERVICE_ACCOUNT_JSON` | Sheets access |

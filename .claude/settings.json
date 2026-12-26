@@ -10,10 +10,7 @@
       "Bash(git commit *)",
       "Bash(pytest *)",
       "Bash(alembic upgrade head)",
-      "Bash(npm run *)",
-      "Bash(docker compose up *)",
-      "Bash(docker compose ps *)",
-      "Bash(docker compose logs *)"
+      "Bash(npm run *)"
     ],
     "ask": [
       "Edit(docs/SRS.md)",
