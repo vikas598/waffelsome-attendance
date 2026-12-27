@@ -33,7 +33,6 @@ Covered by backend tests but not clicked through: reject, deactivate and reactiv
 ## Open questions to settle before each phase
 Ask one at a time.
 
-- Phase 3 and 6: does an incomplete day show a full shift of short time?
 - Phase 3: `DESIGN.md` allows postponing temporary assignments, but the SRS requires them. Assigning them is built; check-in must use them.
 - Phase 5: past-dated leave, cancelling approved leave, and which outlet's limit applies after a transfer or temporary assignment. When check-in returns a paid leave day, does a later unpaid day that month become paid?
 - Phase 6: salary for mid-month joiners (as written they get the full month), leavers and salary changes.
