@@ -1,6 +1,6 @@
 # Progress
 
-**Current phase:** 6 (not started). Phase 5 is done but not deployed.
+**Current phase:** 6 (not started). Phase 5 is done and deployed.
 
 | Phase | Status | Notes |
 | --- | --- | --- |
@@ -8,13 +8,13 @@
 | 2. Login, outlets, employees | Done | 92 backend tests pass, frontend builds, main screens walked through in a browser, migration `0002` applied to the main Neon database |
 | 3. Attendance | Done | 153 backend tests pass, frontend builds, check-in, checkout and history walked through in a browser with a simulated camera and GPS, private upload checked on Cloudinary |
 | 4. First deployment | Done | On Render, using the `trial` database. The project owner confirmed check-in and checkout on a real phone over HTTPS |
-| 5. Requests and leave | Done | 196 backend tests: 195 passed in one full run, and one added with a later fix passed on its own. Frontend builds, leave, missed entries and alerts walked through in a browser. No migration. Not pushed or deployed |
+| 5. Requests and leave | Done | 196 backend tests: 195 passed in one full run, and one added with a later fix passed on its own. Frontend builds, leave, missed entries and alerts walked through in a browser. No migration. Deployed to Render on 2026-12-27 |
 | 6. Salary and dashboard | Not started | |
 | 7. Jobs and Google Sheets | Not started | Outlet and employee changes already queue rows in `sheet_sync_jobs` |
 | 8. Final check | Not started | |
 
 ## Next step
-1. When the project owner asks: push, then press Manual Deploy on both Render services. No migration is needed.
+1. Project owner: try leave, a missed entry and alerts on a real phone.
 2. Raise the admin attendance and photo screen, which no phase names, before Phase 6.
 3. Settle the Phase 6 questions below, one at a time, then plan it.
 4. Project owner: delete the test photos in Cloudinary (`wafflesome/attendance`).
@@ -26,6 +26,8 @@ In a browser against a throwaway database on the test branch, with made-up peopl
 The lock that stops two admins taking the last place was confirmed by removing it: the test then fails.
 
 Covered by backend tests but not clicked through: rejecting, a day worked while on leave, and the warnings after a transfer or cover. None of the new screens has been tried on a real phone.
+
+Deployed at commit `96b8ba2`. On the live site without signing in: `/leave`, `/fix`, `/alerts` and `/admin/requests` load, the health check answers, and the new `/api` routes ask for a sign-in.
 
 ## Checked in Phase 4
 On the live site without signing in: `/`, `/admin` and `/history` load, the sign-in page shows, `/api` answers from the backend, a POST body and `Set-Cookie` pass through, and the two safety headers are set. Render asked for a person to approve the route change in the Blueprint sync.
