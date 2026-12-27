@@ -84,3 +84,4 @@ Business decisions are in SRS section 10. This file records technical choices. A
 | 2026-12-27 | Reactivating is refused if a month after the leaving date is finalized | That month was worked out without the employee |
 | 2026-12-27 | No alerts are sent when a month is finalized or reopened. Both are audited and queued for the Google Sheet | The SRS does not ask for alerts |
 | 2026-12-27 | The dashboard says "Not in yet" rather than "absent" for today | The day has not ended |
+| 2026-12-28 | The Google Sheet has five tabs: Employees, Outlets, Daily Attendance, Leave Requests and Monthly Summary, which is written when a month is finalized or reopened. There is no Payroll Estimate or Audit tab | The SRS only suggests tabs; the app's Payroll and audit screens cover the other two, with less to sync and fewer copies of salary details |
