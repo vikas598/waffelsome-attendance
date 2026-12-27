@@ -1,6 +1,6 @@
 # Progress
 
-**Current phase:** 6 (not started). Phase 5 is deployed. The admin attendance screen is built but not deployed.
+**Current phase:** 6 (settling questions). Phase 5 and the admin attendance screen are deployed.
 
 | Phase | Status | Notes |
 | --- | --- | --- |
@@ -15,7 +15,7 @@
 
 ## Next step
 1. Project owner: try leave, a missed entry and alerts on a real phone.
-2. When the project owner asks: push, then press Manual Deploy on both Render services, for the admin attendance screen. No migration is needed.
+2. Project owner: open a real check-in photo from the Attendance tab on the live site.
 3. Settle the Phase 6 questions below, one at a time, then plan it.
 4. Project owner: delete the test photos in Cloudinary (`wafflesome/attendance`).
 5. Before staff use: follow "Before staff use it" in `docs/DEPLOYMENT.md`.
