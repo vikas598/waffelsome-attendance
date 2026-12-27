@@ -1,6 +1,6 @@
 # Progress
 
-**Current phase:** 7 (deployed, last checks open). Phases 1 to 7 are deployed.
+**Current phase:** 7 (working on the live site, full test run open). Phases 1 to 7 are deployed.
 
 | Phase | Status | Notes |
 | --- | --- | --- |
@@ -10,11 +10,11 @@
 | 4. First deployment | Done | On Render, using the `trial` database. The project owner confirmed check-in and checkout on a real phone over HTTPS |
 | 5. Requests and leave | Done | 196 backend tests: 195 passed in one full run, and one added with a later fix passed on its own. Frontend builds, leave, missed entries and alerts walked through in a browser. No migration. Deployed to Render on 2026-12-27 |
 | 6. Salary and dashboard | Done | 243 backend tests pass in one run, frontend builds, main screens walked through in a browser, migration `0003` applied to the main Neon database. Deployed to Render on 2026-12-28 |
-| 7. Jobs and Google Sheets | Deployed, last checks open | Deployed on 2026-12-28 with the Render and GitHub settings added. The job succeeded when run by hand from GitHub. The full test run was stopped before it finished |
+| 7. Jobs and Google Sheets | Working, full test run open | Deployed on 2026-12-28. The job succeeded when run by hand from GitHub and the project owner saw the tabs in the `trial` Sheet. The full test run was stopped before it finished |
 | 8. Final check | Not started | |
 
 ## Next step
-1. Project owner: confirm the `trial` Sheet has its tabs, and that **Actions** on GitHub shows runs started by the schedule.
+1. Project owner: check later that **Actions** on GitHub shows runs started by the schedule. None had started by 2026-12-28 02:00 IST.
 2. Project owner: delete the five test tabs in the Sheet named in `.env`.
 3. Run the full backend test suite once (about 45 minutes from India).
 4. Project owner: try leave, a missed entry and alerts on a real phone, and open a real check-in photo from the Attendance tab.
@@ -29,7 +29,7 @@ On the real Google Sheet in `.env`, with made-up records: the five tabs and head
 
 Deployed at commit `97e876c`. On the live site without signing in: the settings screens load, the new `/api` routes ask for a sign-in, the jobs route refuses a call without its secret, and the served script matches the local build. Not checked there: signed-in screens, the scheduled job and the Sheet.
 
-After the project owner added the settings, Render redeployed `97e876c` and one run started by hand from GitHub succeeded: the job answered 200, which means no step reported a failure, and the backend log showed no Sheet warnings. Not confirmed: rows in the `trial` Sheet, and a run started by the schedule.
+After the project owner added the settings, Render redeployed `97e876c` and one run started by hand from GitHub succeeded: the job answered 200, which means no step reported a failure, and the backend log showed no Sheet warnings. The project owner then confirmed that the `trial` Sheet shows its tabs. Not confirmed: a run started by the schedule.
 
 Not tried: the audit log filters and paging in a browser, deletion of a real photo by the job.
 
