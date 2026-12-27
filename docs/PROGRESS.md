@@ -33,7 +33,7 @@ Covered by backend tests but not clicked through: reject, deactivate and reactiv
 ## Open questions to settle before each phase
 Ask one at a time.
 
-- Phase 3: when is a GPS reading too inaccurate to accept? Can someone check in on an approved leave day?
+- Phase 3: can someone check in on an approved leave day?
 - Phase 3 and 6: does an incomplete day show a full shift of short time?
 - Phase 3: `DESIGN.md` allows postponing temporary assignments, but the SRS requires them. Assigning them is built; check-in must use them.
 - Phase 5: past-dated leave, cancelling approved leave, and which outlet's limit applies after a transfer or temporary assignment.

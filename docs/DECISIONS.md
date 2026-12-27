@@ -33,3 +33,4 @@ Business decisions are in SRS section 10. This file records technical choices. A
 | 2026-12-26 | The first shift policy becomes the default. The default can be moved, not removed | A blank shift always has a fallback |
 | 2026-12-26 | Access token held in memory; refresh cookie limited to `/api/v1/auth`. Changing or resetting a password ends other sessions through `token_version` | Scripts cannot read the refresh token, and a reset takes effect at once |
 | 2026-12-27 | Move the Neon database from US East (Ohio) to Singapore (`ap-southeast-1`), still on PostgreSQL 18, with a new test branch | Every query from India crossed the world. The tables are empty, so nothing has to be copied |
+| 2026-12-27 | Check-in and checkout are refused when the GPS accuracy is worse than 100 m, and the person is asked to retry. The distance to the outlet is measured from the reported point | A very rough reading proves little; no schema change, since accuracy is not stored |
