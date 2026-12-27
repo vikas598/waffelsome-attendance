@@ -47,8 +47,11 @@ def pytest_configure(config: pytest.Config) -> None:
     os.environ["DATABASE_URL"] = test_value
     os.environ["DATABASE_URL_UNPOOLED"] = test_value
     os.environ["JWT_SECRET"] = secrets.token_urlsafe(48)
-    # Tests must never reach the real photo account.
+    # Tests must never reach the real photo account or Sheet.
     os.environ["CLOUDINARY_URL"] = ""
+    os.environ["GOOGLE_SERVICE_ACCOUNT_JSON"] = ""
+    os.environ["GOOGLE_SHEET_ID"] = ""
+    os.environ["JOBS_SECRET"] = ""
     get_settings.cache_clear()
 
 

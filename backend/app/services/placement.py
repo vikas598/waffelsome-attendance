@@ -26,3 +26,20 @@ def outlet_for(session: Session, employee_id: int, day: date) -> Outlet | None:
         .order_by(OutletAssignment.is_temporary.desc())
         .limit(1)
     )
+
+
+def home_outlets(session: Session, today: date) -> dict[int, tuple[int, str]]:
+    """Employee id -> (outlet id, name): the current home, or the first one still to start."""
+    rows = session.execute(
+        select(OutletAssignment.employee_id, Outlet.id, Outlet.name)
+        .join(Outlet, Outlet.id == OutletAssignment.outlet_id)
+        .where(
+            OutletAssignment.is_temporary.is_(False),
+            or_(OutletAssignment.end_date.is_(None), OutletAssignment.end_date >= today),
+        )
+        .order_by(OutletAssignment.start_date)
+    )
+    homes: dict[int, tuple[int, str]] = {}
+    for employee_id, outlet_id, name in rows:
+        homes.setdefault(employee_id, (outlet_id, name))
+    return homes

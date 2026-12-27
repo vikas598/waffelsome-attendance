@@ -2,7 +2,7 @@
 
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from fastapi.testclient import TestClient
@@ -11,7 +11,8 @@ from sqlalchemy.orm import Session
 from app.cli import create_admin
 from app.models import AttendanceSession, User
 from app.models.enums import SessionStatus
-from app.services import attendance
+from app.services import attendance, clock
+from app.services.sheets import SheetsError
 
 PASSWORD = "waffle123"
 ADMIN_PHONE = "+919000000001"
@@ -50,6 +51,31 @@ class FakePhotos:
 
     def link(self, photo_id: str, expires_at: datetime) -> str:
         return f"https://photos.test/{photo_id}"
+
+
+class FakeSheets:
+    """Stands in for Google Sheets: tab -> record ID -> row."""
+
+    def __init__(self) -> None:
+        self.tabs: dict[str, dict[int, list]] = {}
+        self.headers: dict[str, list[str]] = {}
+        self.writes = 0
+        self.down: str | None = None
+        self.while_sending: Callable[[], None] | None = None
+
+    def upsert(self, tab: str, header: list[str], rows: list[list]) -> None:
+        if self.down:
+            raise SheetsError(self.down)
+        if self.while_sending:
+            self.while_sending()
+        self.writes += 1
+        self.headers[tab] = header
+        for row in rows:
+            assert len(row) == len(header)
+            self.tabs.setdefault(tab, {})[row[0]] = row
+
+    def row(self, tab: str, record_id: int) -> dict:
+        return dict(zip(self.headers[tab], self.tabs[tab][record_id], strict=True))
 
 
 def register(client: TestClient, phone: str = EMPLOYEE_PHONE, name: str = "Test Employee") -> None:
@@ -101,7 +127,9 @@ def pending_employee(client: TestClient, admin: dict[str, str], phone: str = EMP
 
 
 def approve(client: TestClient, admin: dict[str, str], employee_id: int, **changes: object):
-    body = {"joining_date": date.today().isoformat(), "monthly_salary": "15000", **changes}
+    # The attendance day, as the app counts it: before 5 AM it is still yesterday.
+    today = clock.attendance_date(datetime.now(UTC), "Asia/Kolkata", 5)
+    body = {"joining_date": today.isoformat(), "monthly_salary": "15000", **changes}
     return client.post(
         f"/api/v1/admin/employees/{employee_id}/approve", headers=admin, json=body
     )

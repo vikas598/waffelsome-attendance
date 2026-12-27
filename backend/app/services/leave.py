@@ -65,7 +65,10 @@ def recalculate(session: Session, employee_id: int, days: list[date]) -> None:
     allowance = _allowance(session)
     for month in sorted({_month(day) for day in days}):
         for index, leave_day in enumerate(_approved_in_month(session, employee_id, month)):
-            leave_day.is_paid = index < allowance
+            paid = index < allowance
+            if leave_day.is_paid != paid:
+                leave_day.is_paid = paid
+                sync.enqueue(session, sync.LEAVE_TAB, leave_day.leave_request_id)
 
 
 def worked_days(session: Session, employee_id: int, days: list[date]) -> set[date]:

@@ -22,7 +22,15 @@ from app.models import (
     User,
 )
 from app.models.enums import AccountStatus, UserRole
-from app.services import audit, clock, month_lock, outlets, shift_policies, sync
+from app.services import (
+    audit,
+    clock,
+    month_lock,
+    outlets,
+    placement,
+    shift_policies,
+    sync,
+)
 from app.services.auth import ensure_phone_free, phone_in_use
 
 CODE_PREFIX = "WF"
@@ -59,23 +67,6 @@ def lock_employee(session: Session, user_id: int) -> User:
     return user
 
 
-def _home_outlets(session: Session, today: date) -> dict[int, tuple[int, str]]:
-    """Employee id -> (outlet id, name): the current home, or the first one still to start."""
-    rows = session.execute(
-        select(OutletAssignment.employee_id, Outlet.id, Outlet.name)
-        .join(Outlet, Outlet.id == OutletAssignment.outlet_id)
-        .where(
-            OutletAssignment.is_temporary.is_(False),
-            or_(OutletAssignment.end_date.is_(None), OutletAssignment.end_date >= today),
-        )
-        .order_by(OutletAssignment.start_date)
-    )
-    homes: dict[int, tuple[int, str]] = {}
-    for employee_id, outlet_id, name in rows:
-        homes.setdefault(employee_id, (outlet_id, name))
-    return homes
-
-
 def _item(
     user: User, profile: EmployeeProfile | None, home: tuple[int, str] | None
 ) -> dict[str, Any]:
@@ -102,7 +93,7 @@ def list_all(
     )
     if status is not None:
         query = query.where(User.status == status)
-    homes = _home_outlets(session, clock.today(session))
+    homes = placement.home_outlets(session, clock.today(session))
     items = [_item(user, profile, homes.get(user.id)) for user, profile in session.execute(query)]
     if outlet_id is not None:
         items = [item for item in items if item["outlet_id"] == outlet_id]
@@ -132,7 +123,7 @@ def detail(session: Session, user_id: int) -> dict[str, Any]:
         select(Salary).where(Salary.employee_id == user_id).order_by(Salary.effective_from.desc())
     )
     return {
-        **_item(user, profile, _home_outlets(session, today).get(user_id)),
+        **_item(user, profile, placement.home_outlets(session, today).get(user_id)),
         "left_on": profile.left_on if profile else None,
         "today": today,
         "assignments": [
