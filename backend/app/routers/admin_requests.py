@@ -42,9 +42,12 @@ def reject_leave(
 
 @router.get("/corrections")
 def list_corrections(
-    session: SessionDep, status: RequestStatus = RequestStatus.PENDING
+    session: SessionDep, status: RequestStatus | None = None, employee_id: int | None = None
 ) -> list[AdminCorrectionOut]:
-    return corrections.admin_list(session, status)
+    # One employee's history shows every decision. Otherwise the queue is what is waiting.
+    if status is None and employee_id is None:
+        status = RequestStatus.PENDING
+    return corrections.admin_list(session, status, employee_id)
 
 
 @router.post("/corrections/{request_id}/approve")

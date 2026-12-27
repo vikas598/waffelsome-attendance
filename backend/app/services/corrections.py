@@ -211,16 +211,23 @@ def admin_view(session: Session, request: AttendanceCorrection) -> dict[str, Any
     }
 
 
-def admin_list(session: Session, status: RequestStatus) -> list[dict[str, Any]]:
-    """Pending requests oldest first; decided ones newest first."""
+def admin_list(
+    session: Session, status: RequestStatus | None, employee_id: int | None = None
+) -> list[dict[str, Any]]:
+    """Pending requests oldest first; decided ones, or one person's history, newest first."""
     order = (
         AttendanceCorrection.created_at
         if status == RequestStatus.PENDING
         else AttendanceCorrection.created_at.desc()
     )
+    conditions = []
+    if status is not None:
+        conditions.append(AttendanceCorrection.status == status)
+    if employee_id is not None:
+        conditions.append(AttendanceCorrection.employee_id == employee_id)
     requests = session.scalars(
         select(AttendanceCorrection)
-        .where(AttendanceCorrection.status == status)
+        .where(*conditions)
         .order_by(order, AttendanceCorrection.id)
         .limit(100)
     )

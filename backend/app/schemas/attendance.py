@@ -3,7 +3,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.models.enums import SessionStatus
+from app.models.enums import CorrectionType, SessionSource, SessionStatus
 
 Latitude = Annotated[float, Field(ge=-90, le=90, allow_inf_nan=False)]
 Longitude = Annotated[float, Field(ge=-180, le=180, allow_inf_nan=False)]
@@ -48,3 +48,31 @@ class TodayOut(BaseModel):
     required_minutes: int | None
     on_leave: bool
     session: DayOut | None
+
+
+class ApprovedCorrection(BaseModel):
+    type: CorrectionType
+    reason: str
+    approved_by: str
+    approved_at: datetime
+
+
+class AdminDayOut(DayOut):
+    id: int
+    employee_id: int
+    employee_name: str
+    employee_code: str
+    source: SessionSource
+    check_in_distance_m: int | None
+    check_out_distance_m: int | None
+    has_photo: bool
+    corrections: list[ApprovedCorrection]
+
+
+class AdminAttendanceOut(BaseModel):
+    timezone: str
+    # The range shown, which is today when none was asked for.
+    start: date
+    end: date
+    rows: list[AdminDayOut]
+    has_more: bool

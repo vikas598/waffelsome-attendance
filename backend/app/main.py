@@ -9,6 +9,7 @@ from app.core.errors import register_error_handlers
 from app.routers import (
     admin_admins,
     admin_assignments,
+    admin_attendance,
     admin_employees,
     admin_outlets,
     admin_requests,
@@ -30,6 +31,7 @@ ROUTERS = (
     admin_assignments,
     admin_admins,
     admin_requests,
+    admin_attendance,
     notifications,
 )
 
