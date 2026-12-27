@@ -6,6 +6,7 @@ import type { EmployeeDetail, Outlet, ShiftPolicy } from "../api/types";
 import { useAction, useLoad } from "../components/hooks";
 import { PASSWORD_HINT } from "../components/RegisterPage";
 import { Button, Field, Notice, PageTitle, Select, StatusText } from "../components/ui";
+import { addDays } from "../employee/format";
 
 type Props = {
   employee: EmployeeDetail;
@@ -58,6 +59,16 @@ export default function EmployeeDetailPage() {
         </p>
       )}
 
+      {data.employee_code && (
+        <p>
+          <Link
+            to={`/admin/attendance?employee_id=${data.id}&from=${addDays(data.today, -30)}&to=${data.today}`}
+            className="font-semibold underline"
+          >
+            Attendance for the last 31 days
+          </Link>
+        </p>
+      )}
       {data.status === "pending" && <Approval {...props} />}
       {data.status === "rejected" && <p>This registration was rejected.</p>}
       {warnings.length > 0 && (

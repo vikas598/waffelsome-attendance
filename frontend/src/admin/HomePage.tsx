@@ -5,6 +5,7 @@ import { useUnreadCount } from "../components/alerts";
 import { NavTabs } from "../components/NavTabs";
 import { Shell } from "../components/Shell";
 import AdminsPage from "./AdminsPage";
+import AttendancePage from "./AttendancePage";
 import EmployeeDetailPage from "./EmployeeDetailPage";
 import EmployeesPage from "./EmployeesPage";
 import OutletFormPage from "./OutletFormPage";
@@ -13,6 +14,7 @@ import RequestsPage from "./RequestsPage";
 import ShiftsPage from "./ShiftsPage";
 
 const SECTIONS = [
+  { to: "/admin/attendance", label: "Attendance" },
   { to: "/admin/requests", label: "Requests" },
   { to: "/admin/outlets", label: "Outlets" },
   { to: "/admin/employees", label: "Employees" },
@@ -37,6 +39,7 @@ export default function HomePage() {
         <Route path="employees/:employeeId" element={<EmployeeDetailPage />} />
         <Route path="shifts" element={<ShiftsPage />} />
         <Route path="admins" element={<AdminsPage />} />
+        <Route path="attendance" element={<AttendancePage />} />
         <Route path="requests" element={<RequestsPage />} />
         <Route path="alerts" element={<AlertList />} />
         <Route path="*" element={<Navigate to="/admin" replace />} />

@@ -166,3 +166,28 @@ export type Alert = {
   created_at: string;
   read_at: string | null;
 };
+
+export type AdminDay = DayRecord & {
+  id: number;
+  employee_id: number;
+  employee_name: string;
+  employee_code: string;
+  source: "app" | "correction";
+  check_in_distance_m: number | null;
+  check_out_distance_m: number | null;
+  has_photo: boolean;
+  corrections: {
+    type: Correction["type"];
+    reason: string;
+    approved_by: string;
+    approved_at: string;
+  }[];
+};
+
+export type AdminAttendance = {
+  timezone: string;
+  start: string;
+  end: string;
+  rows: AdminDay[];
+  has_more: boolean;
+};
