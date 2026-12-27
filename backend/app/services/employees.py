@@ -1,6 +1,6 @@
 """Employee accounts: approval, status, password reset and details."""
 
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from typing import Any
 
@@ -22,7 +22,7 @@ from app.models import (
     User,
 )
 from app.models.enums import AccountStatus, UserRole
-from app.services import audit, clock, outlets, shift_policies, sync
+from app.services import audit, clock, month_lock, outlets, shift_policies, sync
 from app.services.auth import ensure_phone_free, phone_in_use
 
 CODE_PREFIX = "WF"
@@ -209,6 +209,8 @@ def approve(
         raise AppError("NO_SHIFT_POLICY", "Add a shift policy before approving employees.", 409)
 
     code = _next_employee_code(session)
+    # After the code, which already holds the settings row more strongly than this needs.
+    month_lock.ensure_open_from(session, joining_date)
     session.add(
         EmployeeProfile(
             user_id=user.id,
@@ -307,6 +309,7 @@ def _last_working_day(session: Session, profile: EmployeeProfile, chosen: date |
             f"They checked in on {worked:%d %b %Y}, so the last working day cannot be earlier.",
             422,
         )
+    month_lock.ensure_open_from(session, day)
     return day
 
 
@@ -328,6 +331,9 @@ def set_status(
 
     if action == "reactivate" and old_status == AccountStatus.DEACTIVATED:
         ensure_phone_free(session, user.phone, except_user_id=user.id)
+        if profile.left_on is not None:
+            # Finalized months after they left were worked out without them.
+            month_lock.ensure_open_from(session, profile.left_on + timedelta(days=1))
         profile.left_on = None
     if action == "deactivate":
         profile.left_on = _last_working_day(session, profile, last_working_day)

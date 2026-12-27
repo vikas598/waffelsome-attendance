@@ -23,7 +23,7 @@ from app.models import (
     User,
 )
 from app.models.enums import AccountStatus, RequestStatus
-from app.services import audit, clock, notifications, sync
+from app.services import audit, clock, month_lock, notifications, sync
 from app.services.employees import lock_employee
 from app.services.placement import outlet_for
 
@@ -115,6 +115,7 @@ def _requested_days(session: Session, employee_id: int, start: date, end: date) 
     )
     if overlapping is not None:
         raise _overlap()
+    month_lock.ensure_open(session, days)
     return days
 
 
@@ -339,6 +340,7 @@ def approve(
         raise AppError(
             "INVALID_DATE", "They worked on every day of this request. Reject it instead.", 422
         )
+    month_lock.ensure_open(session, days)
     placed = {}
     for day in days:
         outlet = outlet_for(session, user.id, day)

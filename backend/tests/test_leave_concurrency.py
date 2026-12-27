@@ -1,10 +1,12 @@
-"""Two admins approving at once. This needs real connections, so it has its own database."""
+"""Two people acting at once. This needs real connections, so it has its own database."""
 
 from collections.abc import Callable, Iterator
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import suppress
+from datetime import date
 from pathlib import Path
-from threading import Barrier, BrokenBarrierError
+from threading import Barrier, BrokenBarrierError, Event
+from time import sleep
 
 import pytest
 from alembic import command
@@ -19,7 +21,7 @@ from app.core.errors import AppError
 from app.main import app
 from app.models import LeaveDay, User
 from app.models.enums import UserRole
-from app.services import leave
+from app.services import finalize, leave, notifications
 from tests.helpers import (
     SetTime,
     active_employee,
@@ -105,3 +107,45 @@ def test_two_approvals_at_once_cannot_both_take_the_last_place(
     assert results == ["OUTLET_LEAVE_LIMIT", "approved"]
     with Session(engine) as db:
         assert db.scalar(select(func.count()).select_from(LeaveDay)) == 2
+
+
+def test_finalizing_waits_for_a_request_that_is_still_being_made(
+    committed: tuple[TestClient, Engine], at: SetTime, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    client, engine = committed
+    at(3, 12)
+    with Session(engine, expire_on_commit=False) as db:
+        admin = admin_headers(client, db)
+        admin_id = db.scalar(select(User.id).where(User.role == UserRole.ADMIN))
+    employee_id = active_employee(client, admin, joining_date="2026-01-01")
+
+    inside = Event()
+    notify = notifications.notify_admins
+
+    def notify_slowly(*args, **kwargs):
+        notify(*args, **kwargs)
+        inside.set()
+        sleep(3)  # the request is written but not committed
+
+    monkeypatch.setattr(notifications, "notify_admins", notify_slowly)
+
+    def ask() -> None:
+        with Session(engine, expire_on_commit=False) as session:
+            day = date(2026, 2, 27)
+            leave.submit(session, employee_id=employee_id, start=day, end=day, reason=None)
+
+    def close_month() -> str:
+        inside.wait(timeout=30)
+        with Session(engine, expire_on_commit=False) as session:
+            try:
+                finalize.finalize(session, actor_id=admin_id, month=date(2026, 2, 1))
+            except AppError as refused:
+                return refused.code
+            return "finalized"
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        asking = pool.submit(ask)
+        result = pool.submit(close_month).result()
+        asking.result()
+
+    assert result == "PENDING_REQUESTS"

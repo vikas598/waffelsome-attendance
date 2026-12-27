@@ -10,6 +10,7 @@ EMPLOYEES_TAB = "Employees"
 OUTLETS_TAB = "Outlets"
 ATTENDANCE_TAB = "Daily Attendance"
 LEAVE_TAB = "Leave Requests"
+MONTHLY_TAB = "Monthly Summary"
 
 
 def enqueue(session: Session, tab: str, record_key: int) -> None:

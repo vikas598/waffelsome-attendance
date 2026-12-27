@@ -23,7 +23,7 @@ from app.models import (
     User,
 )
 from app.models.enums import CorrectionType, RequestStatus, SessionSource, SessionStatus
-from app.services import attendance, audit, clock, leave, notifications, sync
+from app.services import attendance, audit, clock, leave, month_lock, notifications, sync
 from app.services.employees import lock_employee
 from app.services.placement import outlet_for
 
@@ -95,6 +95,7 @@ def submit(
 ) -> AttendanceCorrection:
     user = session.scalar(select(User).where(User.id == employee_id).with_for_update())
     _check_day(session, employee_id, day)
+    month_lock.ensure_open(session, [day])
     settings = session.get_one(AppSettings, 1)
     record = _session_on(session, employee_id, day)
     session_id = in_at = out_at = None
@@ -306,6 +307,7 @@ def approve(
     session: Session, *, actor_id: int, request_id: int, note: str | None
 ) -> AttendanceCorrection:
     request, user = _locked(session, request_id)
+    month_lock.ensure_open(session, [request.attendance_date])
     attendance.close_stale_sessions(session, user.id, clock.now())
     before = None
 

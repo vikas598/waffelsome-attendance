@@ -16,6 +16,7 @@ from app.models import (
     AttendanceSession,
     EmployeeProfile,
     LeaveDay,
+    MonthlySummary,
     Outlet,
     OutletAssignment,
     Salary,
@@ -25,6 +26,25 @@ from app.models.enums import SessionStatus
 from app.services import attendance, clock
 
 PAISE = Decimal("0.01")
+
+# The fields of Figures that a finalized month keeps, under the same names.
+STORED = (
+    "outlet_id",
+    "attendance_days",
+    "full_shift_days",
+    "paid_leave_days",
+    "unpaid_leave_days",
+    "absent_days",
+    "incomplete_days",
+    "worked_minutes",
+    "required_minutes",
+    "short_minutes",
+    "overtime_minutes",
+    "monthly_salary",
+    "salary_earned",
+    "deduction",
+    "payroll_divisor",
+)
 
 
 @dataclass
@@ -202,3 +222,50 @@ def calculate(session: Session, month: date, employee_id: int | None = None) -> 
         figures.deduction = min(_paise(lost / settings.payroll_divisor), figures.salary_earned)
         result.append(figures)
     return result
+
+
+def is_finalized(session: Session, month: date) -> bool:
+    return (
+        session.scalar(
+            select(MonthlySummary.id)
+            .where(MonthlySummary.month == month, MonthlySummary.reopened_at.is_(None))
+            .limit(1)
+        )
+        is not None
+    )
+
+
+def _stored(session: Session, month: date, employee_id: int | None) -> list[Figures]:
+    conditions = [MonthlySummary.month == month, MonthlySummary.reopened_at.is_(None)]
+    if employee_id is not None:
+        conditions.append(MonthlySummary.employee_id == employee_id)
+    rows = session.execute(
+        select(MonthlySummary, User.full_name, EmployeeProfile.employee_code, Outlet.name)
+        .join(User, User.id == MonthlySummary.employee_id)
+        .join(EmployeeProfile, EmployeeProfile.user_id == MonthlySummary.employee_id)
+        .join(Outlet, Outlet.id == MonthlySummary.outlet_id)
+        .where(*conditions)
+        .order_by(func.lower(User.full_name), User.id)
+    )
+    return [
+        Figures(
+            employee_id=row.employee_id,
+            employee_name=name,
+            employee_code=code,
+            outlet_name=outlet_name,
+            # The month has ended, so every day was worked, on leave or absent.
+            expected_days=row.attendance_days + row.absent_days,
+            ended_full_shift_days=row.full_shift_days,
+            **{field: getattr(row, field) for field in STORED},
+        )
+        for row, name, code, outlet_name in rows
+    ]
+
+
+def month_figures(
+    session: Session, month: date, employee_id: int | None = None
+) -> tuple[bool, list[Figures]]:
+    """Whether the month is finalized, and its figures: stored if so, else worked out now."""
+    if is_finalized(session, month):
+        return True, _stored(session, month, employee_id)
+    return False, calculate(session, month, employee_id)
