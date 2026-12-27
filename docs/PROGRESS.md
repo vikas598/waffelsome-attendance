@@ -1,6 +1,6 @@
 # Progress
 
-**Current phase:** 6 (settling questions). Phase 5 and the admin attendance screen are deployed.
+**Current phase:** 6 is built and not yet deployed. Phase 5 and the admin attendance screen are deployed.
 
 | Phase | Status | Notes |
 | --- | --- | --- |
@@ -9,16 +9,23 @@
 | 3. Attendance | Done | 153 backend tests pass, frontend builds, check-in, checkout and history walked through in a browser with a simulated camera and GPS, private upload checked on Cloudinary |
 | 4. First deployment | Done | On Render, using the `trial` database. The project owner confirmed check-in and checkout on a real phone over HTTPS |
 | 5. Requests and leave | Done | 196 backend tests: 195 passed in one full run, and one added with a later fix passed on its own. Frontend builds, leave, missed entries and alerts walked through in a browser. No migration. Deployed to Render on 2026-12-27 |
-| 6. Salary and dashboard | Not started | |
+| 6. Salary and dashboard | Done, not deployed | 243 backend tests pass in one run, frontend builds, main screens walked through in a browser, migration `0003` applied to the main Neon database |
 | 7. Jobs and Google Sheets | Not started | Outlet and employee changes already queue rows in `sheet_sync_jobs` |
 | 8. Final check | Not started | |
 
 ## Next step
-1. Project owner: try leave, a missed entry and alerts on a real phone.
-2. Project owner: open a real check-in photo from the Attendance tab on the live site.
-3. Settle the Phase 6 questions below, one at a time, then plan it.
-4. Project owner: delete the test photos in Cloudinary (`wafflesome/attendance`).
+1. Project owner: decide when to deploy Phase 6. Apply migration `0003` to the `trial` database first (`docs/DEPLOYMENT.md`), then push and use Manual Deploy on both Render services.
+2. Project owner: try leave, a missed entry and alerts on a real phone, and open a real check-in photo from the Attendance tab.
+3. Project owner: delete the test photos in Cloudinary (`wafflesome/attendance`).
+4. Settle the Phase 7 questions, then plan it.
 5. Before staff use: follow "Before staff use it" in `docs/DEPLOYMENT.md`.
+
+## Checked in Phase 6
+In a browser against a throwaway database on the test branch, with made-up people: the dashboard for this month and the last, payroll with a waiting request blocking finalize, finalize, the CSV's contents, reopen, the performance table, the last working day field refusing a date before a check-in, and the employee's month summary at phone width. The check found the admin pages scrolling sideways, which is fixed.
+
+The lock that stops a request slipping in while a month is finalized was confirmed by removing it: the test then fails.
+
+Covered by backend tests but not clicked through: the performance outlet filter and order, a completed deactivation, finalizing while someone is still checked in, and the employee's view of a finalized month. The CSV was read in the page and not saved or opened in a spreadsheet. The 30 second refresh was not watched.
 
 ## Admin attendance screen (added before Phase 6)
 207 backend tests pass in one run and the frontend builds. In a browser against a throwaway database: today's list, a wider date range typed by keyboard, a photo shown from a local stand-in, a corrected day with its approver and reason, the link from an employee's page with their request history, and a phone-width layout. On the real Cloudinary account, one generated picture: the link opened it, a 15 second link was refused with 401 after 40 seconds, and the picture was then deleted.
@@ -50,9 +57,10 @@ In a browser against a throwaway database on the test branch: empty outlet list,
 Covered by backend tests but not clicked through: reject, deactivate and reactivate, adding an admin, editing an existing outlet or shift. These screens have not been tried on a real phone.
 
 ## Known problems
-- The Neon project is in Singapore (`ap-southeast-1`), with migrations applied through `0002`. The full test run takes about 22 minutes from India. Host the backend near the database.
+- The Neon project is in Singapore (`ap-southeast-1`), with the main database at `0003` and `trial` at `0002`. The full test run takes about 28 minutes from India. Host the backend near the database.
 - Photos are kept until the Phase 7 deletion job exists, including any from deployment testing. A photo that cannot be deleted after a failed save is only logged.
-- Phase 6 must decide what finalizing does with a session still open.
+- Start real use on the first day of a month. Starting later counts the earlier days as absent for anyone with an earlier joining date.
+- Finalized figures keep the outlet, but show the employee's and outlet's current names.
 - Phase 7's job must call `close_stale_sessions` for every employee with an open session.
 - The frontend has no automated tests. Adding them needs a new dependency.
 - The employee count on an outlet leaves out people whose joining date or transfer is still in the future.
@@ -64,7 +72,7 @@ Covered by backend tests but not clicked through: reject, deactivate and reactiv
 ## Open questions to settle before each phase
 Ask one at a time.
 
-- Phase 6: finalizing must add the refusal of changes to a finalized month to leave approval and cancelling, returned leave days, moved leave and missed entry approval. None of them checks it yet.
+- Phase 7: none recorded yet.
 
 ## Waiting on a person
 - Wafflesome to confirm the items in SRS section 10.3.

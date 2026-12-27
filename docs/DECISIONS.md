@@ -74,6 +74,13 @@ Business decisions are in SRS section 10. This file records technical choices. A
 | 2026-12-27 | Staff who leave and come back register again as a new employee. Reactivate is only for undoing a mistaken deactivation, and the screen should say so | Each period is pro-rated correctly with no new table; a deactivated account's phone number can already be used again |
 | 2026-12-27 | A month cannot be finalized while a leave or missed entry request for it is still waiting; the app lists them | Nobody is underpaid because a request was overlooked, and a finalized month refuses approvals anyway |
 | 2026-12-27 | Outlet totals count each day at the outlet where the employee checked in, so a transfer or cover splits a month between outlets. Salary is per employee and unaffected | Each outlet's figures show what happened there; every attendance session already records its outlet |
-| 2026-12-27 | The monthly summary also stores required time: the total shift time of the days attended. Added in the Phase 6 migration | The SRS lists it for each month and for the Google Sheet. Project owner approved the column |
+| 2026-12-27 | The monthly summary also stores required time: the total shift time of completed days, so worked + short − overtime = required. Added in the Phase 6 migration | The SRS lists it for each month and for the Google Sheet. Project owner approved the column |
 | 2026-12-27 | The dashboard, performance table and leaderboard work a whole month at a time. Other date ranges are looked at on the Attendance screen | Matches how salary works and the endpoints in DESIGN.md |
 | 2026-12-27 | Employees who tie for best performer are all shown | The SRS measures completing shifts; overtime has its own leaderboard |
+| 2026-12-27 | In a month that has not ended, figures are shown "so far": absence counts only for days that have ended, and approved unpaid leave later in the month counts already | A day is not absent until it is over |
+| 2026-12-27 | Money is rounded to paise once, after the month's days are added up | Avoids a paisa of drift from rounding each day |
+| 2026-12-27 | Best performer is full-shift days ÷ expected days, over ended days. Only those expected on at least half of them take part, and nobody is named if nobody completed a full shift | A new joiner with 2 days out of 2 should not win |
+| 2026-12-27 | Finalize and reopen act on the whole month for everyone. It must have ended, have no waiting requests and nobody still checked in for it | One state per month is easy to explain |
+| 2026-12-27 | Reactivating is refused if a month after the leaving date is finalized | That month was worked out without the employee |
+| 2026-12-27 | No alerts are sent when a month is finalized or reopened. Both are audited and queued for the Google Sheet | The SRS does not ask for alerts |
+| 2026-12-27 | The dashboard says "Not in yet" rather than "absent" for today | The day has not ended |

@@ -109,8 +109,8 @@ Rules that two people could break at the same moment are enforced by the databas
 | Two on leave per outlet per day | Lock the outlet row, count `leave_days`, then insert. A third needs `override_reason` | Row lock and service |
 | Paid or unpaid leave | The first 4 approved days in a calendar month are paid. Recalculated when leave is approved or cancelled | Service |
 | No overlapping leave or assignments | Exclusion constraints on date ranges | Database |
-| Salary estimate | Salary − (absent + unpaid days) × salary ÷ 26, never below zero | Database, generated columns |
-| Finalized month | Corrections and leave changes for it are refused until an admin reopens it with a reason | Service |
+| Salary estimate | Salary earned is each employed day's salary ÷ days in the month. Deduction is each absent or unpaid day's salary ÷ 26, at most the salary earned. Payable is the difference | Service; the database keeps the deduction in range and computes payable |
+| Finalized month | Leave and missed entry requests for it, and joining or last working dates that reach into it, are refused until an admin reopens it with a reason | Settings row lock and service |
 | Photos and GPS | Photo deleted and coordinates cleared after 45 days | Job |
 | Audit log | Updates and deletes are refused | Database trigger |
 
@@ -211,7 +211,10 @@ Every error returns `{"code": "...", "message": "..."}`, with extra fields where
 | `LEAVE_OVERLAP` | 409 | Dates overlap another pending or approved request |
 | `REQUEST_ALREADY_PENDING` | 409 | A missed check-in or checkout request for that day is already waiting |
 | `REQUEST_NOT_PENDING` | 409 | The request has already been decided or cancelled |
-| `MONTH_FINALIZED` | 409 | Change affects a locked month |
+| `MONTH_FINALIZED` | 409 | Change affects a locked month, or the month is already finalized |
+| `MONTH_NOT_FINALIZED` | 409 | Reopening a month that is not finalized |
+| `PENDING_REQUESTS` | 409 | Finalizing while requests for the month are waiting. Returns `requests` |
+| `STILL_CHECKED_IN` | 409 | Finalizing while a session from the month is still open |
 | `NOT_AUTHENTICATED` | 401 | No token, or it is expired or no longer valid |
 | `INVALID_CREDENTIALS` | 401, 422 | Wrong phone or password at login; wrong or reused password at change |
 | `ACCOUNT_LOCKED` | 429 | Five wrong passwords. Returns `retry_after_seconds` |
@@ -222,7 +225,7 @@ Every error returns `{"code": "...", "message": "..."}`, with extra fields where
 | `SHIFT_NAME_IN_USE` | 409 | Another shift policy has the name |
 | `NO_SHIFT_POLICY` | 409 | Approval with no shift chosen, none on the outlet and no default |
 | `INVALID_STATUS_CHANGE` | 409 | The action does not fit the account's status or current assignment |
-| `INVALID_DATE` | 422 | A change that would reach into the past, cover that already started, or a leave or missed entry date or time that is not allowed |
+| `INVALID_DATE` | 422 | A change that would reach into the past, cover that already started, a leave or missed entry date or time that is not allowed, a last working day out of range, a later month, or finalizing a month that has not ended or had no employees |
 | `ASSIGNMENT_OVERLAP` | 409 | Temporary cover already exists on some of those dates |
 | `GPS_TOO_INACCURATE` | 422 | Reading rougher than 50 m. Returns `accuracy_m` and `max_accuracy_m` |
 | `NO_OUTLET_TODAY` | 409 | Before the joining date, no outlet for the day, or the outlet is not active |
