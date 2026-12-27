@@ -18,13 +18,12 @@ from app.models import (
     EmployeeShiftPolicy,
     LeaveDay,
     Outlet,
-    OutletAssignment,
     ShiftPolicy,
     User,
 )
 from app.models.enums import AccountStatus, SessionStatus
 from app.services import audit, clock, geo, notifications, shift_policies, sync
-from app.services.assignments import in_force
+from app.services.placement import in_force, outlet_for
 from app.services.photos import PhotoStore
 
 # A rougher GPS reading than this proves too little (docs/DECISIONS.md).
@@ -32,17 +31,6 @@ from app.services.photos import PhotoStore
 MAX_ACCURACY_M = 50
 MAX_PHOTO_BYTES = 5 * 1024 * 1024
 JPEG_START = b"\xff\xd8\xff"
-
-
-def outlet_for(session: Session, employee_id: int, day: date) -> Outlet | None:
-    """Temporary cover first, then the home outlet. It may be inactive."""
-    return session.scalar(
-        select(Outlet)
-        .join(OutletAssignment, OutletAssignment.outlet_id == Outlet.id)
-        .where(*in_force(OutletAssignment, employee_id, day))
-        .order_by(OutletAssignment.is_temporary.desc())
-        .limit(1)
-    )
 
 
 def shift_for(session: Session, employee_id: int, day: date, outlet: Outlet) -> ShiftPolicy | None:

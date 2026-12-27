@@ -21,6 +21,7 @@ from app.models import (
 from app.models.enums import AccountStatus
 from app.services import audit, clock, shift_policies, sync
 from app.services.employees import active_outlet, lock_employee, wrong_status
+from app.services.placement import in_force
 
 
 def _check_start(session: Session, user_id: int, start_date: date) -> None:
@@ -32,14 +33,6 @@ def _check_start(session: Session, user_id: int, start_date: date) -> None:
     earliest = max(clock.today(session), profile.joining_date)
     if start_date < earliest:
         raise AppError("INVALID_DATE", f"Choose {earliest.isoformat()} or a later date.", 422)
-
-
-def in_force(model: type, user_id: int, on: date) -> list:
-    return [
-        model.employee_id == user_id,
-        model.start_date <= on,
-        or_(model.end_date.is_(None), model.end_date >= on),
-    ]
 
 
 def _home_on(session: Session, user_id: int, on: date) -> OutletAssignment | None:

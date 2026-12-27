@@ -1,3 +1,4 @@
+from datetime import date
 from typing import Annotated
 
 from fastapi import APIRouter, Form, Query, UploadFile
@@ -12,7 +13,8 @@ from app.schemas.attendance import (
     TodayOut,
 )
 from app.schemas.auth import MeOut
-from app.services import attendance, clock
+from app.schemas.leave import LeaveIn, LeaveOut, LeaveOverview, LeavePreview, RequestDate
+from app.services import attendance, clock, leave
 from app.services import auth as service
 from app.services.photos import PhotoStoreDep
 
@@ -79,3 +81,33 @@ def history(
     month: Annotated[str, Query(pattern=r"^20\d{2}-(0[1-9]|1[0-2])$")],
 ) -> list[DayOut]:
     return attendance.history(session, user.id, month)
+
+
+@router.get("/me/leaves")
+def my_leaves(user: ActiveEmployee, session: SessionDep) -> LeaveOverview:
+    return leave.overview(session, user.id)
+
+
+@router.get("/me/leaves/preview")
+def preview_leave(
+    user: ActiveEmployee, session: SessionDep, start: RequestDate, end: RequestDate
+) -> LeavePreview:
+    return leave.preview(session, user.id, start, end)
+
+
+@router.post("/me/leaves", status_code=201)
+def request_leave(user: ActiveEmployee, session: SessionDep, body: LeaveIn) -> LeaveOut:
+    request = leave.submit(
+        session,
+        employee_id=user.id,
+        start=body.start_date,
+        end=body.end_date,
+        reason=body.reason or None,
+    )
+    return leave.view(session, request)
+
+
+@router.post("/me/leaves/{request_id}/cancel")
+def cancel_leave(request_id: int, user: ActiveEmployee, session: SessionDep) -> LeaveOut:
+    request = leave.cancel(session, employee_id=user.id, request_id=request_id)
+    return leave.view(session, request)

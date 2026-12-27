@@ -134,3 +134,14 @@ def check_out(client: TestClient, staff: Staff, *, metres=0, accuracy=10, latitu
         headers=staff.headers,
         json={"latitude": latitude + metres * METRE, "longitude": 77.5, "accuracy": accuracy},
     )
+
+
+def leave_preview(client: TestClient, headers: dict[str, str], start: str, end: str):
+    return client.get(f"/api/v1/me/leaves/preview?start={start}&end={end}", headers=headers)
+
+
+def request_leave(
+    client: TestClient, headers: dict[str, str], start: str, end: str, reason: str | None = None
+):
+    body = {"start_date": start, "end_date": end, "reason": reason}
+    return client.post("/api/v1/me/leaves", headers=headers, json=body)
