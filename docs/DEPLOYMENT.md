@@ -7,7 +7,14 @@ The app runs on Render, described by `render.yaml`:
 | `wafflesome-api` | The FastAPI backend, a web service in Singapore |
 | `wafflesome` | The React site, a static site. It forwards `/api` to the backend, so both share one address |
 
-Both are free while testing. Nothing deploys on a push: you press Deploy.
+Both are free while testing.
+
+| Address | |
+| --- | --- |
+| Site | https://wafflesome.onrender.com |
+| Backend | https://wafflesome-api.onrender.com |
+
+A push that changes only code deploys nothing: you press Deploy. A push that changes `render.yaml` is applied by Render on its own, because **Auto Sync** is on for the Blueprint. To handle that by hand too, set **Auto Sync** to **No** under the Blueprint's **Settings**.
 
 The GitHub repository is public. Never paste a database link or `CLOUDINARY_URL` into a chat, an issue or a file in the repository.
 
@@ -24,7 +31,7 @@ The GitHub repository is public. Never paste a database link or `CLOUDINARY_URL`
 
 ## 2. Create the services
 1. Sign up at [render.com](https://render.com).
-2. Choose **New**, then **Blueprint**. Connect GitHub and give Render access to this repository only.
+2. Choose **New**, then **Blueprint**. Under **Public Git Repository**, enter the repository's address. This gives Render no access to your GitHub account. If the repository becomes private, connect GitHub instead, for this repository only.
 3. Pick the `main` branch. Render reads `render.yaml`.
 4. When asked, enter:
    - `DATABASE_URL`: the `trial` link from part 1.
@@ -41,7 +48,7 @@ Under `routes` of the `wafflesome` service, **above** the `/*` rule:
         source: /api/*
         destination: https://THE-BACKEND-ADDRESS.onrender.com/api/*
 ```
-Commit and push. In Render, open the Blueprint and sync it if it has not done so itself.
+Commit and push. In Render, open the Blueprint and press **Manual sync** if it has not synced by itself.
 
 ## 4. Test on a phone
 1. On a computer, open the site's address and sign in as admin.

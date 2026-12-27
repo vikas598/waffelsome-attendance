@@ -46,7 +46,7 @@ Business decisions are in SRS section 10. This file records technical choices. A
 | 2026-12-27 | History lists only days with a session. Absent and leave days come with the Phase 6 summaries | Which days count as absent is still open for Phase 6 |
 | 2026-12-27 | Host on Render: the backend as a web service in Singapore, the frontend as a static site that forwards `/api`. Free plan while testing; move to the $7 plan before staff use it | Free to try and near the database. Vercel's free plan does not allow business use |
 | 2026-12-27 | The first deployment uses a Neon branch named `trial`; the main database is connected only before staff use | Outlets cannot be deleted, so test data must not reach the real records |
-| 2026-12-27 | Nothing deploys on a push; a person presses Deploy | A push must not change what staff are using |
+| 2026-12-27 | Code changes do not deploy on a push; a person presses Deploy. Changes to `render.yaml` are applied by Render's Blueprint Auto Sync, which is on | A push must not change what staff are using. Turn Auto Sync off if settings should wait for a person too |
 | 2026-12-27 | The API documentation pages are off when `APP_ENV` is `production` | They list every route |
 | 2026-12-27 | `FRONTEND_ORIGIN` is dropped | The site and `/api` share one address, so nothing reads it |
 | 2026-12-27 | Migrations on the deployed database are run from a developer's computer | Render's free plan has no step for them |

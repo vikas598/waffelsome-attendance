@@ -7,16 +7,15 @@
 | 1. Foundation | Done | PostgreSQL 18, both apps start, migration `0001` applied to the main Neon database |
 | 2. Login, outlets, employees | Done | 92 backend tests pass, frontend builds, main screens walked through in a browser, migration `0002` applied to the main Neon database |
 | 3. Attendance | Done | 153 backend tests pass, frontend builds, check-in, checkout and history walked through in a browser with a simulated camera and GPS, private upload checked on Cloudinary |
-| 4. First deployment | In progress | Deployment files and notes are written; not deployed yet. Needs a check on a real phone |
+| 4. First deployment | In progress | Both services are deployed on Render from commit `ecd539c`; `/api` forwarding not added yet. Needs a check on a real phone |
 | 5. Requests and leave | Not started | Admin alerts for new registrations are already stored; nothing shows them yet |
 | 6. Salary and dashboard | Not started | |
 | 7. Jobs and Google Sheets | Not started | Outlet and employee changes already queue rows in `sheet_sync_jobs` |
 | 8. Final check | Not started | |
 
 ## Next step
-1. Project owner: follow `docs/DEPLOYMENT.md` parts 1 and 2, then give the backend's `.onrender.com` address.
-2. Add the `/api` forwarding rule to `render.yaml` with that address (part 3), then check the site.
-3. Project owner: test on a phone (part 4).
+1. Add the `/api` forwarding rule to `render.yaml` for `https://wafflesome-api.onrender.com` (part 3), push, then check the site. The database link is not proven until a sign-in works.
+2. Project owner: test on a phone (part 4).
 
 If Render's forwarding does not pass the sign-in header and cookie, serve the built frontend from the backend service instead (agreed in the Phase 4 plan).
 
