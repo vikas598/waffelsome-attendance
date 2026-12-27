@@ -34,7 +34,7 @@ def _check_start(session: Session, user_id: int, start_date: date) -> None:
         raise AppError("INVALID_DATE", f"Choose {earliest.isoformat()} or a later date.", 422)
 
 
-def _in_force(model: type, user_id: int, on: date) -> list:
+def in_force(model: type, user_id: int, on: date) -> list:
     return [
         model.employee_id == user_id,
         model.start_date <= on,
@@ -45,7 +45,7 @@ def _in_force(model: type, user_id: int, on: date) -> list:
 def _home_on(session: Session, user_id: int, on: date) -> OutletAssignment | None:
     return session.scalar(
         select(OutletAssignment).where(
-            *_in_force(OutletAssignment, user_id, on), OutletAssignment.is_temporary.is_(False)
+            *in_force(OutletAssignment, user_id, on), OutletAssignment.is_temporary.is_(False)
         )
     )
 
@@ -125,7 +125,7 @@ def set_shift(
     if shift_policy_id is not None:
         shift_policies.get(session, shift_policy_id)
     current = session.scalar(
-        select(EmployeeShiftPolicy).where(*_in_force(EmployeeShiftPolicy, user_id, start_date))
+        select(EmployeeShiftPolicy).where(*in_force(EmployeeShiftPolicy, user_id, start_date))
     )
     old_policy_id = current.shift_policy_id if current else None
 
