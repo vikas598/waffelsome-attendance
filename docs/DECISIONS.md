@@ -53,3 +53,4 @@ Business decisions are in SRS section 10. This file records technical choices. A
 | 2026-12-27 | The GitHub repository stays public | The owner's choice. No secrets are committed |
 | 2026-12-27 | Leave may be requested for dates up to 7 days before today's attendance day. A fixed value in code | Covers sudden sickness, without letting old absences be turned into leave at month end. No schema change |
 | 2026-12-27 | The paid leave days are the earliest approved leave dates in the calendar month, recalculated whenever leave is approved, cancelled or returned. So a freed paid day makes a later unpaid day paid | Nobody loses pay while holding fewer paid days than the monthly allowance |
+| 2026-12-27 | Approved leave counts at the outlet the employee is assigned to on each date. A later transfer or cover moves it, and the admin is warned if the new outlet goes over the limit; the move is not blocked | The limit is about who is missing from an outlet on that day |
