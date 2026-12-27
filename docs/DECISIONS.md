@@ -50,3 +50,4 @@ Business decisions are in SRS section 10. This file records technical choices. A
 | 2026-12-27 | The API documentation pages are off when `APP_ENV` is `production` | They list every route |
 | 2026-12-27 | `FRONTEND_ORIGIN` is dropped | The site and `/api` share one address, so nothing reads it |
 | 2026-12-27 | Migrations on the deployed database are run from a developer's computer | Render's free plan has no step for them |
+| 2026-12-27 | The GitHub repository stays public | The owner's choice. No secrets are committed |

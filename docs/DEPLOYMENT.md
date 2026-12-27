@@ -9,19 +9,18 @@ The app runs on Render, described by `render.yaml`:
 
 Both are free while testing. Nothing deploys on a push: you press Deploy.
 
-Never paste a database link or `CLOUDINARY_URL` into a chat, an issue or a file in the repository.
+The GitHub repository is public. Never paste a database link or `CLOUDINARY_URL` into a chat, an issue or a file in the repository.
 
 ## 1. Before you start
-1. Check that the GitHub repository is private.
-2. Create your admin account on the main database, if you have not:
+1. Create your admin account on the main database, if you have not:
    ```powershell
    cd D:\projects\wafflesome\backend
    ```
    ```powershell
    uv run python -m app.cli create-admin
    ```
-3. In the Neon console, open **Branches** and create a branch named `trial` with `main` as its parent. Your admin account is copied with it.
-4. Choose **Connect**, select the `trial` branch, keep **connection pooling on**, and copy the link. You paste it into Render in the next part.
+2. In the Neon console, open **Branches** and create a branch named `trial` with `main` as its parent. Your admin account is copied with it.
+3. Choose **Connect**, select the `trial` branch, keep **connection pooling on**, and copy the link. You paste it into Render in the next part.
 
 ## 2. Create the services
 1. Sign up at [render.com](https://render.com).

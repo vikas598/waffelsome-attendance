@@ -54,4 +54,3 @@ Ask one at a time.
 ## Waiting on a person
 - Wafflesome to confirm the items in SRS section 10.3.
 - Accounts: Google service account with a blank Sheet, hosting.
-- Project owner: the GitHub repository is public, and the Phase 4 plan expected it to be private. Make it private, or say to push it as it is. The Phase 3 and 4 commits are not pushed.
