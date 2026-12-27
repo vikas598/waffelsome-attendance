@@ -113,6 +113,20 @@ def close_stale_sessions(session: Session, employee_id: int, now: datetime) -> N
         sync.enqueue(session, sync.ATTENDANCE_TAB, record.id)
 
 
+def close_all_stale(session: Session, now: datetime) -> int:
+    """Close every session past the cutoff, one employee at a time. Returns how many."""
+    employee_ids = session.scalars(
+        select(AttendanceSession.employee_id).where(
+            AttendanceSession.status == SessionStatus.OPEN,
+            AttendanceSession.check_in_at <= now - _cutoff(session),
+        )
+    ).all()
+    for employee_id in employee_ids:
+        close_stale_sessions(session, employee_id, now)
+        session.commit()
+    return len(employee_ids)
+
+
 def _open_session(session: Session, employee_id: int, now: datetime) -> AttendanceSession | None:
     """The session still open and within the cutoff."""
     return session.scalar(

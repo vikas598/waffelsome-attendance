@@ -25,8 +25,8 @@ class PhotoStore(Protocol):
     def upload(self, data: bytes) -> str:
         """Save a JPEG and return the id to keep in the database."""
 
-    def delete(self, photo_id: str) -> None:
-        """Remove a saved photo. A failure is logged, not raised."""
+    def delete(self, photo_id: str) -> bool:
+        """Remove a saved photo. True once it is gone; a failure is logged, not raised."""
 
     def link(self, photo_id: str, expires_at: datetime) -> str:
         """A link that opens the photo until expires_at."""
@@ -81,9 +81,9 @@ class CloudinaryPhotos:
             **self._account,
         )
 
-    def delete(self, photo_id: str) -> None:
+    def delete(self, photo_id: str) -> bool:
         try:
-            cloudinary.uploader.destroy(
+            result = cloudinary.uploader.destroy(
                 photo_id,
                 type=DELIVERY_TYPE,
                 invalidate=True,
@@ -92,6 +92,12 @@ class CloudinaryPhotos:
             )
         except Exception as error:
             logger.warning("Could not delete photo %s: %s", photo_id, type(error).__name__)
+            return False
+        # "not found" means an earlier run removed it.
+        if result.get("result") not in ("ok", "not found"):
+            logger.warning("Could not delete photo %s", photo_id)
+            return False
+        return True
 
 
 def get_photo_store() -> PhotoStore:
@@ -102,3 +108,14 @@ def get_photo_store() -> PhotoStore:
 
 
 PhotoStoreDep = Annotated[PhotoStore, Depends(get_photo_store)]
+
+
+def get_photo_store_if_set() -> PhotoStore | None:
+    """For the job, which has other work to do when photo storage is not set up."""
+    try:
+        return get_photo_store()
+    except AppError:
+        return None
+
+
+OptionalPhotoStoreDep = Annotated[PhotoStore | None, Depends(get_photo_store_if_set)]

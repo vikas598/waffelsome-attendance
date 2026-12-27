@@ -40,14 +40,18 @@ class FakePhotos:
     def __init__(self) -> None:
         self.stored: dict[str, bytes] = {}
         self.deleted: list[str] = []
+        self.refuse_delete = False
 
     def upload(self, data: bytes) -> str:
         photo_id = f"test-photo-{len(self.stored) + 1}"
         self.stored[photo_id] = data
         return photo_id
 
-    def delete(self, photo_id: str) -> None:
+    def delete(self, photo_id: str) -> bool:
+        if self.refuse_delete:
+            return False
         self.deleted.append(photo_id)
+        return True
 
     def link(self, photo_id: str, expires_at: datetime) -> str:
         return f"https://photos.test/{photo_id}"

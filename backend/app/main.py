@@ -18,6 +18,7 @@ from app.routers import (
     admin_shift_policies,
     auth,
     health,
+    internal,
     me,
     notifications,
 )
@@ -36,9 +37,10 @@ ROUTERS = (
     admin_attendance,
     admin_reports,
     notifications,
+    internal,
 )
-# Signing in and reading alerts queue nothing for the Google Sheet.
-NEVER_SYNC = (health, auth, notifications)
+# Signing in and reading alerts queue nothing for the Google Sheet, and the job sends by itself.
+NEVER_SYNC = (health, auth, notifications, internal)
 
 
 @asynccontextmanager
