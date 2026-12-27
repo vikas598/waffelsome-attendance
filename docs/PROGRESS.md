@@ -1,6 +1,6 @@
 # Progress
 
-**Current phase:** 7 (not started). Phases 1 to 6 are deployed.
+**Current phase:** 7 (deployed, setup unfinished). Phases 1 to 7 are deployed.
 
 | Phase | Status | Notes |
 | --- | --- | --- |
@@ -10,14 +10,26 @@
 | 4. First deployment | Done | On Render, using the `trial` database. The project owner confirmed check-in and checkout on a real phone over HTTPS |
 | 5. Requests and leave | Done | 196 backend tests: 195 passed in one full run, and one added with a later fix passed on its own. Frontend builds, leave, missed entries and alerts walked through in a browser. No migration. Deployed to Render on 2026-12-27 |
 | 6. Salary and dashboard | Done | 243 backend tests pass in one run, frontend builds, main screens walked through in a browser, migration `0003` applied to the main Neon database. Deployed to Render on 2026-12-28 |
-| 7. Jobs and Google Sheets | Not started | Outlet and employee changes already queue rows in `sheet_sync_jobs` |
+| 7. Jobs and Google Sheets | Deployed, not finished | Code deployed on 2026-12-28. Render and GitHub still need the new settings. The full test run was stopped before it finished |
 | 8. Final check | Not started | |
 
 ## Next step
-1. Settle the Phase 7 questions, then plan it.
-2. Project owner: try leave, a missed entry and alerts on a real phone, and open a real check-in photo from the Attendance tab.
-3. Project owner: delete the test photos in Cloudinary (`wafflesome/attendance`).
-4. Before staff use: follow "Before staff use it" in `docs/DEPLOYMENT.md`.
+1. Project owner: part 5 of `docs/DEPLOYMENT.md`, "On Render and GitHub". Until then the live site copies nothing to a Sheet and every scheduled GitHub run fails. The Sheet for `trial` must not be the one in `.env`, which belongs to the main database.
+2. Project owner: delete the five test tabs in the Sheet named in `.env`.
+3. Run the full backend test suite once (about 45 minutes from India).
+4. Project owner: try leave, a missed entry and alerts on a real phone, and open a real check-in photo from the Attendance tab.
+5. Before staff use: follow "Before staff use it" in `docs/DEPLOYMENT.md`.
+
+## Checked in Phase 7
+There are 273 backend tests. The 30 new ones pass, as do the leave, employee, outlet, correction, finalize, permission and photo tests, run in groups while building. The one full run was stopped before finishing, so the suite has not passed as a whole on this code.
+
+In a browser against a throwaway database with a stand-in Sheet: the failed-sync alert, saving a rule, the retention warning, retrying a failed row, the audit log and its details, and phone width. The check found the admin menu running off the side on wide screens, which is fixed.
+
+On the real Google Sheet in `.env`, with made-up records: the five tabs and headers were created, a second send added no rows, text like a formula stayed text, and no coordinates or photo ids arrived.
+
+Deployed at commit `97e876c`. On the live site without signing in: the settings screens load, the new `/api` routes ask for a sign-in, the jobs route refuses a call without its secret, and the served script matches the local build. Not checked there: signed-in screens, the scheduled job and the Sheet.
+
+Not tried: the audit log filters and paging in a browser, deletion of a real photo by the job.
 
 ## Checked in Phase 6
 Deployed at commit `b5d4b48`, after the project owner reported applying `0003` to `trial`. On the live site without signing in: `/`, `/history`, `/admin/dashboard`, `/admin/payroll` and `/admin/performance` load, the health check answers, the new `/api` routes ask for a sign-in, and the site serves the same script as the local build. The project owner then signed in on the live site and confirmed that Dashboard and Payroll load. Finalizing was not reported as tried there.
@@ -59,10 +71,10 @@ Covered by backend tests but not clicked through: reject, deactivate and reactiv
 
 ## Known problems
 - The Neon project is in Singapore (`ap-southeast-1`), with the main and `trial` databases at `0003`. The full test run takes about 28 minutes from India. Host the backend near the database.
-- Photos are kept until the Phase 7 deletion job exists, including any from deployment testing. A photo that cannot be deleted after a failed save is only logged.
+- Photos and coordinates are deleted only once the scheduled job runs. A photo that cannot be deleted after a failed save is only logged.
 - Start real use on the first day of a month. Starting later counts the earlier days as absent for anyone with an earlier joining date.
 - Finalized figures keep the outlet, but show the employee's and outlet's current names.
-- Phase 7's job must call `close_stale_sessions` for every employee with an open session.
+- The Sheet shows names and the home outlet as they were when a row was last sent: renaming someone or an outlet, or a transfer reaching its date, does not resend older rows.
 - The frontend has no automated tests. Adding them needs a new dependency.
 - The employee count on an outlet leaves out people whose joining date or transfer is still in the future.
 - Temporary cover is checked against the home outlet on its first day only, so a later transfer can overlap cover at the same outlet.
@@ -73,8 +85,8 @@ Covered by backend tests but not clicked through: reject, deactivate and reactiv
 ## Open questions to settle before each phase
 Ask one at a time.
 
-- Phase 7: none recorded yet.
+- Phase 8: none recorded yet.
 
 ## Waiting on a person
 - Wafflesome to confirm the items in SRS section 10.3.
-- Accounts: Google service account with a blank Sheet.
+- A blank Sheet for the `trial` database, shared with the service account.
