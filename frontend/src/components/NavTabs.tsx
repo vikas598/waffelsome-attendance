@@ -7,7 +7,7 @@ export function NavTabs({ tabs, wide = false }: { tabs: Tab[]; wide?: boolean })
     <nav className="border-b border-line">
       <ul className={`mx-auto flex overflow-x-auto px-2 ${wide ? "max-w-4xl" : "max-w-md"}`}>
         {tabs.map(({ to, label, count, end }) => (
-          <li key={to} className="shrink-0">
+          <li key={to} className="relative shrink-0">
             <NavLink
               to={to}
               end={end}

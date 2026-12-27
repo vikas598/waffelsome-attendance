@@ -70,8 +70,8 @@ export default function DashboardPage() {
             <p>
               {formatDuration(data.company.short_minutes)} short,{" "}
               {formatDuration(data.company.overtime_minutes)} overtime,{" "}
-              <strong>{formatNet(data.company.net_minutes)}</strong>.{" "}
-              {data.company.incomplete_days} missed checkouts.
+              <strong>{formatNet(data.company.net_minutes)}</strong>. Missed checkouts:{" "}
+              {data.company.incomplete_days}.
             </p>
             <div className="overflow-x-auto">
               <table className="w-full">
@@ -102,7 +102,10 @@ export default function DashboardPage() {
           <section className="space-y-2 border-t border-line pt-4">
             <h2 className="text-lg font-bold">Best performer</h2>
             {data.best.length === 0 ? (
-              <p>No one yet: it needs a completed full shift.</p>
+              <p>
+                No one qualifies yet. It takes a completed full shift, and being expected on at least
+                half of the month's days so far.
+              </p>
             ) : (
               <ul>
                 {data.best.map((person) => (
