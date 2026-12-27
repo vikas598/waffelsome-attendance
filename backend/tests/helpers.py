@@ -2,7 +2,7 @@
 
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime
 
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
@@ -45,6 +45,9 @@ class FakePhotos:
 
     def delete(self, photo_id: str) -> None:
         self.deleted.append(photo_id)
+
+    def link(self, photo_id: str, expires_at: datetime) -> str:
+        return f"https://photos.test/{photo_id}"
 
 
 def register(client: TestClient, phone: str = EMPLOYEE_PHONE, name: str = "Test Employee") -> None:

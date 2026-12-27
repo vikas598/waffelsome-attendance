@@ -17,9 +17,11 @@ from app.models import (
 )
 from app.models.enums import RequestStatus, SessionStatus
 from app.services import attendance, clock
+from app.services.photos import PhotoStore
 
 PAGE_SIZE = 100
 MAX_RANGE_DAYS = 31
+PHOTO_LINK_LIFETIME = timedelta(minutes=5)
 
 
 def records(
@@ -133,3 +135,11 @@ def _approved_corrections(
             }
         )
     return by_session
+
+
+def photo_link(session: Session, photos: PhotoStore, session_id: int) -> dict[str, Any]:
+    record = session.get(AttendanceSession, session_id)
+    if record is None or record.check_in_photo_id is None:
+        raise AppError("NOT_FOUND", "There is no photo for that day.", 404)
+    expires_at = clock.now() + PHOTO_LINK_LIFETIME
+    return {"url": photos.link(record.check_in_photo_id, expires_at), "expires_at": expires_at}

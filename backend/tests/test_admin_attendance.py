@@ -3,10 +3,14 @@
 The `staff` clock is 6 PM on 10 March 2026, so that is the attendance day.
 """
 
+from datetime import UTC, datetime
+from urllib.parse import parse_qs, urlsplit
+
 import pytest
 from fastapi.testclient import TestClient
 
 from app.services import attendance_admin
+from app.services.photos import CloudinaryPhotos
 from tests.helpers import (
     SetTime,
     Staff,
@@ -182,3 +186,45 @@ def test_the_range_is_limited(client: TestClient, staff: Staff) -> None:
 def test_only_admins_see_it(client: TestClient, staff: Staff) -> None:
     assert client.get(LIST, headers=staff.headers).status_code == 403
     assert client.get(LIST).status_code == 401
+
+
+def test_a_photo_opens_through_a_link_that_lasts_five_minutes(
+    client: TestClient, staff: Staff
+) -> None:
+    check_in(client, staff)
+    session_id = listed(client, staff)["rows"][0]["id"]
+
+    response = client.get(f"{LIST}/{session_id}/photo", headers=staff.admin)
+
+    assert response.status_code == 200, response.text
+    # It is 6 PM in India, which is 12:30 UTC.
+    assert response.json() == {
+        "url": "https://photos.test/test-photo-1",
+        "expires_at": "2026-03-10T12:35:00Z",
+    }
+    assert client.get(f"{LIST}/{session_id}/photo", headers=staff.headers).status_code == 403
+
+
+def test_a_day_without_a_photo_has_no_link(client: TestClient, staff: Staff) -> None:
+    missed_day(client, staff, "2026-03-09")
+    session_id = listed(client, staff, "?from=2026-03-09")["rows"][0]["id"]
+
+    for missing in (session_id, 999999):
+        response = client.get(f"{LIST}/{missing}/photo", headers=staff.admin)
+        assert response.status_code == 404, missing
+        assert response.json()["code"] == "NOT_FOUND"
+
+
+def test_the_cloudinary_link_is_private_and_expires() -> None:
+    photos = CloudinaryPhotos("cloudinary://test-key:test-secret@test-cloud")
+
+    url = photos.link("wafflesome/attendance/abc", datetime(2026, 3, 10, 12, 35, tzinfo=UTC))
+
+    parts = urlsplit(url)
+    query = parse_qs(parts.query)
+    assert (parts.scheme, parts.netloc) == ("https", "api.cloudinary.com")
+    assert parts.path == "/v1_1/test-cloud/image/download"
+    assert query["public_id"] == ["wafflesome/attendance/abc"]
+    assert query["type"] == ["authenticated"]
+    assert query["expires_at"] == ["1773146100"]
+    assert query["signature"] and "test-secret" not in url

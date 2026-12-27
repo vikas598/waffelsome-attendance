@@ -2,10 +2,12 @@
 
 import io
 import logging
+from datetime import datetime
 from typing import Annotated, Protocol
 from urllib.parse import unquote, urlsplit
 
 import cloudinary.uploader
+import cloudinary.utils
 from fastapi import Depends
 
 from app.core.config import get_settings
@@ -25,6 +27,9 @@ class PhotoStore(Protocol):
 
     def delete(self, photo_id: str) -> None:
         """Remove a saved photo. A failure is logged, not raised."""
+
+    def link(self, photo_id: str, expires_at: datetime) -> str:
+        """A link that opens the photo until expires_at."""
 
 
 def unavailable() -> AppError:
@@ -64,6 +69,17 @@ class CloudinaryPhotos:
             logger.warning("Photo upload failed: %s", type(error).__name__)
             raise unavailable() from None
         return result["public_id"]
+
+    def link(self, photo_id: str, expires_at: datetime) -> str:
+        # Signed here: nothing is sent to Cloudinary until the link is opened.
+        return cloudinary.utils.private_download_url(
+            photo_id,
+            "jpg",
+            resource_type="image",
+            type=DELIVERY_TYPE,
+            expires_at=int(expires_at.timestamp()),
+            **self._account,
+        )
 
     def delete(self, photo_id: str) -> None:
         try:

@@ -76,3 +76,8 @@ class AdminAttendanceOut(BaseModel):
     end: date
     rows: list[AdminDayOut]
     has_more: bool
+
+
+class PhotoLinkOut(BaseModel):
+    url: str
+    expires_at: datetime
