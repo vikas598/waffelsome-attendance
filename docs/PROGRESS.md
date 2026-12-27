@@ -1,6 +1,6 @@
 # Progress
 
-**Current phase:** 6 is built and not yet deployed. Phase 5 and the admin attendance screen are deployed.
+**Current phase:** 7 (not started). Phases 1 to 6 are deployed.
 
 | Phase | Status | Notes |
 | --- | --- | --- |
@@ -9,18 +9,20 @@
 | 3. Attendance | Done | 153 backend tests pass, frontend builds, check-in, checkout and history walked through in a browser with a simulated camera and GPS, private upload checked on Cloudinary |
 | 4. First deployment | Done | On Render, using the `trial` database. The project owner confirmed check-in and checkout on a real phone over HTTPS |
 | 5. Requests and leave | Done | 196 backend tests: 195 passed in one full run, and one added with a later fix passed on its own. Frontend builds, leave, missed entries and alerts walked through in a browser. No migration. Deployed to Render on 2026-12-27 |
-| 6. Salary and dashboard | Done, not deployed | 243 backend tests pass in one run, frontend builds, main screens walked through in a browser, migration `0003` applied to the main Neon database |
+| 6. Salary and dashboard | Done | 243 backend tests pass in one run, frontend builds, main screens walked through in a browser, migration `0003` applied to the main Neon database. Deployed to Render on 2026-12-28 |
 | 7. Jobs and Google Sheets | Not started | Outlet and employee changes already queue rows in `sheet_sync_jobs` |
 | 8. Final check | Not started | |
 
 ## Next step
-1. Project owner: decide when to deploy Phase 6. Apply migration `0003` to the `trial` database first (`docs/DEPLOYMENT.md`), then push and use Manual Deploy on both Render services.
+1. Project owner: sign in on the live site and open Dashboard and Payroll.
 2. Project owner: try leave, a missed entry and alerts on a real phone, and open a real check-in photo from the Attendance tab.
 3. Project owner: delete the test photos in Cloudinary (`wafflesome/attendance`).
 4. Settle the Phase 7 questions, then plan it.
 5. Before staff use: follow "Before staff use it" in `docs/DEPLOYMENT.md`.
 
 ## Checked in Phase 6
+Deployed at commit `b5d4b48`, after the project owner reported applying `0003` to `trial`. On the live site without signing in: `/`, `/history`, `/admin/dashboard`, `/admin/payroll` and `/admin/performance` load, the health check answers, the new `/api` routes ask for a sign-in, and the site serves the same script as the local build. Nothing was tried signed in, so the live `trial` database was not exercised.
+
 In a browser against a throwaway database on the test branch, with made-up people: the dashboard for this month and the last, payroll with a waiting request blocking finalize, finalize, the CSV's contents, reopen, the performance table, the last working day field refusing a date before a check-in, and the employee's month summary at phone width. The check found the admin pages scrolling sideways, which is fixed.
 
 The lock that stops a request slipping in while a month is finalized was confirmed by removing it: the test then fails.
@@ -57,7 +59,7 @@ In a browser against a throwaway database on the test branch: empty outlet list,
 Covered by backend tests but not clicked through: reject, deactivate and reactivate, adding an admin, editing an existing outlet or shift. These screens have not been tried on a real phone.
 
 ## Known problems
-- The Neon project is in Singapore (`ap-southeast-1`), with the main database at `0003` and `trial` at `0002`. The full test run takes about 28 minutes from India. Host the backend near the database.
+- The Neon project is in Singapore (`ap-southeast-1`), with the main and `trial` databases at `0003`. The full test run takes about 28 minutes from India. Host the backend near the database.
 - Photos are kept until the Phase 7 deletion job exists, including any from deployment testing. A photo that cannot be deleted after a failed save is only logged.
 - Start real use on the first day of a month. Starting later counts the earlier days as absent for anyone with an earlier joining date.
 - Finalized figures keep the outlet, but show the employee's and outlet's current names.
