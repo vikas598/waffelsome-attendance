@@ -1,18 +1,37 @@
-"""The rules of an attendance day: which outlet, which shift, how near, and what colour."""
+"""Check-in and checkout. Time is always the server's, never the phone's.
 
-from datetime import date
+A session open past the cutoff is incomplete. That is applied here as well as by the job, so
+a late job never blocks anyone.
+"""
+
+from datetime import date, datetime, timedelta
+from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
-from app.models import EmployeeShiftPolicy, Outlet, OutletAssignment, ShiftPolicy
-from app.services import geo, shift_policies
+from app.models import (
+    AppSettings,
+    AttendanceSession,
+    EmployeeProfile,
+    EmployeeShiftPolicy,
+    LeaveDay,
+    Outlet,
+    OutletAssignment,
+    ShiftPolicy,
+    User,
+)
+from app.models.enums import AccountStatus, SessionStatus
+from app.services import audit, clock, geo, notifications, shift_policies, sync
 from app.services.assignments import in_force
+from app.services.photos import PhotoStore
 
 # A rougher GPS reading than this proves too little (docs/DECISIONS.md).
 # app_settings has no column for it, so it lives here.
 MAX_ACCURACY_M = 50
+MAX_PHOTO_BYTES = 5 * 1024 * 1024
+JPEG_START = b"\xff\xd8\xff"
 
 
 def outlet_for(session: Session, employee_id: int, day: date) -> Outlet | None:
@@ -71,3 +90,221 @@ def colour(worked_minutes: int, required_minutes: int, red_below_pct: int) -> st
     if worked_minutes * 100 < required_minutes * red_below_pct:
         return "red"
     return "orange" if worked_minutes < required_minutes else "green"
+
+
+def _cutoff(session: Session) -> timedelta:
+    return timedelta(hours=session.get_one(AppSettings, 1).checkout_cutoff_hours)
+
+
+def _day_of(session: Session, moment: datetime) -> date:
+    settings = session.get_one(AppSettings, 1)
+    return clock.attendance_date(moment, settings.timezone, settings.day_start_hour)
+
+
+def close_stale_sessions(session: Session, employee_id: int, now: datetime) -> None:
+    """Mark sessions past the cutoff incomplete and tell the admins. The caller commits."""
+    stale = session.scalars(
+        select(AttendanceSession)
+        .where(
+            AttendanceSession.employee_id == employee_id,
+            AttendanceSession.status == SessionStatus.OPEN,
+            AttendanceSession.check_in_at <= now - _cutoff(session),
+        )
+        # Whoever comes second finds the row no longer open, so there is one alert.
+        .with_for_update()
+    ).all()
+    for record in stale:
+        record.status = SessionStatus.INCOMPLETE
+        name = session.get_one(User, employee_id).full_name
+        notifications.notify_admins(
+            session,
+            "missed_checkout",
+            f"{name} did not check out on {record.attendance_date:%d %b %Y}.",
+            {"session_id": record.id, "employee_id": employee_id},
+        )
+        sync.enqueue(session, sync.ATTENDANCE_TAB, record.id)
+
+
+def _open_session(session: Session, employee_id: int, now: datetime) -> AttendanceSession | None:
+    """The session still open and within the cutoff."""
+    return session.scalar(
+        select(AttendanceSession).where(
+            AttendanceSession.employee_id == employee_id,
+            AttendanceSession.status == SessionStatus.OPEN,
+            AttendanceSession.check_in_at > now - _cutoff(session),
+        )
+    )
+
+
+def _session_on(session: Session, employee_id: int, day: date) -> AttendanceSession | None:
+    return session.scalar(
+        select(AttendanceSession).where(
+            AttendanceSession.employee_id == employee_id,
+            AttendanceSession.attendance_date == day,
+        )
+    )
+
+
+def _check_in_target(
+    session: Session, employee_id: int, day: date, now: datetime
+) -> tuple[Outlet, ShiftPolicy]:
+    """The outlet and shift for a check-in, or the reason there cannot be one."""
+    if _open_session(session, employee_id, now) is not None:
+        raise AppError("ALREADY_CHECKED_IN", "Check out before you check in again.", 409)
+    if _session_on(session, employee_id, day) is not None:
+        raise AppError("ALREADY_CHECKED_IN", "You have already checked in today.", 409)
+
+    joined = session.get_one(EmployeeProfile, employee_id).joining_date
+    if day < joined:
+        raise AppError("NO_OUTLET_TODAY", f"You can check in from {joined:%d %b %Y}.", 409)
+    outlet = outlet_for(session, employee_id, day)
+    if outlet is None:
+        raise AppError("NO_OUTLET_TODAY", "You have no outlet today. Ask your admin.", 409)
+    if not outlet.is_active:
+        raise AppError("NO_OUTLET_TODAY", f"{outlet.name} is not active. Ask your admin.", 409)
+    shift = shift_for(session, employee_id, day, outlet)
+    if shift is None:
+        raise AppError("NO_SHIFT_POLICY", "No shift is set for you. Ask your admin.", 409)
+    return outlet, shift
+
+
+def _return_leave_day(session: Session, user: User, day: date) -> None:
+    """Someone on approved leave came to work, so that day is not used up."""
+    leave = session.get(LeaveDay, (user.id, day))
+    if leave is None:
+        return
+    session.delete(leave)
+    audit.record(
+        session,
+        actor_id=user.id,
+        action="leave_day_returned",
+        entity="leave_request",
+        entity_id=leave.leave_request_id,
+        before={"employee_id": user.id, "leave_date": day, "is_paid": leave.is_paid},
+    )
+    notifications.notify_admins(
+        session,
+        "leave_day_returned",
+        f"{user.full_name} checked in on {day:%d %b %Y}, so that leave day was removed.",
+        {"leave_request_id": leave.leave_request_id, "employee_id": user.id},
+    )
+    sync.enqueue(session, sync.LEAVE_TAB, leave.leave_request_id)
+
+
+def check_in(
+    session: Session,
+    photos: PhotoStore,
+    *,
+    employee_id: int,
+    latitude: float,
+    longitude: float,
+    accuracy_m: float,
+    photo: bytes,
+) -> AttendanceSession:
+    if not photo.startswith(JPEG_START) or len(photo) > MAX_PHOTO_BYTES:
+        raise AppError(
+            "INVALID_PHOTO", "Take the photo again with the camera. It must be under 5 MB.", 422
+        )
+    now = clock.now()
+    close_stale_sessions(session, employee_id, now)
+    session.commit()
+
+    # Refuse before uploading anything.
+    day = _day_of(session, now)
+    outlet, _ = _check_in_target(session, employee_id, day, now)
+    check_position(outlet, latitude, longitude, accuracy_m)
+    # Gives the connection back: the upload is slow and the pool is small.
+    session.commit()
+
+    photo_id = photos.upload(photo)
+    try:
+        # Anything read before the upload may be out of date by now.
+        session.expire_all()
+        # The lock makes two taps, or an admin's change, take turns. Everything is checked again.
+        user = session.scalar(select(User).where(User.id == employee_id).with_for_update())
+        if user.status != AccountStatus.ACTIVE:
+            raise AppError("ACCOUNT_NOT_ACTIVE", "Your account is not active.", 403)
+        outlet, shift = _check_in_target(session, employee_id, day, now)
+        record = AttendanceSession(
+            employee_id=employee_id,
+            outlet_id=outlet.id,
+            attendance_date=day,
+            status=SessionStatus.OPEN,
+            check_in_at=now,
+            check_in_lat=round(latitude, 6),
+            check_in_lng=round(longitude, 6),
+            check_in_distance_m=check_position(outlet, latitude, longitude, accuracy_m),
+            check_in_photo_id=photo_id,
+            required_minutes=shift.required_minutes,
+            red_below_pct=shift.red_below_pct,
+        )
+        session.add(record)
+        session.flush()
+        _return_leave_day(session, user, day)
+        sync.enqueue(session, sync.ATTENDANCE_TAB, record.id)
+        session.commit()
+    except Exception:
+        session.rollback()
+        photos.delete(photo_id)
+        raise
+    return record
+
+
+def check_out(
+    session: Session, *, employee_id: int, latitude: float, longitude: float, accuracy_m: float
+) -> AttendanceSession:
+    now = clock.now()
+    close_stale_sessions(session, employee_id, now)
+    session.commit()
+
+    record = session.scalar(
+        select(AttendanceSession)
+        .where(
+            AttendanceSession.employee_id == employee_id,
+            AttendanceSession.status == SessionStatus.OPEN,
+        )
+        .with_for_update()
+    )
+    if record is None:
+        raise AppError("NO_OPEN_SESSION", "You are not checked in.", 409)
+    # Measured against the outlet the session started at.
+    outlet = session.get_one(Outlet, record.outlet_id)
+    record.check_out_distance_m = check_position(outlet, latitude, longitude, accuracy_m)
+    record.check_out_lat = round(latitude, 6)
+    record.check_out_lng = round(longitude, 6)
+    record.check_out_at = now
+    record.status = SessionStatus.COMPLETED
+    sync.enqueue(session, sync.ATTENDANCE_TAB, record.id)
+    session.commit()
+    session.refresh(record)  # worked_minutes is calculated by the database
+    return record
+
+
+def day_view(session: Session, record: AttendanceSession, now: datetime) -> dict[str, Any]:
+    """One day as the employee sees it. Only a completed day has a colour."""
+    status = record.status
+    if status == SessionStatus.OPEN and record.check_in_at <= now - _cutoff(session):
+        status = SessionStatus.INCOMPLETE  # the job has not marked it yet
+
+    worked = short = overtime = shade = None
+    if status == SessionStatus.COMPLETED:
+        worked = record.worked_minutes
+        short = max(record.required_minutes - worked, 0)
+        overtime = max(worked - record.required_minutes, 0)
+        shade = colour(worked, record.required_minutes, record.red_below_pct)
+    elif status == SessionStatus.INCOMPLETE:
+        # No hours, and no short time until a correction is approved.
+        worked = short = overtime = 0
+
+    return {
+        "attendance_date": record.attendance_date,
+        "outlet_name": session.get_one(Outlet, record.outlet_id).name,
+        "status": status,
+        "check_in_at": record.check_in_at,
+        "check_out_at": record.check_out_at,
+        "required_minutes": record.required_minutes,
+        "worked_minutes": worked,
+        "short_minutes": short,
+        "overtime_minutes": overtime,
+        "colour": shade,
+    }

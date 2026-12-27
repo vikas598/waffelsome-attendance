@@ -8,6 +8,8 @@ from app.models import SheetSyncJob
 
 EMPLOYEES_TAB = "Employees"
 OUTLETS_TAB = "Outlets"
+ATTENDANCE_TAB = "Daily Attendance"
+LEAVE_TAB = "Leave Requests"
 
 
 def enqueue(session: Session, tab: str, record_key: int) -> None:
