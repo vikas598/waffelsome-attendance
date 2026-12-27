@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app.core.config import get_jwt_secret
+from app.core.config import get_jwt_secret, get_settings
 from app.core.database import get_engine
 from app.core.errors import register_error_handlers
 from app.routers import (
@@ -40,7 +40,13 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 
 def create_app() -> FastAPI:
-    app = FastAPI(title="Wafflesome attendance", lifespan=lifespan)
+    # The documentation pages list every route, so they are not published.
+    hidden = (
+        {"docs_url": None, "redoc_url": None, "openapi_url": None}
+        if get_settings().app_env == "production"
+        else {}
+    )
+    app = FastAPI(title="Wafflesome attendance", lifespan=lifespan, **hidden)
     register_error_handlers(app)
     for module in ROUTERS:
         app.include_router(module.router, prefix=API_PREFIX)

@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     test_database_url: SecretStr | None = None
     jwt_secret: SecretStr | None = None
     cloudinary_url: SecretStr | None = None
+    # "production" on the deployed server.
+    app_env: str = "development"
 
 
 @lru_cache
