@@ -14,9 +14,8 @@
 | 8. Final check | Not started | |
 
 ## Next step
-1. Project owner: in `.env`, write `channel_binding=require` in lowercase in `TEST_DATABASE_URL`. It was saved as `REQUIRE`, which stops the tests from connecting.
-2. Project owner: run `create-admin` (see `AGENTS.md`). `JWT_SECRET` is already set.
-3. Settle the Phase 3 questions below, one at a time, then plan Phase 3 in plan mode.
+1. Project owner: run `create-admin` (see `AGENTS.md`). `JWT_SECRET` is already set.
+2. Settle the Phase 3 questions below, one at a time, then plan Phase 3 in plan mode.
 
 ## Checked in Phase 2
 In a browser against a throwaway database on the test branch: empty outlet list, add outlet with map preview, add shift, register, approve, suspend, salary change, transfer, temporary cover and its removal, shift change, name edit, password reset and the forced change.
