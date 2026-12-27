@@ -51,3 +51,4 @@ Business decisions are in SRS section 10. This file records technical choices. A
 | 2026-12-27 | `FRONTEND_ORIGIN` is dropped | The site and `/api` share one address, so nothing reads it |
 | 2026-12-27 | Migrations on the deployed database are run from a developer's computer | Render's free plan has no step for them |
 | 2026-12-27 | The GitHub repository stays public | The owner's choice. No secrets are committed |
+| 2026-12-27 | Leave may be requested for dates up to 7 days before today's attendance day. A fixed value in code | Covers sudden sickness, without letting old absences be turned into leave at month end. No schema change |
