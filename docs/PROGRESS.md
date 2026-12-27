@@ -64,7 +64,6 @@ Covered by backend tests but not clicked through: reject, deactivate and reactiv
 ## Open questions to settle before each phase
 Ask one at a time.
 
-- Phase 6: reactivating clears `left_on`, so the days someone was away would count as absent. (Salary for joiners, leavers and salary changes is settled: see DECISIONS.md.)
 - Phase 6: finalizing must add the refusal of changes to a finalized month to leave approval and cancelling, returned leave days, moved leave and missed entry approval. None of them checks it yet.
 - Phase 6: `monthly_summaries` has no required shift or required time column, though the SRS lists them.
 - Phase 6: the SRS asks for date-range filtering, but the performance endpoint takes only a month. Also: transferred employees' totals, finalizing with pending requests, best-performer ties.
