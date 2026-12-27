@@ -16,6 +16,7 @@ from app.routers import (
     auth,
     health,
     me,
+    notifications,
 )
 
 API_PREFIX = "/api/v1"
@@ -29,6 +30,7 @@ ROUTERS = (
     admin_assignments,
     admin_admins,
     admin_requests,
+    notifications,
 )
 
 
