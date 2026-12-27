@@ -1,6 +1,6 @@
 # Progress
 
-**Current phase:** 5 (not started). Phase 4 is done.
+**Current phase:** 6 (not started). Phase 5 is done but not deployed.
 
 | Phase | Status | Notes |
 | --- | --- | --- |
@@ -8,15 +8,24 @@
 | 2. Login, outlets, employees | Done | 92 backend tests pass, frontend builds, main screens walked through in a browser, migration `0002` applied to the main Neon database |
 | 3. Attendance | Done | 153 backend tests pass, frontend builds, check-in, checkout and history walked through in a browser with a simulated camera and GPS, private upload checked on Cloudinary |
 | 4. First deployment | Done | On Render, using the `trial` database. The project owner confirmed check-in and checkout on a real phone over HTTPS |
-| 5. Requests and leave | Not started | Admin alerts for new registrations are already stored; nothing shows them yet |
+| 5. Requests and leave | Done | 196 backend tests: 195 passed in one full run, and one added with a later fix passed on its own. Frontend builds, leave, missed entries and alerts walked through in a browser. No migration. Not pushed or deployed |
 | 6. Salary and dashboard | Not started | |
 | 7. Jobs and Google Sheets | Not started | Outlet and employee changes already queue rows in `sheet_sync_jobs` |
 | 8. Final check | Not started | |
 
 ## Next step
-1. The Phase 5 questions are settled (see `DECISIONS.md`). Plan Phase 5 in plan mode. An employee may cancel leave only before it starts (`DESIGN.md`).
-2. Project owner: delete the test photos in Cloudinary (`wafflesome/attendance`).
-3. Before staff use: follow "Before staff use it" in `docs/DEPLOYMENT.md`.
+1. When the project owner asks: push, then press Manual Deploy on both Render services. No migration is needed.
+2. Raise the admin attendance and photo screen, which no phase names, before Phase 6.
+3. Settle the Phase 6 questions below, one at a time, then plan it.
+4. Project owner: delete the test photos in Cloudinary (`wafflesome/attendance`).
+5. Before staff use: follow "Before staff use it" in `docs/DEPLOYMENT.md`.
+
+## Checked in Phase 5
+In a browser against a throwaway database on the test branch, with made-up people: asking for leave across two months with its preview, the outlet limit flagged and approved with a reason, cancelling approved leave, a missed check-in and a missed checkout sent and approved, the resulting hours in history, and alerts for both roles with mark all read. The employee's alerts screen was also checked at phone width.
+
+The lock that stops two admins taking the last place was confirmed by removing it: the test then fails.
+
+Covered by backend tests but not clicked through: rejecting, a day worked while on leave, and the warnings after a transfer or cover. None of the new screens has been tried on a real phone.
 
 ## Checked in Phase 4
 On the live site without signing in: `/`, `/admin` and `/history` load, the sign-in page shows, `/api` answers from the backend, a POST body and `Set-Cookie` pass through, and the two safety headers are set. Render asked for a person to approve the route change in the Blueprint sync.
@@ -34,7 +43,7 @@ In a browser against a throwaway database on the test branch: empty outlet list,
 Covered by backend tests but not clicked through: reject, deactivate and reactivate, adding an admin, editing an existing outlet or shift. These screens have not been tried on a real phone.
 
 ## Known problems
-- The Neon project is in Singapore (`ap-southeast-1`), with migrations applied through `0002`. The full test run takes about 11 minutes from India. Host the backend near the database.
+- The Neon project is in Singapore (`ap-southeast-1`), with migrations applied through `0002`. The full test run takes about 19 minutes from India. Host the backend near the database.
 - Admins cannot view attendance or photos yet, and no phase in `BUILD_PHASES.md` names that screen. Raise it before Phase 6.
 - Photos are kept until the Phase 7 deletion job exists, including any from deployment testing. A photo that cannot be deleted after a failed save is only logged.
 - Phase 6 must decide what finalizing does with a session still open.
@@ -43,6 +52,7 @@ Covered by backend tests but not clicked through: reject, deactivate and reactiv
 - The employee count on an outlet leaves out people whose joining date or transfer is still in the future.
 - Temporary cover is checked against the home outlet on its first day only, so a later transfer can overlap cover at the same outlet.
 - Registration has no attempt limit. The SRS asks only for one on login.
+- The request lists show at most 100 per status and the alerts list the latest 50, with no paging. The request lists also run several queries per request.
 - Starlette warns that `TestClient` with `httpx` is deprecated in favour of `httpx2`. Changing the dependency needs approval.
 
 ## Open questions to settle before each phase
@@ -50,6 +60,7 @@ Ask one at a time.
 
 - Phase 6: salary for mid-month joiners (as written they get the full month), leavers and salary changes.
 - Phase 6: suspended days would count as absent, and no suspension history is stored.
+- Phase 6: finalizing must add the refusal of changes to a finalized month to leave approval and cancelling, returned leave days, moved leave and missed entry approval. None of them checks it yet.
 - Phase 6: `monthly_summaries` has no required shift or required time column, though the SRS lists them.
 - Phase 6: the SRS asks for date-range filtering, but the performance endpoint takes only a month. Also: transferred employees' totals, finalizing with pending requests, best-performer ties.
 

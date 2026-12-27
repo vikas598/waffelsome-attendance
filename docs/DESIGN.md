@@ -204,11 +204,13 @@ Every error returns `{"code": "...", "message": "..."}`, with extra fields where
 | --- | --- | --- |
 | `ACCOUNT_NOT_ACTIVE` | 403 | Pending, rejected, suspended or deactivated |
 | `OUTSIDE_RADIUS` | 422 | Also returns distance and allowed radius |
-| `ALREADY_CHECKED_IN` | 409 | Second check-in on the same attendance day |
-| `NO_OPEN_SESSION` | 409 | Checkout without a check-in, or after the cutoff |
+| `ALREADY_CHECKED_IN` | 409 | Second check-in on the same attendance day, or a missed check-in for a day that has one or while another day is open |
+| `NO_OPEN_SESSION` | 409 | Checkout without a check-in, or after the cutoff; a missed checkout for a day with no check-in or already checked out |
 | `NO_ACTIVE_OUTLET` | 409 | Approval attempted before any outlet exists |
 | `OUTLET_LEAVE_LIMIT` | 409 | Returns the full dates; admin can resend with a reason |
 | `LEAVE_OVERLAP` | 409 | Dates overlap another pending or approved request |
+| `REQUEST_ALREADY_PENDING` | 409 | A missed check-in or checkout request for that day is already waiting |
+| `REQUEST_NOT_PENDING` | 409 | The request has already been decided or cancelled |
 | `MONTH_FINALIZED` | 409 | Change affects a locked month |
 | `NOT_AUTHENTICATED` | 401 | No token, or it is expired or no longer valid |
 | `INVALID_CREDENTIALS` | 401, 422 | Wrong phone or password at login; wrong or reused password at change |
@@ -220,7 +222,7 @@ Every error returns `{"code": "...", "message": "..."}`, with extra fields where
 | `SHIFT_NAME_IN_USE` | 409 | Another shift policy has the name |
 | `NO_SHIFT_POLICY` | 409 | Approval with no shift chosen, none on the outlet and no default |
 | `INVALID_STATUS_CHANGE` | 409 | The action does not fit the account's status or current assignment |
-| `INVALID_DATE` | 422 | A change that would reach into the past, or cover that already started |
+| `INVALID_DATE` | 422 | A change that would reach into the past, cover that already started, or a leave or missed entry date or time that is not allowed |
 | `ASSIGNMENT_OVERLAP` | 409 | Temporary cover already exists on some of those dates |
 | `GPS_TOO_INACCURATE` | 422 | Reading rougher than 50 m. Returns `accuracy_m` and `max_accuracy_m` |
 | `NO_OUTLET_TODAY` | 409 | Before the joining date, no outlet for the day, or the outlet is not active |

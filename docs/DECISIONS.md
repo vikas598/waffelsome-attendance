@@ -55,3 +55,11 @@ Business decisions are in SRS section 10. This file records technical choices. A
 | 2026-12-27 | The paid leave days are the earliest approved leave dates in the calendar month, recalculated whenever leave is approved, cancelled or returned. So a freed paid day makes a later unpaid day paid | Nobody loses pay while holding fewer paid days than the monthly allowance |
 | 2026-12-27 | Approved leave counts at the outlet the employee is assigned to on each date. A later transfer or cover moves it, and the admin is warned if the new outlet goes over the limit; the move is not blocked | The limit is about who is missing from an outlet on that day |
 | 2026-12-27 | A missed check-in or checkout request may be for an attendance day up to 7 days before today's. A fixed value in code | The same window as leave; times are still remembered and can be checked |
+| 2026-12-27 | A leave request covers at most 31 days, none before the joining date or on a day already worked. A day worked while the request waits is left out at approval | Leave is for days not worked |
+| 2026-12-27 | The preview's unpaid count is the extra unpaid days the request would add. The unpaid label goes on the latest dates of the month | It shows what asking costs, even when the label lands on days approved earlier |
+| 2026-12-27 | A pending leave request can be cancelled even after its dates have passed | Nothing has been approved yet |
+| 2026-12-27 | Suspended and deactivated staff do not take one of an outlet's two leave places | They are not expected at work |
+| 2026-12-27 | A missed check-in for a past day needs both times; for today the arrival time is enough. A checkout must be after the check-in, not in the future and within 24 hours. No 14-hour wait | A past day must end up complete |
+| 2026-12-27 | Times in missed entry requests are clock times in the company's time zone, placed within the attendance day by the server | A phone set to another zone cannot shift them |
+| 2026-12-27 | The admin approves or rejects a missed entry with an optional note and cannot edit its times | A wrong time is rejected and sent again, so the record matches what the employee asked for |
+| 2026-12-27 | Admins are also told when an employee cancels approved leave | It changes who is expected at the outlet |
