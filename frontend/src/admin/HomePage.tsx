@@ -1,14 +1,19 @@
-import { Navigate, NavLink, Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 
+import AlertList from "../components/AlertList";
+import { useUnreadCount } from "../components/alerts";
+import { NavTabs } from "../components/NavTabs";
 import { Shell } from "../components/Shell";
 import AdminsPage from "./AdminsPage";
 import EmployeeDetailPage from "./EmployeeDetailPage";
 import EmployeesPage from "./EmployeesPage";
 import OutletFormPage from "./OutletFormPage";
 import OutletsPage from "./OutletsPage";
+import RequestsPage from "./RequestsPage";
 import ShiftsPage from "./ShiftsPage";
 
 const SECTIONS = [
+  { to: "/admin/requests", label: "Requests" },
   { to: "/admin/outlets", label: "Outlets" },
   { to: "/admin/employees", label: "Employees" },
   { to: "/admin/shifts", label: "Shifts" },
@@ -16,23 +21,9 @@ const SECTIONS = [
 ];
 
 export default function HomePage() {
+  const unread = useUnreadCount();
   const nav = (
-    <nav className="border-b border-line">
-      <ul className="mx-auto flex max-w-4xl overflow-x-auto px-2">
-        {SECTIONS.map(({ to, label }) => (
-          <li key={to}>
-            <NavLink
-              to={to}
-              className={({ isActive }) =>
-                `block border-b-4 px-3 py-3 font-semibold ${isActive ? "border-syrup" : "border-transparent"}`
-              }
-            >
-              {label}
-            </NavLink>
-          </li>
-        ))}
-      </ul>
-    </nav>
+    <NavTabs wide tabs={[...SECTIONS, { to: "/admin/alerts", label: "Alerts", count: unread }]} />
   );
 
   return (
@@ -46,6 +37,8 @@ export default function HomePage() {
         <Route path="employees/:employeeId" element={<EmployeeDetailPage />} />
         <Route path="shifts" element={<ShiftsPage />} />
         <Route path="admins" element={<AdminsPage />} />
+        <Route path="requests" element={<RequestsPage />} />
+        <Route path="alerts" element={<AlertList />} />
         <Route path="*" element={<Navigate to="/admin" replace />} />
       </Routes>
     </Shell>

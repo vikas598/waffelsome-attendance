@@ -1,12 +1,9 @@
 import { useState } from "react";
-import { Link, Navigate } from "react-router-dom";
-
 import type { DayRecord, Today } from "../api/types";
-import { useAuth } from "../components/auth";
 import { useLoad } from "../components/hooks";
-import { Shell } from "../components/Shell";
 import { Button, Notice, PageTitle } from "../components/ui";
 import DaySummary from "./DaySummary";
+import EmployeeShell from "./EmployeeShell";
 import { formatDay } from "./format";
 
 /** "2026-01" moved by -1 is "2025-12". */
@@ -60,24 +57,14 @@ function Month({ current, timeZone }: { current: string; timeZone: string }) {
 }
 
 export default function HistoryPage() {
-  const { me } = useAuth();
   // The server says which month it is and which time zone to use.
   const { data: today, error } = useLoad<Today>("/me/today");
-  if (me && me.status !== "active") return <Navigate to="/" replace />;
 
   return (
-    <Shell>
-      <PageTitle
-        action={
-          <Link to="/" className="underline">
-            Back to today
-          </Link>
-        }
-      >
-        My attendance
-      </PageTitle>
+    <EmployeeShell>
+      <PageTitle>My attendance</PageTitle>
       <Notice error={error} />
       {today && <Month current={today.attendance_date.slice(0, 7)} timeZone={today.timezone} />}
-    </Shell>
+    </EmployeeShell>
   );
 }

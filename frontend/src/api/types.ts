@@ -63,6 +63,8 @@ export type EmployeeDetail = EmployeeItem & {
     end_date: string | null;
   }[];
   salaries: { monthly_amount: number; effective_from: string; reason: string }[];
+  /** Sent after a move that leaves an outlet with too many people on leave. */
+  warnings?: string[];
 };
 
 export type Admin = { id: number; full_name: string; phone: string; status: Status };
@@ -91,4 +93,76 @@ export type Today = {
   required_minutes: number | null;
   on_leave: boolean;
   session: DayRecord | null;
+};
+
+export type RequestStatus = "pending" | "approved" | "rejected" | "cancelled";
+
+export type Leave = {
+  id: number;
+  start_date: string;
+  end_date: string;
+  reason: string | null;
+  status: RequestStatus;
+  admin_note: string | null;
+  created_at: string;
+  days: { date: string; is_paid: boolean }[];
+  can_cancel: boolean;
+};
+
+export type LeaveOverview = {
+  balance: { month: string; allowance: number; used: number; paid_left: number };
+  requests: Leave[];
+};
+
+export type LeavePreview = { days: number; paid: number; unpaid: number };
+
+export type AdminLeave = {
+  id: number;
+  employee_id: number;
+  employee_name: string;
+  employee_code: string;
+  start_date: string;
+  end_date: string;
+  reason: string | null;
+  status: RequestStatus;
+  admin_note: string | null;
+  override_reason: string | null;
+  paid: number;
+  unpaid: number;
+  limit: number;
+  days: {
+    date: string;
+    outlet_name: string | null;
+    others_on_leave: number;
+    full: boolean;
+    worked: boolean;
+  }[];
+};
+
+export type Correction = {
+  id: number;
+  type: "missed_checkin" | "missed_checkout";
+  attendance_date: string;
+  check_in_at: string | null;
+  check_out_at: string | null;
+  reason: string;
+  status: RequestStatus;
+  admin_note: string | null;
+};
+
+export type AdminCorrection = Correction & {
+  employee_id: number;
+  employee_name: string;
+  employee_code: string;
+  timezone: string;
+  recorded_check_in_at: string | null;
+  recorded_check_out_at: string | null;
+};
+
+export type Alert = {
+  id: number;
+  type: string;
+  message: string;
+  created_at: string;
+  read_at: string | null;
 };

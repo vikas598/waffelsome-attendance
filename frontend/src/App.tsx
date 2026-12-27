@@ -5,8 +5,11 @@ import { AuthProvider, RequireUser } from "./components/auth";
 import ChangePasswordPage from "./components/ChangePasswordPage";
 import LoginPage from "./components/LoginPage";
 import RegisterPage from "./components/RegisterPage";
+import AlertsPage from "./employee/AlertsPage";
+import FixPage from "./employee/FixPage";
 import HistoryPage from "./employee/HistoryPage";
 import EmployeeHomePage from "./employee/HomePage";
+import LeavePage from "./employee/LeavePage";
 
 export default function App() {
   return (
@@ -28,6 +31,30 @@ export default function App() {
           element={
             <RequireUser role="employee">
               <HistoryPage />
+            </RequireUser>
+          }
+        />
+        <Route
+          path="/leave"
+          element={
+            <RequireUser role="employee">
+              <LeavePage />
+            </RequireUser>
+          }
+        />
+        <Route
+          path="/fix"
+          element={
+            <RequireUser role="employee">
+              <FixPage />
+            </RequireUser>
+          }
+        />
+        <Route
+          path="/alerts"
+          element={
+            <RequireUser role="employee">
+              <AlertsPage />
             </RequireUser>
           }
         />

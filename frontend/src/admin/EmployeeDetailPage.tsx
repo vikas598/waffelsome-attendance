@@ -20,6 +20,8 @@ export default function EmployeeDetailPage() {
   const employee = useLoad<EmployeeDetail>(`/admin/employees/${employeeId}`);
   const outlets = useLoad<Outlet[]>("/admin/outlets");
   const shifts = useLoad<ShiftPolicy[]>("/admin/shift-policies");
+  // Leave that a move pushed over an outlet's limit.
+  const [warnings, setWarnings] = useState<string[]>([]);
 
   const loadError = employee.error || outlets.error || shifts.error;
   if (loadError) return <Notice error={loadError} />;
@@ -31,7 +33,8 @@ export default function EmployeeDetailPage() {
     outlets: outlets.data.filter((outlet) => outlet.is_active),
     shifts: shifts.data,
     change: async (path, body, method = "POST") => {
-      await api(path, { method, body });
+      const result = await api<{ warnings?: string[] }>(path, { method, body });
+      setWarnings(result.warnings ?? []);
       await employee.reload();
     },
   };
@@ -57,6 +60,13 @@ export default function EmployeeDetailPage() {
 
       {data.status === "pending" && <Approval {...props} />}
       {data.status === "rejected" && <p>This registration was rejected.</p>}
+      {warnings.length > 0 && (
+        <div role="alert" className="rounded-md border-l-4 border-warn bg-batter px-3 py-2">
+          {warnings.map((warning) => (
+            <p key={warning}>{warning}</p>
+          ))}
+        </div>
+      )}
       {current && (
         <>
           <OutletSection {...props} />

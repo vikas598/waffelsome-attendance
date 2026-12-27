@@ -1,9 +1,8 @@
-import { Link } from "react-router-dom";
-
 import { useAuth } from "../components/auth";
 import { useAction } from "../components/hooks";
 import { Shell } from "../components/Shell";
 import { Button, Notice, PageTitle, StatusText } from "../components/ui";
+import EmployeeShell from "./EmployeeShell";
 import TodayPanel from "./TodayPanel";
 
 const EXPLANATION = {
@@ -20,21 +19,13 @@ export default function HomePage() {
 
   if (me.status === "active") {
     return (
-      <Shell>
-        <PageTitle
-          action={
-            <Link to="/history" className="underline">
-              My attendance
-            </Link>
-          }
-        >
-          {me.full_name}
-        </PageTitle>
+      <EmployeeShell>
+        <PageTitle>{me.full_name}</PageTitle>
         <TodayPanel />
         <p className="text-sm opacity-80">
           Employee code {me.employee_code}, phone {me.phone}
         </p>
-      </Shell>
+      </EmployeeShell>
     );
   }
 
