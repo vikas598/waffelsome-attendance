@@ -44,3 +44,4 @@ Business decisions are in SRS section 10. This file records technical choices. A
 | 2026-12-27 | Photos are uploaded to Cloudinary as `authenticated` files, after the database connection is released, and deleted if the save fails. JPEG up to 5 MB | Private; the small pool is not held during a slow upload |
 | 2026-12-27 | The app starts without `CLOUDINARY_URL`; only check-in fails | Admin work does not depend on photo storage |
 | 2026-12-27 | History lists only days with a session. Absent and leave days come with the Phase 6 summaries | Which days count as absent is still open for Phase 6 |
+| 2026-12-27 | Host on Render: the backend as a web service in Singapore, the frontend as a static site that forwards `/api`. Free plan while testing; move to the $7 plan before staff use it | Free to try and near the database. Vercel's free plan does not allow business use |

@@ -15,7 +15,7 @@
 
 ## Next step
 1. Project owner: run `create-admin` if not done yet (see `AGENTS.md`). Restart a running backend so it reads the current `.env`.
-2. Phase 4: settle where to host (HTTPS, near Singapore), then plan it in plan mode.
+2. Phase 4: hosting is chosen (Render, see `DECISIONS.md`); plan it in plan mode.
 
 ## Checked in Phase 3
 In a browser at phone size, against a throwaway database on the test branch, with a simulated camera and GPS and in-memory photo storage: refusal outside the radius, refusal for a rough location, check-in, checkout with confirmation, today and history with each status. On the real Cloudinary account, one generated picture: no public or unsigned access, the signed link worked, then deleted.
@@ -42,7 +42,6 @@ Covered by backend tests but not clicked through: reject, deactivate and reactiv
 ## Open questions to settle before each phase
 Ask one at a time.
 
-- Phase 4: which hosting for the frontend and backend?
 - Phase 5: past-dated leave, cancelling approved leave, and which outlet's limit applies after a transfer or temporary assignment. When check-in returns a paid leave day, does a later unpaid day that month become paid?
 - Phase 6: salary for mid-month joiners (as written they get the full month), leavers and salary changes.
 - Phase 6: suspended days would count as absent, and no suspension history is stored.
