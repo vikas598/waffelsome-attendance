@@ -1,6 +1,6 @@
 # Progress
 
-**Current phase:** 6 (not started). Phase 5 is done and deployed.
+**Current phase:** 6 (not started). Phase 5 is deployed. The admin attendance screen is built but not deployed.
 
 | Phase | Status | Notes |
 | --- | --- | --- |
@@ -15,10 +15,15 @@
 
 ## Next step
 1. Project owner: try leave, a missed entry and alerts on a real phone.
-2. Raise the admin attendance and photo screen, which no phase names, before Phase 6.
+2. When the project owner asks: push, then press Manual Deploy on both Render services, for the admin attendance screen. No migration is needed.
 3. Settle the Phase 6 questions below, one at a time, then plan it.
 4. Project owner: delete the test photos in Cloudinary (`wafflesome/attendance`).
 5. Before staff use: follow "Before staff use it" in `docs/DEPLOYMENT.md`.
+
+## Admin attendance screen (added before Phase 6)
+207 backend tests pass in one run and the frontend builds. In a browser against a throwaway database: today's list, a wider date range typed by keyboard, a photo shown from a local stand-in, a corrected day with its approver and reason, the link from an employee's page with their request history, and a phone-width layout. On the real Cloudinary account, one generated picture: the link opened it, a 15 second link was refused with 401 after 40 seconds, and the picture was then deleted.
+
+Covered by backend tests but not clicked through: the outlet and status filters and the second page. A real check-in photo has not been opened through the screen.
 
 ## Checked in Phase 5
 In a browser against a throwaway database on the test branch, with made-up people: asking for leave across two months with its preview, the outlet limit flagged and approved with a reason, cancelling approved leave, a missed check-in and a missed checkout sent and approved, the resulting hours in history, and alerts for both roles with mark all read. The employee's alerts screen was also checked at phone width.
@@ -45,8 +50,7 @@ In a browser against a throwaway database on the test branch: empty outlet list,
 Covered by backend tests but not clicked through: reject, deactivate and reactivate, adding an admin, editing an existing outlet or shift. These screens have not been tried on a real phone.
 
 ## Known problems
-- The Neon project is in Singapore (`ap-southeast-1`), with migrations applied through `0002`. The full test run takes about 19 minutes from India. Host the backend near the database.
-- Admins cannot view attendance or photos yet, and no phase in `BUILD_PHASES.md` names that screen. Raise it before Phase 6.
+- The Neon project is in Singapore (`ap-southeast-1`), with migrations applied through `0002`. The full test run takes about 22 minutes from India. Host the backend near the database.
 - Photos are kept until the Phase 7 deletion job exists, including any from deployment testing. A photo that cannot be deleted after a failed save is only logged.
 - Phase 6 must decide what finalizing does with a session still open.
 - Phase 7's job must call `close_stale_sessions` for every employee with an open session.

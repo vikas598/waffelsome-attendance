@@ -63,3 +63,7 @@ Business decisions are in SRS section 10. This file records technical choices. A
 | 2026-12-27 | Times in missed entry requests are clock times in the company's time zone, placed within the attendance day by the server | A phone set to another zone cannot shift them |
 | 2026-12-27 | The admin approves or rejects a missed entry with an optional note and cannot edit its times | A wrong time is rejected and sent again, so the record matches what the employee asked for |
 | 2026-12-27 | Admins are also told when an employee cancels approved leave | It changes who is expected at the outlet |
+| 2026-12-27 | The admin attendance screen is built before Phase 6, although no build phase names it. It is read only | The SRS asks for daily attendance and correction history, and the dashboard will need somewhere to lead |
+| 2026-12-27 | It lists days with a check-in only. Absent and on-leave totals come with the Phase 6 dashboard | Absence is worked out from several records, which Phase 6 builds |
+| 2026-12-27 | It shows the distance from the outlet, with no map and no coordinates | A check-in is only accepted inside the radius, and coordinates are not needed to review it |
+| 2026-12-27 | A check-in photo opens through Cloudinary's expiring download link, good for 5 minutes. Viewing is not written to the audit log | Restricts access to photos as the SRS asks; it does not list viewing as an audited action |

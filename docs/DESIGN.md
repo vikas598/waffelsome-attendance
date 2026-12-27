@@ -170,9 +170,9 @@ All paths start with `/api/v1`. Employee routes take the employee from the token
 
 | Method | Path | Purpose |
 | --- | --- | --- |
-| GET | `/admin/attendance` | Filter by outlet, employee, date and status |
-| GET | `/admin/attendance/{id}/photo` | Short-lived photo link |
-| GET | `/admin/corrections?status=pending` | Requests with reasons |
+| GET | `/admin/attendance?from=&to=` | Filter by outlet, employee, date and status. Today unless dates are given, up to 31 days, 100 rows a `page`. Never returns coordinates |
+| GET | `/admin/attendance/{id}/photo` | A link to the check-in photo that expires after 5 minutes |
+| GET | `/admin/corrections?status=pending` | Requests with reasons. With `employee_id`, that person's requests whatever their status |
 | POST | `/admin/corrections/{id}/approve` | Approve with an optional note |
 | POST | `/admin/corrections/{id}/reject` | Reject with an optional note |
 | GET | `/admin/leaves?status=pending` | Requests with the outlet’s leave count per day |
