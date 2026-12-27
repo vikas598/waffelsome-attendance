@@ -52,3 +52,4 @@ Business decisions are in SRS section 10. This file records technical choices. A
 | 2026-12-27 | Migrations on the deployed database are run from a developer's computer | Render's free plan has no step for them |
 | 2026-12-27 | The GitHub repository stays public | The owner's choice. No secrets are committed |
 | 2026-12-27 | Leave may be requested for dates up to 7 days before today's attendance day. A fixed value in code | Covers sudden sickness, without letting old absences be turned into leave at month end. No schema change |
+| 2026-12-27 | The paid leave days are the earliest approved leave dates in the calendar month, recalculated whenever leave is approved, cancelled or returned. So a freed paid day makes a later unpaid day paid | Nobody loses pay while holding fewer paid days than the monthly allowance |

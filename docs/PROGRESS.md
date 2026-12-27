@@ -48,7 +48,7 @@ Covered by backend tests but not clicked through: reject, deactivate and reactiv
 ## Open questions to settle before each phase
 Ask one at a time.
 
-- Phase 5: which four days in a month are paid, including after check-in returns a leave day; which outlet's limit applies after a transfer or temporary assignment; how old a missed check-in or checkout request may be. Cancelling is covered by `DESIGN.md`: an employee may cancel before the leave starts.
+- Phase 5: which outlet's limit applies after a transfer or temporary assignment; how old a missed check-in or checkout request may be. Cancelling is covered by `DESIGN.md`: an employee may cancel before the leave starts.
 - Phase 6: salary for mid-month joiners (as written they get the full month), leavers and salary changes.
 - Phase 6: suspended days would count as absent, and no suspension history is stored.
 - Phase 6: `monthly_summaries` has no required shift or required time column, though the SRS lists them.
