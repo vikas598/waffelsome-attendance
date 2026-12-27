@@ -2,8 +2,9 @@ from fastapi import APIRouter, Depends
 
 from app.core.auth import AdminUser, SessionDep, require_admin
 from app.models.enums import RequestStatus
+from app.schemas.corrections import AdminCorrectionOut
 from app.schemas.leave import AdminLeaveOut, ApproveLeaveIn, DecisionIn
-from app.services import leave
+from app.services import corrections, leave
 
 router = APIRouter(prefix="/admin", tags=["requests"], dependencies=[Depends(require_admin)])
 
@@ -37,3 +38,30 @@ def reject_leave(
         session, actor_id=admin.id, request_id=request_id, note=body.note or None
     )
     return leave.admin_view(session, request)
+
+
+@router.get("/corrections")
+def list_corrections(
+    session: SessionDep, status: RequestStatus = RequestStatus.PENDING
+) -> list[AdminCorrectionOut]:
+    return corrections.admin_list(session, status)
+
+
+@router.post("/corrections/{request_id}/approve")
+def approve_correction(
+    request_id: int, body: DecisionIn, admin: AdminUser, session: SessionDep
+) -> AdminCorrectionOut:
+    request = corrections.approve(
+        session, actor_id=admin.id, request_id=request_id, note=body.note or None
+    )
+    return corrections.admin_view(session, request)
+
+
+@router.post("/corrections/{request_id}/reject")
+def reject_correction(
+    request_id: int, body: DecisionIn, admin: AdminUser, session: SessionDep
+) -> AdminCorrectionOut:
+    request = corrections.reject(
+        session, actor_id=admin.id, request_id=request_id, note=body.note or None
+    )
+    return corrections.admin_view(session, request)

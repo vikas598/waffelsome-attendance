@@ -13,8 +13,9 @@ from app.schemas.attendance import (
     TodayOut,
 )
 from app.schemas.auth import MeOut
+from app.schemas.corrections import CorrectionIn, CorrectionOut
 from app.schemas.leave import LeaveIn, LeaveOut, LeaveOverview, LeavePreview, RequestDate
-from app.services import attendance, clock, leave
+from app.services import attendance, clock, corrections, leave
 from app.services import auth as service
 from app.services.photos import PhotoStoreDep
 
@@ -111,3 +112,24 @@ def request_leave(user: ActiveEmployee, session: SessionDep, body: LeaveIn) -> L
 def cancel_leave(request_id: int, user: ActiveEmployee, session: SessionDep) -> LeaveOut:
     request = leave.cancel(session, employee_id=user.id, request_id=request_id)
     return leave.view(session, request)
+
+
+@router.get("/me/corrections")
+def my_corrections(employee: ActiveEmployee, session: SessionDep) -> list[CorrectionOut]:
+    return corrections.mine(session, employee.id)
+
+
+@router.post("/me/corrections", status_code=201)
+def request_correction(
+    body: CorrectionIn, employee: ActiveEmployee, session: SessionDep
+) -> CorrectionOut:
+    request = corrections.submit(
+        session,
+        employee_id=employee.id,
+        kind=body.type,
+        day=body.attendance_date,
+        check_in=body.check_in_time,
+        check_out=body.check_out_time,
+        reason=body.reason,
+    )
+    return corrections.view(request)
