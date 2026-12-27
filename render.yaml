@@ -24,6 +24,13 @@ services:
         sync: false
       - key: CLOUDINARY_URL
         sync: false
+      # Added by hand on an existing service: docs/DEPLOYMENT.md, part 5.
+      - key: GOOGLE_SERVICE_ACCOUNT_JSON
+        sync: false
+      - key: GOOGLE_SHEET_ID
+        sync: false
+      - key: JOBS_SECRET
+        sync: false
 
   - type: web
     name: wafflesome

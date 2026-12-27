@@ -1,0 +1,37 @@
+# Calls the app's scheduled job while it is being tested. For staff use this is replaced by a
+# Render cron job (docs/DEPLOYMENT.md). This log is public: the job answers with counts only.
+name: Scheduled jobs
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: scheduled-jobs
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      API: https://wafflesome-api.onrender.com/api/v1
+    steps:
+      - name: Wake the backend
+        run: >-
+          curl --silent --show-error --fail --retry 5 --retry-delay 20 --retry-all-errors
+          --max-time 90 --output /dev/null "$API/health"
+
+      # Called once: a retry would count as another try for rows the Sheet refused.
+      - name: Run the job
+        env:
+          JOBS_SECRET: ${{ secrets.JOBS_SECRET }}
+        run: |
+          if [ -z "$JOBS_SECRET" ]; then
+            echo "Add JOBS_SECRET under Settings, Secrets and variables, Actions."
+            exit 1
+          fi
+          curl --silent --show-error --fail-with-body --max-time 300 --request POST \
+            --header "X-Jobs-Secret: $JOBS_SECRET" "$API/internal/jobs/run"

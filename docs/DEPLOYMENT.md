@@ -59,7 +59,40 @@ Commit and push. In Render, open the Blueprint and press **Manual sync** if it h
 6. Reload the page. You should still be signed in.
 7. Check out, then open **My attendance**.
 
-Afterwards, delete the test photos in Cloudinary (**Media Library**, folder `wafflesome/attendance`). The automatic 45-day deletion is not built yet.
+Afterwards, delete the test photos in Cloudinary (**Media Library**, folder `wafflesome/attendance`), or leave them for the scheduled job, which deletes them after 45 days.
+
+## 5. Google Sheets and the scheduled job
+Do this **before** pushing `.github/workflows/jobs.yml`, or its runs fail and GitHub emails you.
+
+**Each database needs its own Sheet**, because both number their records from 1 and would overwrite each other's rows.
+
+### The Google account and Sheet
+1. In the [Google Cloud console](https://console.cloud.google.com), create a project.
+2. Under **APIs & Services**, then **Library**, find **Google Sheets API** and press **Enable**.
+3. Under **IAM & Admin**, then **Service Accounts**, create one. It needs no roles.
+4. Open it, choose **Keys**, **Add key**, **Create new key**, **JSON**. A file downloads. It is a password: keep it out of the repository and chats, and delete it once it is in `.env` and Render.
+5. Create a blank Google Sheet. **Share** it with the service account's email address (ending in `iam.gserviceaccount.com`) as **Editor**.
+6. Copy the Sheet's ID: the part of its address between `/d/` and `/edit`.
+
+### On your computer
+In `.env`, set these. Put the single quotes around the whole key file:
+```
+GOOGLE_SERVICE_ACCOUNT_JSON='{ ...the whole file... }'
+GOOGLE_SHEET_ID=the-id-from-the-address
+JOBS_SECRET=a-long-random-value
+```
+This makes a value for `JOBS_SECRET`:
+```powershell
+python -c "import secrets; print(secrets.token_urlsafe(48))"
+```
+
+### On Render and GitHub
+1. On `wafflesome-api`, under **Environment**, add `GOOGLE_SERVICE_ACCOUNT_JSON` (the file's contents, without quotes), `GOOGLE_SHEET_ID` (the Sheet for `trial`) and `JOBS_SECRET` (make a new value).
+2. In the GitHub repository, under **Settings**, **Secrets and variables**, **Actions**, add a repository secret `JOBS_SECRET` with the same value as on Render.
+3. Push, then **Manual Deploy** both services.
+4. On GitHub, open **Actions**, **Scheduled jobs**, **Run workflow**. It should turn green. After that it runs by itself about every 30 minutes; GitHub may start it late.
+
+In the app, **Settings**, then **Sheet sync**, shows what is waiting or has failed.
 
 ## Updating the deployed app
 1. Push to GitHub.
@@ -84,7 +117,13 @@ Afterwards, delete the test photos in Cloudinary (**Media Library**, folder `waf
    ```powershell
    python -c "import secrets; print(secrets.token_urlsafe(48))"
    ```
-4. Redeploy, sign in, and enter the real outlets.
+4. Make a new blank Sheet for the main database, share it the same way, and change `GOOGLE_SHEET_ID` to it.
+5. Redeploy, sign in, and enter the real outlets.
+6. Replace the GitHub schedule with a Render **Cron Job** (at least $1 a month), every 30 minutes (`*/30 * * * *`), with `JOBS_SECRET` set to the same value and this command:
+   ```bash
+   curl --fail-with-body --max-time 300 -X POST -H "X-Jobs-Secret: $JOBS_SECRET" https://wafflesome-api.onrender.com/api/v1/internal/jobs/run
+   ```
+   Then on GitHub, under **Actions**, **Scheduled jobs**, choose **Disable workflow**.
 
 ## If something is wrong
 | What you see | What to do |
@@ -93,3 +132,6 @@ Afterwards, delete the test photos in Cloudinary (**Media Library**, folder `waf
 | The camera or location does not open | Use the `https://` address, and allow both for the site in the browser's settings |
 | "Photo storage is unavailable" | Check `CLOUDINARY_URL` on `wafflesome-api`, then redeploy |
 | The backend fails to start | Its **Logs** page names the setting that is missing |
+| Sheet sync says no Sheet is set up | Set both Google variables on `wafflesome-api`, then redeploy |
+| Sheet rows fail with `403` | Share the Sheet with the service account as **Editor**, then press **Retry** |
+| The scheduled job fails with `401` | `JOBS_SECRET` differs between GitHub and Render, or is under 32 characters |

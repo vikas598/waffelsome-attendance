@@ -231,6 +231,8 @@ Every error returns `{"code": "...", "message": "..."}`, with extra fields where
 | `NO_OUTLET_TODAY` | 409 | Before the joining date, no outlet for the day, or the outlet is not active |
 | `INVALID_PHOTO` | 422 | The check-in photo is not a JPEG, or is over 5 MB |
 | `PHOTO_UPLOAD_FAILED` | 503 | Photo storage is not set up or did not answer |
+| `SYNC_NOT_FAILED` | 409 | Retrying a Sheet row that has not failed |
+| `JOB_FAILED` | 500 | Part of the scheduled job did not finish. Returns the counts and the failed steps |
 
 Invalid input returns `VALIDATION_ERROR` (422) with a `fields` list.
 
