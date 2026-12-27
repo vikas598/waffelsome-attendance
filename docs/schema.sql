@@ -219,19 +219,21 @@ CREATE TABLE monthly_summaries (
     net_minutes        INTEGER       GENERATED ALWAYS AS (overtime_minutes - short_minutes) STORED,
     monthly_salary     NUMERIC(10,2) NOT NULL,
     payroll_divisor    SMALLINT      NOT NULL CHECK (payroll_divisor > 0),
-    deduction          NUMERIC(10,2) GENERATED ALWAYS AS (
-        LEAST(monthly_salary,
-              round(monthly_salary * (absent_days + unpaid_leave_days) / payroll_divisor, 2))) STORED,
-    payable            NUMERIC(10,2) GENERATED ALWAYS AS (
-        GREATEST(0, monthly_salary -
-              round(monthly_salary * (absent_days + unpaid_leave_days) / payroll_divisor, 2))) STORED,
     finalized_by       BIGINT        NOT NULL REFERENCES users(id),
     finalized_at       TIMESTAMPTZ   NOT NULL DEFAULT now(),
     reopened_by        BIGINT        REFERENCES users(id),
     reopened_at        TIMESTAMPTZ,
     reopen_reason      TEXT,
+    -- monthly_salary is the salary at the end of the month. A joiner, a leaver or a salary change
+    -- makes the salary earned differ from it.
+    salary_earned      NUMERIC(10,2) NOT NULL,
+    required_minutes   INTEGER       NOT NULL,  -- shift time of the completed days
+    deduction          NUMERIC(10,2) NOT NULL,
+    payable            NUMERIC(10,2) GENERATED ALWAYS AS (salary_earned - deduction) STORED,
     UNIQUE (employee_id, month, version),
-    CHECK (reopened_at IS NULL OR (reopened_by IS NOT NULL AND reopen_reason IS NOT NULL))
+    CHECK (reopened_at IS NULL OR (reopened_by IS NOT NULL AND reopen_reason IS NOT NULL)),
+    CONSTRAINT monthly_summaries_deduction_check
+        CHECK (deduction >= 0 AND deduction <= salary_earned)
 );
 CREATE UNIQUE INDEX uq_one_final_summary ON monthly_summaries (employee_id, month) WHERE reopened_at IS NULL;
 

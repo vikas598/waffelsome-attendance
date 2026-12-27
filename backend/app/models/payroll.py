@@ -50,24 +50,15 @@ class MonthlySummary(Base):
     )
     monthly_salary: Mapped[Decimal] = mapped_column(Numeric(10, 2))
     payroll_divisor: Mapped[int] = mapped_column(SmallInteger)
-    deduction: Mapped[Decimal | None] = mapped_column(
-        Numeric(10, 2),
-        Computed(
-            "LEAST(monthly_salary, round(monthly_salary * (absent_days + unpaid_leave_days)"
-            " / payroll_divisor, 2))",
-            persisted=True,
-        ),
-    )
-    payable: Mapped[Decimal | None] = mapped_column(
-        Numeric(10, 2),
-        Computed(
-            "GREATEST(0, monthly_salary - round(monthly_salary * (absent_days + unpaid_leave_days)"
-            " / payroll_divisor, 2))",
-            persisted=True,
-        ),
-    )
     finalized_by: Mapped[int] = mapped_column(BigInteger, ForeignKey("users.id"))
     finalized_at: Mapped[datetime] = now_column()
     reopened_by: Mapped[int | None] = mapped_column(BigInteger, ForeignKey("users.id"))
     reopened_at: Mapped[datetime | None]
     reopen_reason: Mapped[str | None]
+    # The salary at the end of the month is monthly_salary; this is what the month earned.
+    salary_earned: Mapped[Decimal] = mapped_column(Numeric(10, 2))
+    required_minutes: Mapped[int]
+    deduction: Mapped[Decimal] = mapped_column(Numeric(10, 2))
+    payable: Mapped[Decimal | None] = mapped_column(
+        Numeric(10, 2), Computed("salary_earned - deduction", persisted=True)
+    )
