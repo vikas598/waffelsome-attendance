@@ -12,6 +12,7 @@ from app.core.errors import AppError
 from app.core.security import hash_password
 from app.models import (
     AppSettings,
+    AttendanceSession,
     EmployeeProfile,
     EmployeeShiftPolicy,
     Outlet,
@@ -284,8 +285,39 @@ def reject(session: Session, *, actor_id: int, user_id: int, reason: str) -> Non
     session.commit()
 
 
+def _last_working_day(session: Session, profile: EmployeeProfile, chosen: date | None) -> date:
+    """The last day a leaver is paid for: today unless the admin picks an earlier one."""
+    # Someone deactivated before their joining date leaves on it.
+    latest = max(clock.today(session), profile.joining_date)
+    day = chosen or latest
+    if not profile.joining_date <= day <= latest:
+        raise AppError(
+            "INVALID_DATE",
+            f"Choose a day from {profile.joining_date:%d %b %Y} to {latest:%d %b %Y}.",
+            422,
+        )
+    worked = session.scalar(
+        select(func.max(AttendanceSession.attendance_date)).where(
+            AttendanceSession.employee_id == profile.user_id
+        )
+    )
+    if worked is not None and day < worked:
+        raise AppError(
+            "INVALID_DATE",
+            f"They checked in on {worked:%d %b %Y}, so the last working day cannot be earlier.",
+            422,
+        )
+    return day
+
+
 def set_status(
-    session: Session, *, actor_id: int, user_id: int, action: str, reason: str | None
+    session: Session,
+    *,
+    actor_id: int,
+    user_id: int,
+    action: str,
+    reason: str | None,
+    last_working_day: date | None = None,
 ) -> None:
     user = lock_employee(session, user_id)
     allowed_from, new_status, audit_action = STATUS_CHANGES[action]
@@ -298,7 +330,7 @@ def set_status(
         ensure_phone_free(session, user.phone, except_user_id=user.id)
         profile.left_on = None
     if action == "deactivate":
-        profile.left_on = max(clock.today(session), profile.joining_date)
+        profile.left_on = _last_working_day(session, profile, last_working_day)
 
     user.status = new_status
     user.updated_at = datetime.now(UTC)

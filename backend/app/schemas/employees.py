@@ -26,6 +26,8 @@ class RejectIn(BaseModel):
 class StatusIn(BaseModel):
     action: Literal["suspend", "reactivate", "deactivate"]
     reason: Reason | None = None
+    # Only for deactivating. Today when left out.
+    last_working_day: date | None = None
 
 
 class ResetPasswordIn(BaseModel):

@@ -70,6 +70,7 @@ def set_status(
         user_id=employee_id,
         action=body.action,
         reason=body.reason,
+        last_working_day=body.last_working_day,
     )
     return service.detail(session, employee_id)
 

@@ -1,3 +1,5 @@
+from datetime import date
+
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from sqlalchemy import select
@@ -11,11 +13,14 @@ from app.models import AuditLog
 from tests.helpers import (
     EMPLOYEE_PHONE,
     PASSWORD,
+    SetTime,
+    Staff,
     active_employee,
     admin_headers,
     login,
     pending_employee,
     register,
+    work,
 )
 
 EMPLOYEES = "/api/v1/admin/employees"
@@ -142,3 +147,59 @@ def test_editing_changes_name_and_phone_but_not_to_a_used_number(
 
     assert taken.json()["code"] == "PHONE_IN_USE"
     assert (renamed.json()["full_name"], renamed.json()["phone"]) == ("New Name", EMPLOYEE_PHONE)
+
+
+def deactivate(client: TestClient, admin: dict[str, str], employee_id: int, last_day: str | None):
+    body = {"action": "deactivate", "last_working_day": last_day}
+    return client.post(f"{EMPLOYEES}/{employee_id}/status", headers=admin, json=body)
+
+
+def test_deactivating_records_the_last_working_day_the_admin_chose(
+    client: TestClient, db: Session, at: SetTime
+) -> None:
+    at(10, 18)
+    admin = admin_headers(client, db)
+    employee_id = active_employee(client, admin, joining_date="2026-01-01")
+
+    response = deactivate(client, admin, employee_id, "2026-03-03")
+
+    assert response.status_code == 200, response.text
+    assert response.json()["left_on"] == "2026-03-03"
+    entry = db.scalar(select(AuditLog).where(AuditLog.action == "employee_deactivated"))
+    assert entry.after_data["left_on"] == "2026-03-03"
+
+
+def test_the_last_working_day_defaults_to_today(
+    client: TestClient, db: Session, at: SetTime
+) -> None:
+    at(11, 2)  # 2 AM still belongs to the 10th
+    admin = admin_headers(client, db)
+    employee_id = active_employee(client, admin, joining_date="2026-01-01")
+
+    assert deactivate(client, admin, employee_id, None).json()["left_on"] == "2026-03-10"
+
+
+def test_the_last_working_day_lies_between_joining_and_today(
+    client: TestClient, db: Session, at: SetTime
+) -> None:
+    at(10, 18)
+    admin = admin_headers(client, db)
+    employee_id = active_employee(client, admin, joining_date="2026-03-02")
+
+    for day in ("2026-03-01", "2026-03-11"):
+        response = deactivate(client, admin, employee_id, day)
+        assert (response.status_code, response.json()["code"]) == (422, "INVALID_DATE"), day
+
+    assert deactivate(client, admin, employee_id, "2026-03-02").status_code == 200
+
+
+def test_the_last_working_day_cannot_be_before_a_day_they_checked_in(
+    client: TestClient, db: Session, staff: Staff
+) -> None:
+    work(db, staff, [date(2026, 3, 5)])
+
+    response = deactivate(client, staff.admin, staff.id, "2026-03-04")
+
+    assert (response.status_code, response.json()["code"]) == (422, "INVALID_DATE")
+    assert "05 Mar 2026" in response.json()["message"]
+    assert deactivate(client, staff.admin, staff.id, "2026-03-05").status_code == 200
