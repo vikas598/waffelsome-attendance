@@ -1,5 +1,7 @@
 """Test data. Every row made here is rolled back after the test."""
 
+from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import date
 
 from fastapi.testclient import TestClient
@@ -7,10 +9,26 @@ from sqlalchemy.orm import Session
 
 from app.cli import create_admin
 from app.models import User
+from app.services import attendance
 
 PASSWORD = "waffle123"
 ADMIN_PHONE = "+919000000001"
 EMPLOYEE_PHONE = "+919000000002"
+
+CHECK_IN = "/api/v1/me/attendance/check-in"
+CHECK_OUT = "/api/v1/me/attendance/check-out"
+JPEG = attendance.JPEG_START + b"made-up picture"
+METRE = 1 / 111_195  # of latitude, in degrees
+
+SetTime = Callable[..., None]
+
+
+@dataclass
+class Staff:
+    admin: dict[str, str]
+    headers: dict[str, str]
+    id: int
+    outlet_id: int
 
 
 class FakePhotos:
@@ -99,3 +117,20 @@ def add_outlet(client: TestClient, admin: dict[str, str], **changes: object) -> 
     response = client.post("/api/v1/admin/outlets", headers=admin, json=outlet_body(**changes))
     assert response.status_code == 201, response.text
     return response.json()
+
+
+def check_in(client: TestClient, staff: Staff, *, metres=0, accuracy=10, photo=JPEG, latitude=12.5):
+    return client.post(
+        CHECK_IN,
+        headers=staff.headers,
+        data={"latitude": latitude + metres * METRE, "longitude": 77.5, "accuracy": accuracy},
+        files={"photo": ("photo.jpg", photo, "image/jpeg")},
+    )
+
+
+def check_out(client: TestClient, staff: Staff, *, metres=0, accuracy=10, latitude=12.5):
+    return client.post(
+        CHECK_OUT,
+        headers=staff.headers,
+        json={"latitude": latitude + metres * METRE, "longitude": 77.5, "accuracy": accuracy},
+    )

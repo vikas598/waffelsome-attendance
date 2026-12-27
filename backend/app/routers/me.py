@@ -1,9 +1,16 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Form, UploadFile
+from fastapi import APIRouter, Form, Query, UploadFile
 
 from app.core.auth import ActiveEmployee, CurrentUser, SessionDep
-from app.schemas.attendance import Accuracy, CheckOutIn, DayOut, Latitude, Longitude
+from app.schemas.attendance import (
+    Accuracy,
+    CheckOutIn,
+    DayOut,
+    Latitude,
+    Longitude,
+    TodayOut,
+)
 from app.schemas.auth import MeOut
 from app.services import attendance, clock
 from app.services import auth as service
@@ -58,3 +65,17 @@ def check_out(user: ActiveEmployee, session: SessionDep, body: CheckOutIn) -> Da
         accuracy_m=body.accuracy,
     )
     return attendance.day_view(session, record, clock.now())
+
+
+@router.get("/me/today")
+def today(user: ActiveEmployee, session: SessionDep) -> TodayOut:
+    return attendance.today(session, user.id)
+
+
+@router.get("/me/attendance")
+def history(
+    user: ActiveEmployee,
+    session: SessionDep,
+    month: Annotated[str, Query(pattern=r"^20\d{2}-(0[1-9]|1[0-2])$")],
+) -> list[DayOut]:
+    return attendance.history(session, user.id, month)

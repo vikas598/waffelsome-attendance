@@ -1,9 +1,6 @@
 """Check-in and checkout through the API, at chosen times in India."""
 
-from collections.abc import Callable
-from dataclasses import dataclass
-from datetime import UTC, date, datetime
-from zoneinfo import ZoneInfo
+from datetime import date
 
 import pytest
 from fastapi.testclient import TestClient
@@ -20,70 +17,22 @@ from app.models import (
     SheetSyncJob,
 )
 from app.models.enums import RequestStatus
-from app.services import attendance, clock, sync
+from app.services import attendance, sync
 from tests.helpers import (
+    CHECK_IN,
+    CHECK_OUT,
     EMPLOYEE_PHONE,
+    JPEG,
     FakePhotos,
-    active_employee,
+    SetTime,
+    Staff,
     add_outlet,
     admin_headers,
+    check_in,
+    check_out,
     login,
     pending_employee,
 )
-
-CHECK_IN = "/api/v1/me/attendance/check-in"
-CHECK_OUT = "/api/v1/me/attendance/check-out"
-JPEG = attendance.JPEG_START + b"made-up picture"
-METRE = 1 / 111_195  # of latitude, in degrees
-
-SetTime = Callable[..., None]
-
-
-@pytest.fixture
-def at(monkeypatch: pytest.MonkeyPatch) -> SetTime:
-    """Set the server's clock to a time in India."""
-
-    def set_time(day: int, hour: int, minute: int = 0, month: int = 3) -> None:
-        moment = datetime(2026, month, day, hour, minute, tzinfo=ZoneInfo("Asia/Kolkata"))
-        monkeypatch.setattr(clock, "now", lambda: moment.astimezone(UTC))
-
-    return set_time
-
-
-@dataclass
-class Staff:
-    admin: dict[str, str]
-    headers: dict[str, str]
-    id: int
-    outlet_id: int
-
-
-@pytest.fixture
-def staff(client: TestClient, db: Session, at: SetTime) -> Staff:
-    """An employee with an 8 hour shift and a 100 m outlet. It is 6 PM on 10 March."""
-    at(10, 18)
-    admin = admin_headers(client, db)
-    employee_id = active_employee(client, admin, joining_date="2026-01-01")
-    outlet_id = client.get("/api/v1/admin/outlets", headers=admin).json()[0]["id"]
-    return Staff(admin, login(client, EMPLOYEE_PHONE), employee_id, outlet_id)
-
-
-def check_in(client: TestClient, staff: Staff, *, metres=0, accuracy=10, photo=JPEG, latitude=12.5):
-    return client.post(
-        CHECK_IN,
-        headers=staff.headers,
-        data={"latitude": latitude + metres * METRE, "longitude": 77.5, "accuracy": accuracy},
-        files={"photo": ("photo.jpg", photo, "image/jpeg")},
-    )
-
-
-def check_out(client: TestClient, staff: Staff, *, metres=0, accuracy=10, latitude=12.5):
-    return client.post(
-        CHECK_OUT,
-        headers=staff.headers,
-        json={"latitude": latitude + metres * METRE, "longitude": 77.5, "accuracy": accuracy},
-    )
-
 
 def sessions(db: Session) -> list[AttendanceSession]:
     db.expire_all()

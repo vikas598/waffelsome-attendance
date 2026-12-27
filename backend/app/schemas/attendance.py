@@ -1,7 +1,7 @@
 from datetime import date, datetime
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.models.enums import SessionStatus
 
@@ -28,3 +28,23 @@ class DayOut(BaseModel):
     short_minutes: int | None
     overtime_minutes: int | None
     colour: Literal["red", "orange", "green"] | None
+
+
+class OutletBrief(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    name: str
+    radius_m: int
+
+
+class TodayOut(BaseModel):
+    attendance_date: date
+    timezone: str
+    # Lets the screen count hours from the server's time, not the phone's.
+    server_now: datetime
+    action: Literal["check_in", "check_out", "none"]
+    blocked_reason: str | None
+    outlet: OutletBrief | None
+    required_minutes: int | None
+    on_leave: bool
+    session: DayOut | None

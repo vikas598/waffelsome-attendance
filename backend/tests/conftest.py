@@ -2,7 +2,9 @@ import os
 import secrets
 import uuid
 from collections.abc import Callable, Iterator
+from datetime import UTC, datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import pytest
 from alembic import command
@@ -15,9 +17,18 @@ from sqlalchemy.orm import Session
 from app.core.config import database_url_from, get_settings
 from app.core.database import get_session
 from app.main import app
+from app.services import clock
 from app.services.photos import get_photo_store
 from tests.db_guard import check_test_database
-from tests.helpers import FakePhotos
+from tests.helpers import (
+    EMPLOYEE_PHONE,
+    FakePhotos,
+    SetTime,
+    Staff,
+    active_employee,
+    admin_headers,
+    login,
+)
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 
@@ -128,3 +139,24 @@ def client(new_session: Callable[[], Session], photos: FakePhotos) -> Iterator[T
     # https, so the Secure refresh cookie is sent back.
     yield TestClient(app, base_url="https://testserver")
     app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def at(monkeypatch: pytest.MonkeyPatch) -> SetTime:
+    """Set the server's clock to a time in India, in 2026."""
+
+    def set_time(day: int, hour: int, minute: int = 0, month: int = 3) -> None:
+        moment = datetime(2026, month, day, hour, minute, tzinfo=ZoneInfo("Asia/Kolkata"))
+        monkeypatch.setattr(clock, "now", lambda: moment.astimezone(UTC))
+
+    return set_time
+
+
+@pytest.fixture
+def staff(client: TestClient, db: Session, at: SetTime) -> Staff:
+    """An employee with an 8 hour shift and a 100 m outlet. It is 6 PM on 10 March."""
+    at(10, 18)
+    admin = admin_headers(client, db)
+    employee_id = active_employee(client, admin, joining_date="2026-01-01")
+    outlet_id = client.get("/api/v1/admin/outlets", headers=admin).json()[0]["id"]
+    return Staff(admin, login(client, EMPLOYEE_PHONE), employee_id, outlet_id)

@@ -280,6 +280,57 @@ def check_out(
     return record
 
 
+def today(session: Session, employee_id: int) -> dict[str, Any]:
+    """What the employee can do now, and why not when they cannot."""
+    now = clock.now()
+    day = _day_of(session, now)
+    # An overnight session stays on screen until it is checked out or passes the cutoff.
+    still_open = _open_session(session, employee_id, now)
+    record = still_open or _session_on(session, employee_id, day)
+
+    action, blocked_reason = "none", None
+    outlet, required_minutes = None, None
+    if record is not None:
+        action = "check_out" if still_open else "none"
+        outlet = session.get_one(Outlet, record.outlet_id)
+        required_minutes = record.required_minutes
+    else:
+        try:
+            outlet, shift = _check_in_target(session, employee_id, day, now)
+            action, required_minutes = "check_in", shift.required_minutes
+        except AppError as refused:
+            blocked_reason = refused.message
+
+    return {
+        "attendance_date": day,
+        "timezone": session.get_one(AppSettings, 1).timezone,
+        "server_now": now,
+        "action": action,
+        "blocked_reason": blocked_reason,
+        "outlet": outlet,
+        "required_minutes": required_minutes,
+        "on_leave": session.get(LeaveDay, (employee_id, day)) is not None,
+        "session": None if record is None else day_view(session, record, now),
+    }
+
+
+def history(session: Session, employee_id: int, month: str) -> list[dict[str, Any]]:
+    """The days with a session in a month written as YYYY-MM, newest first."""
+    first = date.fromisoformat(f"{month}-01")
+    after = (first + timedelta(days=31)).replace(day=1)
+    records = session.scalars(
+        select(AttendanceSession)
+        .where(
+            AttendanceSession.employee_id == employee_id,
+            AttendanceSession.attendance_date >= first,
+            AttendanceSession.attendance_date < after,
+        )
+        .order_by(AttendanceSession.attendance_date.desc())
+    )
+    now = clock.now()
+    return [day_view(session, record, now) for record in records]
+
+
 def day_view(session: Session, record: AttendanceSession, now: datetime) -> dict[str, Any]:
     """One day as the employee sees it. Only a completed day has a colour."""
     status = record.status
