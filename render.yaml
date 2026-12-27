@@ -1,0 +1,49 @@
+# Render Blueprint. Step-by-step notes: docs/DEPLOYMENT.md
+# Secrets are never written here: Render asks for them or generates them.
+services:
+  - type: web
+    name: wafflesome-api
+    runtime: python
+    plan: free # move to the paid plan before staff use it
+    region: singapore # next to the database
+    rootDir: backend
+    buildCommand: uv sync --frozen --no-dev
+    startCommand: uv run --no-sync uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/v1/health
+    autoDeployTrigger: "off"
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: UV_VERSION
+        value: 0.11.26
+      - key: APP_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: CLOUDINARY_URL
+        sync: false
+
+  - type: web
+    name: wafflesome
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    autoDeployTrigger: "off"
+    envVars:
+      - key: NODE_VERSION
+        value: 22.18.0
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+    routes:
+      # Screens such as /admin and /history are drawn by the app itself.
+      - type: rewrite
+        source: /*
+        destination: /index.html

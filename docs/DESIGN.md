@@ -264,7 +264,7 @@ wafflesome/
 | `GOOGLE_SERVICE_ACCOUNT_JSON` | Sheets access |
 | `GOOGLE_SHEET_ID` | Target spreadsheet |
 | `JOBS_SECRET` | Protects the jobs endpoint |
-| `FRONTEND_ORIGIN` | Allowed origin |
+| `APP_ENV` | `production` on the server, which turns the API documentation pages off |
 
 ## Two-day build plan
 

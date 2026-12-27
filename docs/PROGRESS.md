@@ -1,21 +1,24 @@
 # Progress
 
-**Current phase:** 4 (not started). Phase 3 is done.
+**Current phase:** 4 (in progress). Phase 3 is done.
 
 | Phase | Status | Notes |
 | --- | --- | --- |
 | 1. Foundation | Done | PostgreSQL 18, both apps start, migration `0001` applied to the main Neon database |
 | 2. Login, outlets, employees | Done | 92 backend tests pass, frontend builds, main screens walked through in a browser, migration `0002` applied to the main Neon database |
 | 3. Attendance | Done | 153 backend tests pass, frontend builds, check-in, checkout and history walked through in a browser with a simulated camera and GPS, private upload checked on Cloudinary |
-| 4. First deployment | Not started | Needs a check on a real phone |
+| 4. First deployment | In progress | Deployment files and notes are written; not deployed yet. Needs a check on a real phone |
 | 5. Requests and leave | Not started | Admin alerts for new registrations are already stored; nothing shows them yet |
 | 6. Salary and dashboard | Not started | |
 | 7. Jobs and Google Sheets | Not started | Outlet and employee changes already queue rows in `sheet_sync_jobs` |
 | 8. Final check | Not started | |
 
 ## Next step
-1. Project owner: run `create-admin` if not done yet (see `AGENTS.md`). Restart a running backend so it reads the current `.env`.
-2. Phase 4: hosting is chosen (Render, see `DECISIONS.md`); plan it in plan mode.
+1. Project owner: follow `docs/DEPLOYMENT.md` parts 1 and 2, then give the backend's `.onrender.com` address.
+2. Add the `/api` forwarding rule to `render.yaml` with that address (part 3), then check the site.
+3. Project owner: test on a phone (part 4).
+
+If Render's forwarding does not pass the sign-in header and cookie, serve the built frontend from the backend service instead (agreed in the Phase 4 plan).
 
 ## Checked in Phase 3
 In a browser at phone size, against a throwaway database on the test branch, with a simulated camera and GPS and in-memory photo storage: refusal outside the radius, refusal for a rough location, check-in, checkout with confirmation, today and history with each status. On the real Cloudinary account, one generated picture: no public or unsigned access, the signed link worked, then deleted.
@@ -51,3 +54,4 @@ Ask one at a time.
 ## Waiting on a person
 - Wafflesome to confirm the items in SRS section 10.3.
 - Accounts: Google service account with a blank Sheet, hosting.
+- Project owner: the GitHub repository is public, and the Phase 4 plan expected it to be private. Make it private, or say to push it as it is. The Phase 3 and 4 commits are not pushed.
