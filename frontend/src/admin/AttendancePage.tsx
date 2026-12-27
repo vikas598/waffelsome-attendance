@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 
 import { api } from "../api/client";
@@ -125,6 +125,38 @@ function Requests({ employeeId }: { employeeId: string }) {
   );
 }
 
+/**
+ * A date box that filters once it holds a whole date. It keeps what is typed itself: the page
+ * address updates a moment later, and a year being typed passes through 0002, 0020 and 0202.
+ */
+function DateFilter({
+  label,
+  value,
+  min,
+  onPick,
+}: {
+  label: string;
+  value: string;
+  min?: string;
+  onPick: (date: string) => void;
+}) {
+  const [typed, setTyped] = useState(value);
+  useEffect(() => setTyped(value), [value]);
+
+  return (
+    <Field
+      label={label}
+      type="date"
+      min={min}
+      value={typed}
+      onChange={(event) => {
+        setTyped(event.target.value);
+        if (event.target.value >= "2000-01-01") onPick(event.target.value);
+      }}
+    />
+  );
+}
+
 export default function AttendancePage() {
   const [search, setSearch] = useSearchParams();
   const { data, error } = useLoad<AdminAttendance>(`/admin/attendance?${search}`);
@@ -156,20 +188,16 @@ export default function AttendancePage() {
     <>
       <PageTitle>Attendance</PageTitle>
       <div className="grid gap-3 sm:grid-cols-3">
-        <Field
+        <DateFilter
           label="From"
-          type="date"
           value={start}
-          onChange={(event) =>
-            change({ from: event.target.value, to: end < event.target.value ? event.target.value : end })
-          }
+          onPick={(from) => change({ from, to: end < from ? from : end })}
         />
-        <Field
+        <DateFilter
           label="To"
-          type="date"
           min={start}
           value={end}
-          onChange={(event) => change({ from: start, to: event.target.value })}
+          onPick={(to) => change({ from: start, to })}
         />
         <Select
           label="Outlet"
