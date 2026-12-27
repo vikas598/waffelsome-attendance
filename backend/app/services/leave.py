@@ -4,7 +4,7 @@ The paid days are the earliest approved dates of each calendar month, and are wo
 after every change.
 """
 
-from collections import Counter
+from collections import Counter, defaultdict
 from datetime import date, timedelta
 from typing import Any
 
@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 from app.core.errors import AppError
 from app.models import (
     AppSettings,
+    AuditLog,
     AttendanceSession,
     EmployeeProfile,
     LeaveDay,
@@ -28,6 +29,8 @@ from app.services.employees import lock_employee
 from app.services.placement import outlet_for
 
 # How far back leave and missed entries may be requested (docs/DECISIONS.md).
+# Marks the audit entry of a new paid leave limit with the month it starts.
+ALLOWANCE_FROM = "paid_leaves_from"
 BACKDATE_DAYS = 7
 MAX_REQUEST_DAYS = 31
 
@@ -40,7 +43,20 @@ def _month(day: date) -> date:
     return day.replace(day=1)
 
 
-def _allowance(session: Session) -> int:
+def _allowance(session: Session, month: date) -> int:
+    """The paid days of a month. A new limit starts with the month it is made in.
+
+    Every change of the limit is in the audit log with that month, so an earlier month is
+    worked out with the limit it had then.
+    """
+    changes = session.execute(
+        select(AuditLog.before_data, AuditLog.after_data)
+        .where(AuditLog.entity == "app_settings", AuditLog.after_data.has_key(ALLOWANCE_FROM))
+        .order_by(AuditLog.id)
+    )
+    for before, after in changes:
+        if month < date.fromisoformat(after[ALLOWANCE_FROM]):
+            return before["paid_leaves_per_month"]
     return session.get_one(AppSettings, 1).paid_leaves_per_month
 
 
@@ -62,13 +78,24 @@ def _approved_in_month(session: Session, employee_id: int, month: date) -> list[
 def recalculate(session: Session, employee_id: int, days: list[date]) -> None:
     """Mark the earliest approved days of each month touched as paid. The caller commits."""
     session.flush()
-    allowance = _allowance(session)
     for month in sorted({_month(day) for day in days}):
+        allowance = _allowance(session, month)
         for index, leave_day in enumerate(_approved_in_month(session, employee_id, month)):
             paid = index < allowance
             if leave_day.is_paid != paid:
                 leave_day.is_paid = paid
                 sync.enqueue(session, sync.LEAVE_TAB, leave_day.leave_request_id)
+
+
+def recalculate_from(session: Session, month: date) -> None:
+    """Split every approved day from this month on again. The caller commits."""
+    days = defaultdict(list)
+    for employee_id, day in session.execute(
+        select(LeaveDay.employee_id, LeaveDay.leave_date).where(LeaveDay.leave_date >= month)
+    ):
+        days[employee_id].append(day)
+    for employee_id, theirs in days.items():
+        recalculate(session, employee_id, theirs)
 
 
 def worked_days(session: Session, employee_id: int, days: list[date]) -> set[date]:
@@ -127,9 +154,9 @@ def split(session: Session, employee_id: int, days: list[date]) -> list[dict[str
 
     The unpaid figure is the number of extra unpaid days the request adds to the month.
     """
-    allowance = _allowance(session)
     months = []
     for month, requested in sorted(Counter(_month(day) for day in days).items()):
+        allowance = _allowance(session, month)
         approved = len(_approved_in_month(session, employee_id, month))
         unpaid = max(approved + requested - allowance, 0) - max(approved - allowance, 0)
         months.append(
@@ -181,7 +208,7 @@ def view(session: Session, request: LeaveRequest) -> dict[str, Any]:
 def overview(session: Session, employee_id: int) -> dict[str, Any]:
     """This month's balance and every request, newest first."""
     month = _month(clock.today(session))
-    allowance = _allowance(session)
+    allowance = _allowance(session, month)
     used = len(_approved_in_month(session, employee_id, month))
     requests = session.scalars(
         select(LeaveRequest)

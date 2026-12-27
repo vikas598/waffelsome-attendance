@@ -15,9 +15,8 @@ from app.models import AppSettings, MonthlySummary
 
 
 def lock(session: Session, *, exclusive: bool = False) -> None:
-    session.execute(
-        select(AppSettings.id).where(AppSettings.id == 1).with_for_update(read=not exclusive)
-    )
+    # Read again, so a limit changed while this waited is the one used.
+    session.get(AppSettings, 1, with_for_update={"read": not exclusive}, populate_existing=True)
 
 
 def _refuse_if_found(session: Session, *conditions) -> None:

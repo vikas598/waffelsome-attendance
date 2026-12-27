@@ -12,9 +12,10 @@ from sqlalchemy import func, select, text, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
+from app.core.errors import AppError
 from app.models import Notification, SheetSyncJob
 from app.models.enums import SyncStatus
-from app.services import clock, notifications, sheet_rows
+from app.services import audit, clock, notifications, sheet_rows
 from app.services.sheet_rows import (
     ATTENDANCE_TAB,
     EMPLOYEES_TAB,
@@ -31,6 +32,8 @@ __all__ = [
     "MONTHLY_TAB",
     "OUTLETS_TAB",
     "enqueue",
+    "overview",
+    "retry",
     "send_now",
     "send_pending",
 ]
@@ -197,3 +200,52 @@ def send_now(new_session: Callable[[], Session], sheets: Sheets) -> None:
                     break
     except Exception as error:
         logger.warning("Sheet sync did not run: %s", type(error).__name__)
+
+
+def overview(session: Session, *, connected: bool) -> dict:
+    """What is waiting and what has been given up, the failures first."""
+    counts = dict(
+        session.execute(
+            select(SheetSyncJob.status, func.count()).group_by(SheetSyncJob.status)
+        ).all()
+    )
+    jobs = session.scalars(
+        select(SheetSyncJob)
+        .where(SheetSyncJob.status != SyncStatus.SYNCED)
+        .order_by(SheetSyncJob.status.desc(), SheetSyncJob.created_at.desc())
+        .limit(100)
+    )
+    return {
+        "connected": connected,
+        "waiting": counts.get(SyncStatus.PENDING, 0),
+        "failed": counts.get(SyncStatus.FAILED, 0),
+        "jobs": list(jobs),
+    }
+
+
+def retry(session: Session, *, actor_id: int, job_id: int) -> None:
+    """Queue a given-up row again with all its tries."""
+    job = session.get(SheetSyncJob, job_id, with_for_update=True)
+    if job is None:
+        raise AppError("NOT_FOUND", "That row does not exist.", 404)
+    if job.status != SyncStatus.FAILED:
+        raise AppError("SYNC_NOT_FAILED", "That row has not failed.", 409)
+    enqueue(session, job.tab, int(job.record_key))
+    _set(
+        session,
+        SheetSyncJob.tab == job.tab,
+        SheetSyncJob.record_key == job.record_key,
+        SheetSyncJob.status == SyncStatus.PENDING,
+        attempts=0,
+        last_error=None,
+    )
+    audit.record(
+        session,
+        actor_id=actor_id,
+        action="sync_retried",
+        entity="sheet_sync_job",
+        entity_id=job.id,
+        after={"tab": job.tab, "record_key": job.record_key},
+    )
+    session.delete(job)
+    session.commit()
