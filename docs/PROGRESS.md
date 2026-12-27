@@ -65,7 +65,6 @@ Covered by backend tests but not clicked through: reject, deactivate and reactiv
 Ask one at a time.
 
 - Phase 6: finalizing must add the refusal of changes to a finalized month to leave approval and cancelling, returned leave days, moved leave and missed entry approval. None of them checks it yet.
-- Phase 6: best-performer ties.
 
 ## Waiting on a person
 - Wafflesome to confirm the items in SRS section 10.3.
