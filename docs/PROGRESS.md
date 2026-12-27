@@ -14,14 +14,13 @@
 | 8. Final check | Not started | |
 
 ## Next step
-1. Project owner: sign in on the live site and open Dashboard and Payroll.
+1. Settle the Phase 7 questions, then plan it.
 2. Project owner: try leave, a missed entry and alerts on a real phone, and open a real check-in photo from the Attendance tab.
 3. Project owner: delete the test photos in Cloudinary (`wafflesome/attendance`).
-4. Settle the Phase 7 questions, then plan it.
-5. Before staff use: follow "Before staff use it" in `docs/DEPLOYMENT.md`.
+4. Before staff use: follow "Before staff use it" in `docs/DEPLOYMENT.md`.
 
 ## Checked in Phase 6
-Deployed at commit `b5d4b48`, after the project owner reported applying `0003` to `trial`. On the live site without signing in: `/`, `/history`, `/admin/dashboard`, `/admin/payroll` and `/admin/performance` load, the health check answers, the new `/api` routes ask for a sign-in, and the site serves the same script as the local build. Nothing was tried signed in, so the live `trial` database was not exercised.
+Deployed at commit `b5d4b48`, after the project owner reported applying `0003` to `trial`. On the live site without signing in: `/`, `/history`, `/admin/dashboard`, `/admin/payroll` and `/admin/performance` load, the health check answers, the new `/api` routes ask for a sign-in, and the site serves the same script as the local build. The project owner then signed in on the live site and confirmed that Dashboard and Payroll load. Finalizing was not reported as tried there.
 
 In a browser against a throwaway database on the test branch, with made-up people: the dashboard for this month and the last, payroll with a waiting request blocking finalize, finalize, the CSV's contents, reopen, the performance table, the last working day field refusing a date before a check-in, and the employee's month summary at phone width. The check found the admin pages scrolling sideways, which is fixed.
 
