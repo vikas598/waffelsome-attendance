@@ -14,7 +14,7 @@
 | 8. Final check | Not started | |
 
 ## Next step
-1. Settle the Phase 5 questions below, one at a time, then plan Phase 5 in plan mode.
+1. The Phase 5 questions are settled (see `DECISIONS.md`). Plan Phase 5 in plan mode. An employee may cancel leave only before it starts (`DESIGN.md`).
 2. Project owner: delete the test photos in Cloudinary (`wafflesome/attendance`).
 3. Before staff use: follow "Before staff use it" in `docs/DEPLOYMENT.md`.
 
@@ -48,7 +48,6 @@ Covered by backend tests but not clicked through: reject, deactivate and reactiv
 ## Open questions to settle before each phase
 Ask one at a time.
 
-- Phase 5: how old a missed check-in or checkout request may be. Cancelling is covered by `DESIGN.md`: an employee may cancel before the leave starts.
 - Phase 6: salary for mid-month joiners (as written they get the full month), leavers and salary changes.
 - Phase 6: suspended days would count as absent, and no suspension history is stored.
 - Phase 6: `monthly_summaries` has no required shift or required time column, though the SRS lists them.
