@@ -99,6 +99,7 @@ Rules that two people could break at the same moment are enforced by the databas
 | --- | --- | --- |
 | Attendance day is 5 AM to 5 AM | Date of (check-in time in Asia/Kolkata minus 5 hours) | Service |
 | One check-in per day | Unique employee and attendance date | Database |
+| Location | Reading accurate to 50 m or better, and no farther from the outlet than its radius | Service |
 | Missed checkout | An open session older than 14 hours becomes `incomplete`. This runs in the job and again at check-in, so a late job never blocks anyone | Service |
 | Outlet for the day | Temporary assignment first, then home outlet | Service |
 | Shift for the day | Employee setting, then outlet, then default. Copied onto the session at check-in | Service |
@@ -221,6 +222,10 @@ Every error returns `{"code": "...", "message": "..."}`, with extra fields where
 | `INVALID_STATUS_CHANGE` | 409 | The action does not fit the account's status or current assignment |
 | `INVALID_DATE` | 422 | A change that would reach into the past, or cover that already started |
 | `ASSIGNMENT_OVERLAP` | 409 | Temporary cover already exists on some of those dates |
+| `GPS_TOO_INACCURATE` | 422 | Reading rougher than 50 m. Returns `accuracy_m` and `max_accuracy_m` |
+| `NO_OUTLET_TODAY` | 409 | Before the joining date, no outlet for the day, or the outlet is not active |
+| `INVALID_PHOTO` | 422 | The check-in photo is not a JPEG, or is over 5 MB |
+| `PHOTO_UPLOAD_FAILED` | 503 | Photo storage is not set up or did not answer |
 
 Invalid input returns `VALIDATION_ERROR` (422) with a `fields` list.
 

@@ -1,12 +1,12 @@
 # Progress
 
-**Current phase:** 3 (not started). Phase 2 is done.
+**Current phase:** 4 (not started). Phase 3 is done.
 
 | Phase | Status | Notes |
 | --- | --- | --- |
 | 1. Foundation | Done | PostgreSQL 18, both apps start, migration `0001` applied to the main Neon database |
 | 2. Login, outlets, employees | Done | 92 backend tests pass, frontend builds, main screens walked through in a browser, migration `0002` applied to the main Neon database |
-| 3. Attendance | Not started | Employee routes use `ActiveEmployee` from `app/core/auth.py` |
+| 3. Attendance | Done | 153 backend tests pass, frontend builds, check-in, checkout and history walked through in a browser with a simulated camera and GPS, private upload checked on Cloudinary |
 | 4. First deployment | Not started | Needs a check on a real phone |
 | 5. Requests and leave | Not started | Admin alerts for new registrations are already stored; nothing shows them yet |
 | 6. Salary and dashboard | Not started | |
@@ -14,8 +14,13 @@
 | 8. Final check | Not started | |
 
 ## Next step
-1. Project owner: run `create-admin` (see `AGENTS.md`). `JWT_SECRET` is already set.
-2. Settle the Phase 3 questions below, one at a time, then plan Phase 3 in plan mode.
+1. Project owner: run `create-admin` if not done yet (see `AGENTS.md`). Restart a running backend so it reads the current `.env`.
+2. Phase 4: settle where to host (HTTPS, near Singapore), then plan it in plan mode.
+
+## Checked in Phase 3
+In a browser at phone size, against a throwaway database on the test branch, with a simulated camera and GPS and in-memory photo storage: refusal outside the radius, refusal for a rough location, check-in, checkout with confirmation, today and history with each status. On the real Cloudinary account, one generated picture: no public or unsigned access, the signed link worked, then deleted.
+
+Covered by backend tests but not clicked through: an overnight session, temporary cover, returned leave, the incomplete cutoff. A real camera and GPS have not been used.
 
 ## Checked in Phase 2
 In a browser against a throwaway database on the test branch: empty outlet list, add outlet with map preview, add shift, register, approve, suspend, salary change, transfer, temporary cover and its removal, shift change, name edit, password reset and the forced change.
@@ -23,7 +28,11 @@ In a browser against a throwaway database on the test branch: empty outlet list,
 Covered by backend tests but not clicked through: reject, deactivate and reactivate, adding an admin, editing an existing outlet or shift. Nothing has been tried on a real phone.
 
 ## Known problems
-- The Neon project is now in Singapore (`ap-southeast-1`), with migrations applied through `0002`. All 92 tests passed on its test branch in about 5 minutes (Ohio took 15). Host the backend near the database.
+- The Neon project is in Singapore (`ap-southeast-1`), with migrations applied through `0002`. The full test run takes about 11 minutes from India. Host the backend near the database.
+- Admins cannot view attendance or photos yet, and no phase in `BUILD_PHASES.md` names that screen. Raise it before Phase 6.
+- Photos are kept until the Phase 7 deletion job exists, including any from deployment testing. A photo that cannot be deleted after a failed save is only logged.
+- Phase 6 must decide what finalizing does with a session still open.
+- Phase 7's job must call `close_stale_sessions` for every employee with an open session.
 - The frontend has no automated tests. Adding them needs a new dependency.
 - The employee count on an outlet leaves out people whose joining date or transfer is still in the future.
 - Temporary cover is checked against the home outlet on its first day only, so a later transfer can overlap cover at the same outlet.
@@ -33,7 +42,7 @@ Covered by backend tests but not clicked through: reject, deactivate and reactiv
 ## Open questions to settle before each phase
 Ask one at a time.
 
-- Phase 3: `DESIGN.md` allows postponing temporary assignments, but the SRS requires them. Assigning them is built; check-in must use them.
+- Phase 4: which hosting for the frontend and backend?
 - Phase 5: past-dated leave, cancelling approved leave, and which outlet's limit applies after a transfer or temporary assignment. When check-in returns a paid leave day, does a later unpaid day that month become paid?
 - Phase 6: salary for mid-month joiners (as written they get the full month), leavers and salary changes.
 - Phase 6: suspended days would count as absent, and no suspension history is stored.
@@ -42,4 +51,4 @@ Ask one at a time.
 
 ## Waiting on a person
 - Wafflesome to confirm the items in SRS section 10.3.
-- Accounts: Cloudinary, Google service account with a blank Sheet, hosting.
+- Accounts: Google service account with a blank Sheet, hosting.

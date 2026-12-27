@@ -36,3 +36,11 @@ Business decisions are in SRS section 10. This file records technical choices. A
 | 2026-12-27 | Check-in and checkout are refused when the GPS accuracy is worse than 50 m, and the person is asked to retry. The distance to the outlet is measured from the reported point | Chosen by the project owner: a rough reading proves little. No schema change, since accuracy is not stored |
 | 2026-12-27 | Check-in is allowed on an approved leave day, and that day's leave is removed in the same transaction, so it is not used up | Someone who came to work should not lose paid leave or pay, or wait for an admin |
 | 2026-12-27 | An incomplete day adds no short time or overtime until a correction is approved | The person did come in and the day is already flagged; a full shift short would overstate it |
+| 2026-12-27 | The radius includes its edge, and checkout is measured against the outlet where the session started | One clear limit; a cover day is checked out at the cover outlet |
+| 2026-12-27 | An unfinished session younger than 14 hours blocks a new check-in, even on a new attendance day | SRS section 4.4 prevents a second open session |
+| 2026-12-27 | A session turns incomplete at the next check-in or checkout attempt (and by the job in Phase 7), with one admin alert. Reads show it as incomplete before that | One status change, so no duplicate alerts; viewing changes nothing |
+| 2026-12-27 | No check-in before the joining date or at an inactive outlet; temporary cover never falls back to the home outlet | The admin should fix the assignment |
+| 2026-12-27 | A returned leave day is written to the audit log and alerts the admins | Approved leave should not change silently |
+| 2026-12-27 | Photos are uploaded to Cloudinary as `authenticated` files, after the database connection is released, and deleted if the save fails. JPEG up to 5 MB | Private; the small pool is not held during a slow upload |
+| 2026-12-27 | The app starts without `CLOUDINARY_URL`; only check-in fails | Admin work does not depend on photo storage |
+| 2026-12-27 | History lists only days with a session. Absent and leave days come with the Phase 6 summaries | Which days count as absent is still open for Phase 6 |
