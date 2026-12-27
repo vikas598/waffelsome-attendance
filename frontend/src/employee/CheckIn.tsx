@@ -1,0 +1,83 @@
+import { useEffect, useState } from "react";
+
+import { api } from "../api/client";
+import { useAction } from "../components/hooks";
+import { Button, Notice } from "../components/ui";
+import CameraCapture from "./CameraCapture";
+import { readPosition, type Position } from "./location";
+
+type Step = "start" | "locating" | "camera" | "review";
+
+/** Location, then photo, then send. A failure goes back to the start for a fresh location. */
+export default function CheckIn({ onDone }: { onDone: () => Promise<void> }) {
+  const [step, setStep] = useState<Step>("start");
+  const [position, setPosition] = useState<Position | null>(null);
+  const [photo, setPhoto] = useState<Blob | null>(null);
+  const [preview, setPreview] = useState("");
+  const { busy, error, run } = useAction();
+
+  useEffect(() => {
+    if (!photo) return;
+    const url = URL.createObjectURL(photo);
+    setPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [photo]);
+
+  const locate = async () => {
+    setStep("locating");
+    const found = await run(async () => setPosition(await readPosition()));
+    setStep(found ? "camera" : "start");
+  };
+
+  const send = async () => {
+    if (!position || !photo) return;
+    const sent = await run(async () => {
+      const form = new FormData();
+      form.set("latitude", String(position.latitude));
+      form.set("longitude", String(position.longitude));
+      form.set("accuracy", String(position.accuracy));
+      form.set("photo", photo, "check-in.jpg");
+      await api("/me/attendance/check-in", { method: "POST", body: form });
+      await onDone();
+    });
+    if (!sent) setStep("start");
+  };
+
+  return (
+    <div className="space-y-3">
+      <Notice error={error} />
+      {(step === "start" || step === "locating") && (
+        <>
+          <Button className="w-full text-lg" disabled={step === "locating"} onClick={locate}>
+            {step === "locating" ? "Reading your location…" : "Check in"}
+          </Button>
+          <p className="text-sm opacity-80">
+            Your photo and location are recorded for attendance and deleted after 45 days.
+          </p>
+        </>
+      )}
+      {step === "camera" && (
+        <CameraCapture
+          onTake={(taken) => {
+            setPhoto(taken);
+            setStep("review");
+          }}
+          onCancel={() => setStep("start")}
+        />
+      )}
+      {step === "review" && (
+        <>
+          <img src={preview} alt="Your check-in photo" className="w-full rounded-md" />
+          <div className="flex gap-3">
+            <Button className="flex-1" disabled={busy} onClick={send}>
+              {busy ? "Checking in…" : "Send and check in"}
+            </Button>
+            <Button variant="plain" disabled={busy} onClick={() => setStep("camera")}>
+              Retake
+            </Button>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

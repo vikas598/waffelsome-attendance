@@ -66,3 +66,29 @@ export type EmployeeDetail = EmployeeItem & {
 };
 
 export type Admin = { id: number; full_name: string; phone: string; status: Status };
+
+export type DayRecord = {
+  attendance_date: string;
+  outlet_name: string;
+  status: "open" | "completed" | "incomplete";
+  check_in_at: string;
+  check_out_at: string | null;
+  required_minutes: number;
+  /** Null while the session is open. */
+  worked_minutes: number | null;
+  short_minutes: number | null;
+  overtime_minutes: number | null;
+  colour: "red" | "orange" | "green" | null;
+};
+
+export type Today = {
+  attendance_date: string;
+  timezone: string;
+  server_now: string;
+  action: "check_in" | "check_out" | "none";
+  blocked_reason: string | null;
+  outlet: { name: string; radius_m: number } | null;
+  required_minutes: number | null;
+  on_leave: boolean;
+  session: DayRecord | null;
+};

@@ -5,6 +5,7 @@ import { AuthProvider, RequireUser } from "./components/auth";
 import ChangePasswordPage from "./components/ChangePasswordPage";
 import LoginPage from "./components/LoginPage";
 import RegisterPage from "./components/RegisterPage";
+import HistoryPage from "./employee/HistoryPage";
 import EmployeeHomePage from "./employee/HomePage";
 
 export default function App() {
@@ -19,6 +20,14 @@ export default function App() {
           element={
             <RequireUser role="employee">
               <EmployeeHomePage />
+            </RequireUser>
+          }
+        />
+        <Route
+          path="/history"
+          element={
+            <RequireUser role="employee">
+              <HistoryPage />
             </RequireUser>
           }
         />

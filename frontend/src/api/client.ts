@@ -41,12 +41,15 @@ function unreachable(): ApiError {
 async function send(path: string, options: Options): Promise<Response> {
   const headers: Record<string, string> = {};
   if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
-  if (options.body !== undefined) headers["Content-Type"] = "application/json";
+  // A form (the photo upload) sets its own content type.
+  const { body } = options;
+  const isForm = body instanceof FormData;
+  if (body !== undefined && !isForm) headers["Content-Type"] = "application/json";
   try {
     return await fetch(BASE + path, {
       method: options.method ?? "GET",
       headers,
-      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      body: body === undefined || isForm ? (body as FormData | undefined) : JSON.stringify(body),
     });
   } catch {
     throw unreachable();
