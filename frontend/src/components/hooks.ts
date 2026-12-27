@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 
 import { api } from "../api/client";
 
@@ -6,13 +6,18 @@ import { api } from "../api/client";
 export function useLoad<T>(path: string) {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState("");
+  // Only the newest request may answer: stepping through months quickly starts several.
+  const latest = useRef(0);
 
   const reload = useCallback(async () => {
+    const request = ++latest.current;
     try {
-      setData(await api<T>(path));
+      const answer = await api<T>(path);
+      if (request !== latest.current) return;
+      setData(answer);
       setError("");
     } catch (failure) {
-      setError((failure as Error).message);
+      if (request === latest.current) setError((failure as Error).message);
     }
   }, [path]);
 
@@ -54,4 +59,19 @@ export function useAction() {
     };
 
   return { busy, error, done, run, submit };
+}
+
+/** Loads again on a timer, and on coming back to the tab. A hidden tab asks for nothing. */
+export function usePolling(reload: () => Promise<void>, every: number) {
+  useEffect(() => {
+    const refresh = () => {
+      if (document.visibilityState === "visible") void reload();
+    };
+    const timer = window.setInterval(refresh, every);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [reload, every]);
 }

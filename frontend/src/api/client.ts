@@ -105,3 +105,26 @@ export async function api<T>(path: string, options: Options = {}): Promise<T> {
   }
   return body as T;
 }
+
+/** Saves a file from the API. A plain link would not carry the sign-in token. */
+export async function download(path: string, filename: string): Promise<void> {
+  let response = await send(path, {});
+  if (response.status === 401) {
+    if (await refreshSession()) response = await send(path, {});
+    if (response.status === 401) onSignedOut();
+  }
+  if (!response.ok) {
+    const error = (await readBody(response)) as ErrorBody;
+    throw new ApiError(
+      error.code ?? "UNKNOWN",
+      error.message ?? "The file could not be downloaded.",
+      response.status,
+    );
+  }
+  const url = URL.createObjectURL(await response.blob());
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  URL.revokeObjectURL(url);
+}

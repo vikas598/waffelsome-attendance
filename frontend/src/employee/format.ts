@@ -50,3 +50,29 @@ export function formatRange(start: string, end: string): string {
 export function addDays(day: string, days: number): string {
   return new Date(Date.parse(`${day}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
 }
+
+/** "2026-01" moved by -1 is "2025-12". */
+export function shiftMonth(month: string, by: number): string {
+  const [year, number] = month.split("-").map(Number);
+  return new Date(Date.UTC(year, number - 1 + by, 1)).toISOString().slice(0, 7);
+}
+
+export function monthName(month: string): string {
+  return new Date(`${month}-01T00:00:00Z`).toLocaleDateString("en-IN", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
+
+const RUPEES = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" });
+
+export function formatMoney(amount: number): string {
+  return RUPEES.format(amount);
+}
+
+/** Overtime less short time, in words: the two are shown separately as well. */
+export function formatNet(minutes: number): string {
+  if (minutes === 0) return "Even";
+  return `${formatDuration(Math.abs(minutes))} net ${minutes > 0 ? "overtime" : "undertime"}`;
+}

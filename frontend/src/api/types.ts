@@ -191,3 +191,75 @@ export type AdminAttendance = {
   rows: AdminDay[];
   has_more: boolean;
 };
+
+export type EmployeeMonth = {
+  employee_id: number;
+  employee_name: string;
+  employee_code: string;
+  outlet_id: number;
+  outlet_name: string;
+  attendance_days: number;
+  full_shift_days: number;
+  paid_leave_days: number;
+  unpaid_leave_days: number;
+  absent_days: number;
+  incomplete_days: number;
+  worked_minutes: number;
+  required_minutes: number;
+  short_minutes: number;
+  overtime_minutes: number;
+  net_minutes: number;
+  monthly_salary: number;
+  salary_earned: number;
+  deduction: number;
+  payable: number;
+  payroll_divisor: number;
+};
+
+export type MySummary = { month: string; finalized: boolean; figures: EmployeeMonth | null };
+
+export type Payroll = {
+  month: string;
+  finalized: boolean;
+  ended: boolean;
+  rows: EmployeeMonth[];
+  totals: { salary_earned: number; deduction: number; payable: number };
+  waiting: {
+    kind: "leave" | "missed check-in" | "missed checkout";
+    employee_name: string;
+    date: string;
+  }[];
+};
+
+export type Performance = { month: string; finalized: boolean; rows: EmployeeMonth[] };
+
+export type Balance = {
+  attendance_days: number;
+  incomplete_days: number;
+  short_minutes: number;
+  overtime_minutes: number;
+  net_minutes: number;
+};
+
+type Person = { employee_id: number; employee_name: string; employee_code: string };
+
+export type Dashboard = {
+  month: string;
+  finalized: boolean;
+  today: {
+    date: string;
+    employees: number;
+    active_outlets: number;
+    present: number;
+    on_leave: number;
+    not_in: number;
+    pending_approvals: number;
+    pending_leaves: number;
+    pending_corrections: number;
+  };
+  company: Balance;
+  outlets: (Balance & { outlet_id: number; outlet_name: string })[];
+  best_percent: number | null;
+  best: (Person & { full_shift_days: number; expected_days: number })[];
+  overtime_leaders: (Person & { overtime_minutes: number })[];
+};

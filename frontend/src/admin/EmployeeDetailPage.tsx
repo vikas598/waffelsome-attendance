@@ -521,16 +521,27 @@ function AccountSection({ employee, change }: Props) {
 function StatusSection({ employee, change }: Props) {
   const action = useAction();
   const [confirming, setConfirming] = useState(false);
+  const [lastDay, setLastDay] = useState(employee.today);
+  const joined = employee.joining_date ?? employee.today;
 
   const set = (next: "suspend" | "reactivate" | "deactivate") =>
     void action.run(async () => {
-      await change(`/admin/employees/${employee.id}/status`, { action: next });
+      await change(`/admin/employees/${employee.id}/status`, {
+        action: next,
+        ...(next === "deactivate" && { last_working_day: lastDay }),
+      });
       setConfirming(false);
     });
 
   return (
     <Section title="Access">
       <Notice error={action.error} />
+      {employee.status === "deactivated" && (
+        <p>
+          Reactivate only to undo a mistake. Someone who left and is coming back should register
+          again.
+        </p>
+      )}
       <div className="flex flex-wrap gap-3">
         {employee.status === "active" && (
           <Button variant="plain" disabled={action.busy} onClick={() => set("suspend")}>
@@ -551,9 +562,18 @@ function StatusSection({ employee, change }: Props) {
       {confirming && employee.status !== "deactivated" && (
         <div className="space-y-3 rounded-md border border-bad p-3">
           <p>
-            Deactivate {employee.full_name}? Today is recorded as their leaving date. Their history
-            is kept.
+            Deactivate {employee.full_name}? Salary is paid up to their last working day. Their
+            history is kept.
           </p>
+          <Field
+            label="Last working day"
+            type="date"
+            required
+            min={joined}
+            max={joined > employee.today ? joined : employee.today}
+            value={lastDay}
+            onChange={(e) => setLastDay(e.target.value)}
+          />
           <div className="flex gap-3">
             <Button variant="danger" disabled={action.busy} onClick={() => set("deactivate")}>
               Yes, deactivate

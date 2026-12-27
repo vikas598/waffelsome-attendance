@@ -6,18 +6,24 @@ import { NavTabs } from "../components/NavTabs";
 import { Shell } from "../components/Shell";
 import AdminsPage from "./AdminsPage";
 import AttendancePage from "./AttendancePage";
+import DashboardPage from "./DashboardPage";
 import EmployeeDetailPage from "./EmployeeDetailPage";
 import EmployeesPage from "./EmployeesPage";
 import OutletFormPage from "./OutletFormPage";
 import OutletsPage from "./OutletsPage";
+import PayrollPage from "./PayrollPage";
+import PerformancePage from "./PerformancePage";
 import RequestsPage from "./RequestsPage";
 import ShiftsPage from "./ShiftsPage";
 
 const SECTIONS = [
+  { to: "/admin/dashboard", label: "Dashboard" },
   { to: "/admin/attendance", label: "Attendance" },
   { to: "/admin/requests", label: "Requests" },
-  { to: "/admin/outlets", label: "Outlets" },
+  { to: "/admin/performance", label: "Performance" },
+  { to: "/admin/payroll", label: "Payroll" },
   { to: "/admin/employees", label: "Employees" },
+  { to: "/admin/outlets", label: "Outlets" },
   { to: "/admin/shifts", label: "Shifts" },
   { to: "/admin/admins", label: "Admins" },
 ];
@@ -31,7 +37,10 @@ export default function HomePage() {
   return (
     <Shell wide nav={nav}>
       <Routes>
-        <Route index element={<Navigate to="outlets" replace />} />
+        <Route index element={<Navigate to="dashboard" replace />} />
+        <Route path="dashboard" element={<DashboardPage />} />
+        <Route path="performance" element={<PerformancePage />} />
+        <Route path="payroll" element={<PayrollPage />} />
         <Route path="outlets" element={<OutletsPage />} />
         <Route path="outlets/new" element={<OutletFormPage />} />
         <Route path="outlets/:outletId" element={<OutletFormPage />} />
