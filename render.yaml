@@ -43,6 +43,10 @@ services:
         name: X-Frame-Options
         value: DENY
     routes:
+      # Keep this first: the site and /api share one address, so the sign-in cookie works.
+      - type: rewrite
+        source: /api/*
+        destination: https://wafflesome-api.onrender.com/api/*
       # Screens such as /admin and /history are drawn by the app itself.
       - type: rewrite
         source: /*
