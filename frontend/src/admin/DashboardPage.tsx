@@ -6,6 +6,7 @@ import MonthNav from "../components/MonthNav";
 import { Notice, PageTitle } from "../components/ui";
 import { useMonthly } from "../components/useMonthly";
 import { formatDay, formatDuration, formatNet, monthName } from "../employee/format";
+import OutletPrompt from "./OutletPrompt";
 
 function Count({ label, value, to }: { label: string; value: number; to?: string }) {
   const content = (
@@ -43,6 +44,9 @@ export default function DashboardPage() {
       {!data && !error && <p>Loading…</p>}
       {data && today && (
         <>
+          {today.active_outlets === 0 && (
+            <OutletPrompt title="No active outlet yet." action="Add an outlet" />
+          )}
           <section className="space-y-3">
             <h2 className="text-lg font-bold">Today, {formatDay(today.date)}</h2>
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">

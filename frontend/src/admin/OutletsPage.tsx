@@ -3,8 +3,7 @@ import { Link } from "react-router-dom";
 import type { Outlet } from "../api/types";
 import { useLoad } from "../components/hooks";
 import { Notice, PageTitle } from "../components/ui";
-
-const ADD_LINK = "inline-block rounded-md bg-syrup px-4 py-2 font-semibold text-white";
+import OutletPrompt, { ADD_LINK } from "./OutletPrompt";
 
 export default function OutletsPage() {
   const { data: outlets, error } = useLoad<Outlet[]>("/admin/outlets");
@@ -25,13 +24,7 @@ export default function OutletsPage() {
       <Notice error={error} />
       {!outlets && !error && <p>Loading…</p>}
       {outlets?.length === 0 && (
-        <div className="space-y-3 rounded-md bg-batter p-5">
-          <p className="font-semibold">No outlets yet.</p>
-          <p>Add your first outlet. Employees can be approved once one is active.</p>
-          <Link to="new" className={ADD_LINK}>
-            Add your first outlet
-          </Link>
-        </div>
+        <OutletPrompt title="No outlets yet." action="Add your first outlet" />
       )}
       <ul className="divide-y divide-line">
         {outlets?.map((outlet) => (
