@@ -1,34 +1,37 @@
 # Progress
 
-**Current phase:** 4 (in progress). Phase 3 is done.
+**Current phase:** 5 (not started). Phase 4 is done.
 
 | Phase | Status | Notes |
 | --- | --- | --- |
 | 1. Foundation | Done | PostgreSQL 18, both apps start, migration `0001` applied to the main Neon database |
 | 2. Login, outlets, employees | Done | 92 backend tests pass, frontend builds, main screens walked through in a browser, migration `0002` applied to the main Neon database |
 | 3. Attendance | Done | 153 backend tests pass, frontend builds, check-in, checkout and history walked through in a browser with a simulated camera and GPS, private upload checked on Cloudinary |
-| 4. First deployment | In progress | Deployed on Render and `/api` forwarding works. No one has signed in there yet. Needs a check on a real phone |
+| 4. First deployment | Done | On Render, using the `trial` database. The project owner confirmed check-in and checkout on a real phone over HTTPS |
 | 5. Requests and leave | Not started | Admin alerts for new registrations are already stored; nothing shows them yet |
 | 6. Salary and dashboard | Not started | |
 | 7. Jobs and Google Sheets | Not started | Outlet and employee changes already queue rows in `sheet_sync_jobs` |
 | 8. Final check | Not started | |
 
 ## Next step
-1. Project owner: test on a phone (`docs/DEPLOYMENT.md` part 4). The first sign-in also proves the `trial` database link, and a page reload proves the cookie comes back through the forwarding.
+1. Settle the Phase 5 questions below, one at a time, then plan Phase 5 in plan mode.
+2. Project owner: delete the test photos in Cloudinary (`wafflesome/attendance`).
+3. Before staff use: follow "Before staff use it" in `docs/DEPLOYMENT.md`.
 
-Checked on the live site without signing in: `/`, `/admin` and `/history` load, the sign-in page shows, `/api` answers from the backend, a POST body and `Set-Cookie` pass through, and the two safety headers are set. Render asked for a person to approve the route change in the Blueprint sync.
+## Checked in Phase 4
+On the live site without signing in: `/`, `/admin` and `/history` load, the sign-in page shows, `/api` answers from the backend, a POST body and `Set-Cookie` pass through, and the two safety headers are set. Render asked for a person to approve the route change in the Blueprint sync.
 
-If Render's forwarding does not pass the sign-in header and cookie, serve the built frontend from the backend service instead (agreed in the Phase 4 plan).
+On a real phone, by the project owner (2026-12-27): check-in and checkout work. Staying signed in after a page reload was not reported separately.
 
 ## Checked in Phase 3
 In a browser at phone size, against a throwaway database on the test branch, with a simulated camera and GPS and in-memory photo storage: refusal outside the radius, refusal for a rough location, check-in, checkout with confirmation, today and history with each status. On the real Cloudinary account, one generated picture: no public or unsigned access, the signed link worked, then deleted.
 
-Covered by backend tests but not clicked through: an overnight session, temporary cover, returned leave, the incomplete cutoff. A real camera and GPS have not been used.
+Covered by backend tests but not clicked through: an overnight session, temporary cover, returned leave, the incomplete cutoff. A real camera and GPS were first used in Phase 4.
 
 ## Checked in Phase 2
 In a browser against a throwaway database on the test branch: empty outlet list, add outlet with map preview, add shift, register, approve, suspend, salary change, transfer, temporary cover and its removal, shift change, name edit, password reset and the forced change.
 
-Covered by backend tests but not clicked through: reject, deactivate and reactivate, adding an admin, editing an existing outlet or shift. Nothing has been tried on a real phone.
+Covered by backend tests but not clicked through: reject, deactivate and reactivate, adding an admin, editing an existing outlet or shift. These screens have not been tried on a real phone.
 
 ## Known problems
 - The Neon project is in Singapore (`ap-southeast-1`), with migrations applied through `0002`. The full test run takes about 11 minutes from India. Host the backend near the database.
@@ -53,4 +56,4 @@ Ask one at a time.
 
 ## Waiting on a person
 - Wafflesome to confirm the items in SRS section 10.3.
-- Accounts: Google service account with a blank Sheet, hosting.
+- Accounts: Google service account with a blank Sheet.
