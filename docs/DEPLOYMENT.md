@@ -48,7 +48,7 @@ Under `routes` of the `wafflesome` service, **above** the `/*` rule:
         source: /api/*
         destination: https://THE-BACKEND-ADDRESS.onrender.com/api/*
 ```
-Commit and push. In Render, open the Blueprint and press **Manual sync** if it has not synced by itself.
+Commit and push. In Render, open the Blueprint and press **Manual sync** if it has not synced by itself, then **Approve** if it asks before changing routes. The current rule is already in `render.yaml` and applied.
 
 ## 4. Test on a phone
 1. On a computer, open the site's address and sign in as admin.
