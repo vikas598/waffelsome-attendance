@@ -19,7 +19,7 @@ from app.models import (
     Salary,
 )
 from app.models.enums import AccountStatus
-from app.services import audit, clock, shift_policies, sync
+from app.services import audit, clock, leave, shift_policies, sync
 from app.services.employees import active_outlet, lock_employee, wrong_status
 from app.services.placement import in_force
 
@@ -63,7 +63,7 @@ def _finish(
 
 def transfer(
     session: Session, *, actor_id: int, user_id: int, outlet_id: int, start_date: date
-) -> None:
+) -> list[str]:
     _check_start(session, user_id, start_date)
     outlet = active_outlet(session, outlet_id)
     current = _home_on(session, user_id, start_date)
@@ -95,6 +95,7 @@ def transfer(
             assigned_by=actor_id,
         )
     )
+    warnings = leave.move_days(session, user_id, start_date)
     _finish(
         session,
         actor_id=actor_id,
@@ -103,6 +104,7 @@ def transfer(
         before={"outlet_id": old_outlet_id},
         after={"outlet_id": outlet.id, "start_date": start_date},
     )
+    return warnings
 
 
 def set_shift(
@@ -205,7 +207,7 @@ def add_temporary(
     outlet_id: int,
     start_date: date,
     end_date: date,
-) -> None:
+) -> list[str]:
     if end_date < start_date:
         raise AppError("INVALID_DATE", "The end date is before the start date.", 422)
     _check_start(session, user_id, start_date)
@@ -231,6 +233,7 @@ def add_temporary(
         raise AppError(
             "ASSIGNMENT_OVERLAP", "Temporary cover already exists for some of those dates.", 409
         ) from None
+    warnings = leave.move_days(session, user_id, start_date)
     _finish(
         session,
         actor_id=actor_id,
@@ -239,9 +242,10 @@ def add_temporary(
         before={},
         after={"outlet_id": outlet.id, "start_date": start_date, "end_date": end_date},
     )
+    return warnings
 
 
-def remove_temporary(session: Session, *, actor_id: int, assignment_id: int) -> None:
+def remove_temporary(session: Session, *, actor_id: int, assignment_id: int) -> list[str]:
     assignment = session.get(OutletAssignment, assignment_id)
     if assignment is None or not assignment.is_temporary:
         raise AppError("NOT_FOUND", "That temporary assignment does not exist.", 404)
@@ -249,6 +253,7 @@ def remove_temporary(session: Session, *, actor_id: int, assignment_id: int) -> 
     if assignment.start_date <= clock.today(session):
         raise AppError("INVALID_DATE", "Cover that has started cannot be removed.", 422)
     session.delete(assignment)
+    warnings = leave.move_days(session, assignment.employee_id, assignment.start_date)
     _finish(
         session,
         actor_id=actor_id,
@@ -261,3 +266,4 @@ def remove_temporary(session: Session, *, actor_id: int, assignment_id: int) -> 
         },
         after={},
     )
+    return warnings

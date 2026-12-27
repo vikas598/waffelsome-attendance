@@ -16,22 +16,26 @@ router = APIRouter(
 def transfer(
     employee_id: int, body: TransferIn, admin: AdminUser, session: SessionDep
 ) -> EmployeeDetail:
-    service.transfer(session, actor_id=admin.id, user_id=employee_id, **body.model_dump())
-    return employees.detail(session, employee_id)
+    warnings = service.transfer(
+        session, actor_id=admin.id, user_id=employee_id, **body.model_dump()
+    )
+    return {**employees.detail(session, employee_id), "warnings": warnings}
 
 
 @router.post("/employees/{employee_id}/temporary-assignments", status_code=201)
 def add_temporary(
     employee_id: int, body: TemporaryAssignmentIn, admin: AdminUser, session: SessionDep
 ) -> EmployeeDetail:
-    service.add_temporary(session, actor_id=admin.id, user_id=employee_id, **body.model_dump())
-    return employees.detail(session, employee_id)
+    warnings = service.add_temporary(
+        session, actor_id=admin.id, user_id=employee_id, **body.model_dump()
+    )
+    return {**employees.detail(session, employee_id), "warnings": warnings}
 
 
 @router.delete("/temporary-assignments/{assignment_id}")
 def remove_temporary(assignment_id: int, admin: AdminUser, session: SessionDep) -> Message:
-    service.remove_temporary(session, actor_id=admin.id, assignment_id=assignment_id)
-    return Message(message="Removed.")
+    warnings = service.remove_temporary(session, actor_id=admin.id, assignment_id=assignment_id)
+    return Message(message=" ".join(["Removed.", *warnings]))
 
 
 @router.post("/employees/{employee_id}/shift-policy")

@@ -16,3 +16,10 @@ def notify_admins(session: Session, kind: str, message: str, data: dict[str, Any
         Notification(recipient_id=admin_id, type=kind, message=message, data=data)
         for admin_id in admin_ids
     )
+
+
+def notify_user(
+    session: Session, recipient_id: int, kind: str, message: str, data: dict[str, Any]
+) -> None:
+    """Add an alert for one person to the caller's transaction."""
+    session.add(Notification(recipient_id=recipient_id, type=kind, message=message, data=data))

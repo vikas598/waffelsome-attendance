@@ -145,3 +145,19 @@ def request_leave(
 ):
     body = {"start_date": start, "end_date": end, "reason": reason}
     return client.post("/api/v1/me/leaves", headers=headers, json=body)
+
+
+def colleague(
+    client: TestClient, admin: dict[str, str], outlet_id: int, phone: str
+) -> tuple[int, dict[str, str]]:
+    """Another approved employee at the outlet: their id and login."""
+    employee_id = pending_employee(client, admin, phone=phone)
+    response = approve(
+        client, admin, employee_id, outlet_id=outlet_id, joining_date="2026-01-01"
+    )
+    assert response.status_code == 200, response.text
+    return employee_id, login(client, phone)
+
+
+def approve_leave(client: TestClient, admin: dict[str, str], request_id: int, **body: object):
+    return client.post(f"/api/v1/admin/leaves/{request_id}/approve", headers=admin, json=body)

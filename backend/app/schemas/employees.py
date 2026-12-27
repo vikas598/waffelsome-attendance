@@ -76,3 +76,5 @@ class EmployeeDetail(EmployeeItem):
     assignments: list[AssignmentOut]
     shift_overrides: list[ShiftOverrideOut]
     salaries: list[SalaryOut]
+    # Set after a move that leaves an outlet with too many people on leave.
+    warnings: list[str] = []

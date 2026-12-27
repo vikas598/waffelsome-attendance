@@ -11,6 +11,7 @@ from app.routers import (
     admin_assignments,
     admin_employees,
     admin_outlets,
+    admin_requests,
     admin_shift_policies,
     auth,
     health,
@@ -27,6 +28,7 @@ ROUTERS = (
     admin_employees,
     admin_assignments,
     admin_admins,
+    admin_requests,
 )
 
 

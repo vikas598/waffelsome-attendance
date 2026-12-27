@@ -22,7 +22,7 @@ from app.models import (
     User,
 )
 from app.models.enums import AccountStatus, SessionStatus
-from app.services import audit, clock, geo, notifications, shift_policies, sync
+from app.services import clock, geo, leave, notifications, shift_policies, sync
 from app.services.placement import in_force, outlet_for
 from app.services.photos import PhotoStore
 
@@ -156,29 +156,6 @@ def _check_in_target(
     return outlet, shift
 
 
-def _return_leave_day(session: Session, user: User, day: date) -> None:
-    """Someone on approved leave came to work, so that day is not used up."""
-    leave = session.get(LeaveDay, (user.id, day))
-    if leave is None:
-        return
-    session.delete(leave)
-    audit.record(
-        session,
-        actor_id=user.id,
-        action="leave_day_returned",
-        entity="leave_request",
-        entity_id=leave.leave_request_id,
-        before={"employee_id": user.id, "leave_date": day, "is_paid": leave.is_paid},
-    )
-    notifications.notify_admins(
-        session,
-        "leave_day_returned",
-        f"{user.full_name} checked in on {day:%d %b %Y}, so that leave day was removed.",
-        {"leave_request_id": leave.leave_request_id, "employee_id": user.id},
-    )
-    sync.enqueue(session, sync.LEAVE_TAB, leave.leave_request_id)
-
-
 def check_in(
     session: Session,
     photos: PhotoStore,
@@ -228,7 +205,7 @@ def check_in(
         )
         session.add(record)
         session.flush()
-        _return_leave_day(session, user, day)
+        leave.return_day(session, user, day, actor_id=user.id)
         sync.enqueue(session, sync.ATTENDANCE_TAB, record.id)
         session.commit()
     except Exception:

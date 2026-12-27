@@ -60,3 +60,38 @@ class LeaveBalance(BaseModel):
 class LeaveOverview(BaseModel):
     balance: LeaveBalance
     requests: list[LeaveOut]
+
+
+class DecisionIn(BaseModel):
+    note: OptionalText = None
+
+
+class ApproveLeaveIn(DecisionIn):
+    # Needed only when an outlet already has its limit on leave.
+    override_reason: OptionalText = None
+
+
+class AdminLeaveDay(BaseModel):
+    date: date
+    outlet_name: str | None
+    others_on_leave: int
+    full: bool
+    worked: bool
+
+
+class AdminLeaveOut(BaseModel):
+    id: int
+    employee_id: int
+    employee_name: str
+    employee_code: str
+    start_date: date
+    end_date: date
+    reason: str | None
+    status: RequestStatus
+    admin_note: str | None
+    override_reason: str | None
+    created_at: datetime
+    paid: int
+    unpaid: int
+    limit: int
+    days: list[AdminLeaveDay]
