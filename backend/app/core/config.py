@@ -17,6 +17,7 @@ class Settings(BaseSettings):
     database_url_unpooled: SecretStr | None = None
     test_database_url: SecretStr | None = None
     jwt_secret: SecretStr | None = None
+    cloudinary_url: SecretStr | None = None
 
 
 @lru_cache

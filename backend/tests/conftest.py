@@ -15,7 +15,9 @@ from sqlalchemy.orm import Session
 from app.core.config import database_url_from, get_settings
 from app.core.database import get_session
 from app.main import app
+from app.services.photos import get_photo_store
 from tests.db_guard import check_test_database
+from tests.helpers import FakePhotos
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 
@@ -34,6 +36,8 @@ def pytest_configure(config: pytest.Config) -> None:
     os.environ["DATABASE_URL"] = test_value
     os.environ["DATABASE_URL_UNPOOLED"] = test_value
     os.environ["JWT_SECRET"] = secrets.token_urlsafe(48)
+    # Tests must never reach the real photo account.
+    os.environ["CLOUDINARY_URL"] = ""
     get_settings.cache_clear()
 
 
@@ -109,12 +113,18 @@ def db(new_session: Callable[[], Session]) -> Iterator[Session]:
 
 
 @pytest.fixture
-def client(new_session: Callable[[], Session]) -> Iterator[TestClient]:
+def photos() -> FakePhotos:
+    return FakePhotos()
+
+
+@pytest.fixture
+def client(new_session: Callable[[], Session], photos: FakePhotos) -> Iterator[TestClient]:
     def override() -> Iterator[Session]:
         with new_session() as session:
             yield session
 
     app.dependency_overrides[get_session] = override
+    app.dependency_overrides[get_photo_store] = lambda: photos
     # https, so the Secure refresh cookie is sent back.
     yield TestClient(app, base_url="https://testserver")
     app.dependency_overrides.clear()

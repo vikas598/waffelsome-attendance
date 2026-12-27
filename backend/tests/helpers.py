@@ -13,6 +13,22 @@ ADMIN_PHONE = "+919000000001"
 EMPLOYEE_PHONE = "+919000000002"
 
 
+class FakePhotos:
+    """Stands in for Cloudinary: keeps photos in memory."""
+
+    def __init__(self) -> None:
+        self.stored: dict[str, bytes] = {}
+        self.deleted: list[str] = []
+
+    def upload(self, data: bytes) -> str:
+        photo_id = f"test-photo-{len(self.stored) + 1}"
+        self.stored[photo_id] = data
+        return photo_id
+
+    def delete(self, photo_id: str) -> None:
+        self.deleted.append(photo_id)
+
+
 def register(client: TestClient, phone: str = EMPLOYEE_PHONE, name: str = "Test Employee") -> None:
     response = client.post(
         "/api/v1/auth/register",
