@@ -1,8 +1,13 @@
 from fastapi import APIRouter, Depends
 
 from app.core.auth import AdminUser, SessionDep, require_admin
-from app.schemas.assignments import SalaryIn, ShiftChangeIn, TemporaryAssignmentIn, TransferIn
-from app.schemas.common import Message
+from app.schemas.assignments import (
+    RemovedOut,
+    SalaryIn,
+    ShiftChangeIn,
+    TemporaryAssignmentIn,
+    TransferIn,
+)
 from app.schemas.employees import EmployeeDetail
 from app.services import assignments as service
 from app.services import employees
@@ -33,9 +38,9 @@ def add_temporary(
 
 
 @router.delete("/temporary-assignments/{assignment_id}")
-def remove_temporary(assignment_id: int, admin: AdminUser, session: SessionDep) -> Message:
+def remove_temporary(assignment_id: int, admin: AdminUser, session: SessionDep) -> RemovedOut:
     warnings = service.remove_temporary(session, actor_id=admin.id, assignment_id=assignment_id)
-    return Message(message=" ".join(["Removed.", *warnings]))
+    return RemovedOut(message="Removed.", warnings=warnings)
 
 
 @router.post("/employees/{employee_id}/shift-policy")

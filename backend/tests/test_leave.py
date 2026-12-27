@@ -340,6 +340,28 @@ def test_cover_moves_leave_and_removing_it_moves_it_back(
     assert outlet_of_the_day() == staff.outlet_id
 
 
+def test_removing_cover_warns_when_the_home_outlet_is_then_over(
+    client: TestClient, staff: Staff
+) -> None:
+    other = add_outlet(client, staff.admin, name="Second outlet")
+    cover = client.post(
+        f"/api/v1/admin/employees/{staff.id}/temporary-assignments",
+        headers=staff.admin,
+        json={"outlet_id": other["id"], "start_date": "2026-03-13", "end_date": "2026-03-13"},
+    ).json()
+    two_on_leave(client, staff, "2026-03-13")
+    approved(client, staff, "2026-03-13", "2026-03-13")
+
+    assignment = next(a for a in cover["assignments"] if a["is_temporary"])
+    removed = client.delete(
+        f"/api/v1/admin/temporary-assignments/{assignment['id']}", headers=staff.admin
+    )
+
+    assert removed.json()["warnings"] == [
+        "Test outlet now has 3 people on leave on 13 Mar 2026, over the limit of 2."
+    ]
+
+
 def test_only_admins_decide_leave(client: TestClient, staff: Staff) -> None:
     request = request_leave(client, staff.headers, "2026-03-12", "2026-03-12").json()
 

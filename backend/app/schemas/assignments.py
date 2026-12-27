@@ -2,7 +2,7 @@ from datetime import date
 
 from pydantic import BaseModel
 
-from app.schemas.common import Reason
+from app.schemas.common import Message, Reason
 from app.schemas.employees import Money
 
 
@@ -27,3 +27,8 @@ class SalaryIn(BaseModel):
     monthly_amount: Money
     effective_from: date
     reason: Reason
+
+
+class RemovedOut(Message):
+    # Approved leave that moving back pushed over an outlet's limit.
+    warnings: list[str] = []
