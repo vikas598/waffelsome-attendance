@@ -70,7 +70,11 @@ Afterwards, delete the test photos in Cloudinary (**Media Library**, folder `waf
    ```powershell
    uv run alembic upgrade head
    ```
-   For `trial`, first set `$env:DATABASE_URL_UNPOOLED` in that window to its direct link (pooling off), then run the same command and close the window.
+   For `trial`, first run the line below exactly as written. It shows `Link:` and waits: paste the `trial` direct link (pooling off) there, which keeps it out of the command history.
+   ```powershell
+   $env:DATABASE_URL_UNPOOLED = Read-Host "Link"
+   ```
+   Then run the upgrade command above. It should show `Running upgrade`. Close the window afterwards, so later commands use the main database again.
 3. In Render, choose **Manual Deploy** on each service that changed.
 
 ## Before staff use it
