@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 
 import { api } from "../api/client";
@@ -9,8 +9,9 @@ import type {
   EmployeeItem,
   Outlet,
 } from "../api/types";
+import DateFilter from "../components/DateFilter";
 import { useAction, useLoad } from "../components/hooks";
-import { Button, Field, Notice, PageTitle, Select } from "../components/ui";
+import { Button, Notice, PageTitle, Select } from "../components/ui";
 import DaySummary from "../employee/DaySummary";
 import { formatDateTime, formatDay } from "../employee/format";
 import { REQUEST_STATUS } from "../employee/requestStatus";
@@ -125,38 +126,6 @@ function Requests({ employeeId }: { employeeId: string }) {
   );
 }
 
-/**
- * A date box that filters once it holds a whole date. It keeps what is typed itself: the page
- * address updates a moment later, and a year being typed passes through 0002, 0020 and 0202.
- */
-function DateFilter({
-  label,
-  value,
-  min,
-  onPick,
-}: {
-  label: string;
-  value: string;
-  min?: string;
-  onPick: (date: string) => void;
-}) {
-  const [typed, setTyped] = useState(value);
-  useEffect(() => setTyped(value), [value]);
-
-  return (
-    <Field
-      label={label}
-      type="date"
-      min={min}
-      value={typed}
-      onChange={(event) => {
-        setTyped(event.target.value);
-        if (event.target.value >= "2000-01-01") onPick(event.target.value);
-      }}
-    />
-  );
-}
-
 export default function AttendancePage() {
   const [search, setSearch] = useSearchParams();
   const { data, error } = useLoad<AdminAttendance>(`/admin/attendance?${search}`);
@@ -191,13 +160,13 @@ export default function AttendancePage() {
         <DateFilter
           label="From"
           value={start}
-          onPick={(from) => change({ from, to: end < from ? from : end })}
+          onPick={(from) => from && change({ from, to: end < from ? from : end })}
         />
         <DateFilter
           label="To"
           min={start}
           value={end}
-          onPick={(to) => change({ from: start, to })}
+          onPick={(to) => to && change({ from: start, to })}
         />
         <Select
           label="Outlet"

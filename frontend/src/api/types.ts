@@ -263,3 +263,45 @@ export type Dashboard = {
   best: (Person & { full_shift_days: number; expected_days: number })[];
   overtime_leaders: (Person & { overtime_minutes: number })[];
 };
+
+export type Settings = {
+  checkout_cutoff_hours: number;
+  paid_leaves_per_month: number;
+  max_leaves_per_outlet: number;
+  payroll_divisor: number;
+  media_retention_days: number;
+};
+
+export type SyncJob = {
+  id: number;
+  tab: string;
+  record_key: string;
+  status: "pending" | "failed";
+  attempts: number;
+  last_error: string | null;
+  last_attempt_at: string | null;
+  created_at: string;
+};
+
+export type SheetSync = { connected: boolean; waiting: number; failed: number; jobs: SyncJob[] };
+
+export type AuditEntry = {
+  id: number;
+  created_at: string;
+  actor_name: string | null;
+  action: string;
+  entity: string;
+  entity_id: number;
+  before: Record<string, unknown> | null;
+  after: Record<string, unknown> | null;
+  reason: string | null;
+};
+
+export type AuditLog = {
+  items: AuditEntry[];
+  total: number;
+  page: number;
+  page_size: number;
+  actors: { id: number; name: string }[];
+  actions: string[];
+};

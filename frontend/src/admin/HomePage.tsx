@@ -14,6 +14,7 @@ import OutletsPage from "./OutletsPage";
 import PayrollPage from "./PayrollPage";
 import PerformancePage from "./PerformancePage";
 import RequestsPage from "./RequestsPage";
+import SettingsPage from "./SettingsPage";
 import ShiftsPage from "./ShiftsPage";
 
 const SECTIONS = [
@@ -26,6 +27,7 @@ const SECTIONS = [
   { to: "/admin/outlets", label: "Outlets" },
   { to: "/admin/shifts", label: "Shifts" },
   { to: "/admin/admins", label: "Admins" },
+  { to: "/admin/settings", label: "Settings" },
 ];
 
 export default function HomePage() {
@@ -50,6 +52,7 @@ export default function HomePage() {
         <Route path="admins" element={<AdminsPage />} />
         <Route path="attendance" element={<AttendancePage />} />
         <Route path="requests" element={<RequestsPage />} />
+        <Route path="settings/*" element={<SettingsPage />} />
         <Route path="alerts" element={<AlertList />} />
         <Route path="*" element={<Navigate to="/admin" replace />} />
       </Routes>
