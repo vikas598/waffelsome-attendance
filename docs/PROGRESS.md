@@ -65,7 +65,6 @@ Covered by backend tests but not clicked through: reject, deactivate and reactiv
 Ask one at a time.
 
 - Phase 6: finalizing must add the refusal of changes to a finalized month to leave approval and cancelling, returned leave days, moved leave and missed entry approval. None of them checks it yet.
-- Phase 6: `monthly_summaries` has no required shift or required time column, though the SRS lists them.
 - Phase 6: the SRS asks for date-range filtering, but the performance endpoint takes only a month. Also: best-performer ties.
 
 ## Waiting on a person
