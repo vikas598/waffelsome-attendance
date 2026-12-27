@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import Engine, func, select
 from sqlalchemy.orm import Session
 
+from app.main import app
 from app.models import (
     AttendanceSession,
     LeaveRequest,
@@ -17,6 +18,7 @@ from app.models import (
 )
 from app.models.enums import SyncStatus, UserRole
 from app.services import finalize, sync
+from app.services.sheets import get_sheets
 from tests.helpers import (
     FakeSheets,
     SetTime,
@@ -201,3 +203,41 @@ def test_only_one_sender_runs_at_a_time(
         assert sheets.writes == 0
 
     assert sync.send_pending(db, sheets) == (queued, 0)
+
+
+@pytest.fixture
+def connected(client: TestClient, staff: Staff, sheets: FakeSheets) -> FakeSheets:
+    """The app is connected to the Sheet from here on. The `client` fixture undoes this."""
+    app.dependency_overrides[get_sheets] = lambda: sheets
+    return sheets
+
+
+def test_a_change_is_sent_straight_after_it_is_made(
+    client: TestClient, db: Session, staff: Staff, connected: FakeSheets
+) -> None:
+    assert check_in(client, staff).status_code == 201
+
+    assert len(connected.tabs["Daily Attendance"]) == 1
+    assert waiting(db) == []
+
+
+def test_a_sheet_that_is_down_does_not_stop_a_check_in(
+    client: TestClient, db: Session, staff: Staff, connected: FakeSheets
+) -> None:
+    connected.down = "Google answered 503: unavailable"
+
+    assert check_in(client, staff).status_code == 201
+
+    assert {job.attempts for job in waiting(db)} == {1}
+    # The next change does not use up another try on them.
+    assert request_leave(client, staff.headers, "2026-03-12", "2026-03-12").status_code == 201
+    assert sorted((job.tab, job.attempts) for job in waiting(db))[-1] == ("Outlets", 1)
+
+
+def test_reading_and_refused_changes_send_nothing(
+    client: TestClient, db: Session, staff: Staff, connected: FakeSheets
+) -> None:
+    assert client.get("/api/v1/me/today", headers=staff.headers).status_code == 200
+    assert check_in(client, staff, metres=500).status_code != 201
+
+    assert connected.writes == 0

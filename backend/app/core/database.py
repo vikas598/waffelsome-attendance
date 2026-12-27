@@ -1,4 +1,4 @@
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from functools import lru_cache
 
 from sqlalchemy import Engine, create_engine
@@ -27,3 +27,8 @@ def get_session() -> Iterator[Session]:
     # Services commit once per action, so an action and its audit entry succeed or fail together.
     with Session(get_engine(), expire_on_commit=False) as session:
         yield session
+
+
+def get_session_factory() -> Callable[[], Session]:
+    """For work that runs after the response, when the request's session is closed."""
+    return lambda: Session(get_engine(), expire_on_commit=False)

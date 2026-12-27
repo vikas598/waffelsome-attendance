@@ -6,6 +6,7 @@ change stamps that row again, so a change made while it is being sent is not los
 
 import logging
 from collections import defaultdict
+from collections.abc import Callable
 
 from sqlalchemy import func, select, text, update
 from sqlalchemy.dialects.postgresql import insert
@@ -30,11 +31,14 @@ __all__ = [
     "MONTHLY_TAB",
     "OUTLETS_TAB",
     "enqueue",
+    "send_now",
     "send_pending",
 ]
 
 MAX_ATTEMPTS = 5
 BATCH_SIZE = 200
+# How many times one change's sender goes back for rows queued while it was busy.
+ROUNDS = 5
 # Any number that nothing else locks.
 _SENDER_LOCK = 8_531_907
 FAILED_ALERT = "sheet_sync_failed"
@@ -181,3 +185,15 @@ def send_pending(
         _alert_admins(session)
     session.commit()
     return sent, failed
+
+
+def send_now(new_session: Callable[[], Session], sheets: Sheets) -> None:
+    """Send what has never been tried, after a change. Failures are left for the job."""
+    try:
+        with new_session() as session:
+            for _ in range(ROUNDS):
+                sent, failed = send_pending(session, sheets, retry=False)
+                if failed or not sent:
+                    break
+    except Exception as error:
+        logger.warning("Sheet sync did not run: %s", type(error).__name__)

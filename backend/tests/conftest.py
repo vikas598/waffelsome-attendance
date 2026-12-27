@@ -15,7 +15,7 @@ from sqlalchemy.engine import URL
 from sqlalchemy.orm import Session
 
 from app.core.config import database_url_from, get_settings
-from app.core.database import get_session
+from app.core.database import get_session, get_session_factory
 from app.main import app
 from app.services import clock
 from app.services.photos import get_photo_store
@@ -138,6 +138,7 @@ def client(new_session: Callable[[], Session], photos: FakePhotos) -> Iterator[T
             yield session
 
     app.dependency_overrides[get_session] = override
+    app.dependency_overrides[get_session_factory] = lambda: new_session
     app.dependency_overrides[get_photo_store] = lambda: photos
     # https, so the Secure refresh cookie is sent back.
     yield TestClient(app, base_url="https://testserver")
