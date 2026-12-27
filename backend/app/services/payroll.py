@@ -11,6 +11,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
+from app.core.errors import AppError
 from app.models import (
     AppSettings,
     AttendanceSession,
@@ -81,6 +82,17 @@ class Figures:
     @property
     def net_minutes(self) -> int:
         return self.overtime_minutes - self.short_minutes
+
+
+def month_of(session: Session, text: str | None) -> date:
+    """The first day of a month written as YYYY-MM. This month if none; never a later one."""
+    current = clock.today(session).replace(day=1)
+    if text is None:
+        return current
+    month = date.fromisoformat(f"{text}-01")
+    if month > current:
+        raise AppError("INVALID_DATE", "Choose this month or an earlier one.", 422)
+    return month
 
 
 def month_end(month: date) -> date:

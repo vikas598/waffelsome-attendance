@@ -15,7 +15,8 @@ from app.schemas.attendance import (
 from app.schemas.auth import MeOut
 from app.schemas.corrections import CorrectionIn, CorrectionOut
 from app.schemas.leave import LeaveIn, LeaveOut, LeaveOverview, LeavePreview, RequestDate
-from app.services import attendance, clock, corrections, leave
+from app.schemas.payroll import Month, SummaryOut
+from app.services import attendance, clock, corrections, leave, payroll
 from app.services import auth as service
 from app.services.photos import PhotoStoreDep
 
@@ -133,3 +134,12 @@ def request_correction(
         reason=body.reason,
     )
     return corrections.view(request)
+
+
+@router.get("/me/summary")
+def summary(
+    user: ActiveEmployee, session: SessionDep, month: Annotated[Month | None, Query()] = None
+) -> SummaryOut:
+    first = payroll.month_of(session, month)
+    finalized, rows = payroll.month_figures(session, first, user.id)
+    return {"month": first, "finalized": finalized, "figures": rows[0] if rows else None}

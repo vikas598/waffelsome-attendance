@@ -12,7 +12,7 @@ from app.models.enums import CorrectionType, RequestStatus, SessionStatus
 from app.services import attendance, audit, clock, month_lock, payroll, sync
 
 
-def _waiting(session: Session, month: date) -> list[dict[str, Any]]:
+def waiting(session: Session, month: date) -> list[dict[str, Any]]:
     """Requests for the month that nobody has decided yet."""
     last = payroll.month_end(month)
     leave = session.execute(
@@ -25,7 +25,7 @@ def _waiting(session: Session, month: date) -> list[dict[str, Any]]:
         )
         .order_by(LeaveRequest.start_date, User.full_name)
     )
-    waiting = [
+    found = [
         {"kind": "leave", "employee_name": name, "date": request.start_date.isoformat()}
         for request, name in leave
     ]
@@ -38,7 +38,7 @@ def _waiting(session: Session, month: date) -> list[dict[str, Any]]:
         )
         .order_by(AttendanceCorrection.attendance_date, User.full_name)
     )
-    waiting += [
+    found += [
         {
             "kind": "missed check-in"
             if request.type == CorrectionType.MISSED_CHECKIN
@@ -48,7 +48,7 @@ def _waiting(session: Session, month: date) -> list[dict[str, Any]]:
         }
         for request, name in missed
     ]
-    return waiting
+    return found
 
 
 def _ensure_nobody_checked_in(session: Session, month: date) -> None:
@@ -93,13 +93,13 @@ def finalize(session: Session, *, actor_id: int, month: date) -> None:
         raise AppError("INVALID_DATE", f"{name} has not ended yet.", 422)
     if payroll.is_finalized(session, month):
         raise AppError("MONTH_FINALIZED", f"{name} is already finalized.", 409)
-    waiting = _waiting(session, month)
-    if waiting:
+    undecided = waiting(session, month)
+    if undecided:
         raise AppError(
             "PENDING_REQUESTS",
             f"Decide the requests still waiting for {name} first.",
             409,
-            requests=waiting,
+            requests=undecided,
         )
     _ensure_nobody_checked_in(session, month)
 
