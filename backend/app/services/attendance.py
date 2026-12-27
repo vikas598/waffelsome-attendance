@@ -296,17 +296,29 @@ def history(session: Session, employee_id: int, month: str) -> list[dict[str, An
     return [day_view(session, record, now) for record in records]
 
 
+def status_of(session: Session, record: AttendanceSession, now: datetime) -> SessionStatus:
+    """An open session past the cutoff is incomplete, whether or not the job has marked it."""
+    if record.status == SessionStatus.OPEN and record.check_in_at <= now - _cutoff(session):
+        return SessionStatus.INCOMPLETE
+    return record.status
+
+
+def balance(record: AttendanceSession) -> tuple[int, int, int]:
+    """Worked, short and overtime minutes of a completed day."""
+    worked = record.worked_minutes
+    return (
+        worked,
+        max(record.required_minutes - worked, 0),
+        max(worked - record.required_minutes, 0),
+    )
+
+
 def day_view(session: Session, record: AttendanceSession, now: datetime) -> dict[str, Any]:
     """One day as the employee sees it. Only a completed day has a colour."""
-    status = record.status
-    if status == SessionStatus.OPEN and record.check_in_at <= now - _cutoff(session):
-        status = SessionStatus.INCOMPLETE  # the job has not marked it yet
-
+    status = status_of(session, record, now)
     worked = short = overtime = shade = None
     if status == SessionStatus.COMPLETED:
-        worked = record.worked_minutes
-        short = max(record.required_minutes - worked, 0)
-        overtime = max(worked - record.required_minutes, 0)
+        worked, short, overtime = balance(record)
         shade = colour(worked, record.required_minutes, record.red_below_pct)
     elif status == SessionStatus.INCOMPLETE:
         # No hours, and no short time until a correction is approved.

@@ -2,13 +2,15 @@
 
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
 
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from app.cli import create_admin
-from app.models import User
+from app.models import AttendanceSession, User
+from app.models.enums import SessionStatus
 from app.services import attendance
 
 PASSWORD = "waffle123"
@@ -164,3 +166,29 @@ def colleague(
 
 def approve_leave(client: TestClient, admin: dict[str, str], request_id: int, **body: object):
     return client.post(f"/api/v1/admin/leaves/{request_id}/approve", headers=admin, json=body)
+
+
+def work(
+    db: Session,
+    staff: Staff,
+    on: list[date],
+    *,
+    hours: float = 8,
+    outlet_id: int | None = None,
+) -> None:
+    """Completed days from 9 AM, put straight into the database."""
+    for day in on:
+        arrived = datetime(day.year, day.month, day.day, 9, tzinfo=ZoneInfo("Asia/Kolkata"))
+        db.add(
+            AttendanceSession(
+                employee_id=staff.id,
+                outlet_id=outlet_id or staff.outlet_id,
+                attendance_date=day,
+                status=SessionStatus.COMPLETED,
+                check_in_at=arrived,
+                check_out_at=arrived + timedelta(hours=hours),
+                required_minutes=480,
+                red_below_pct=75,
+            )
+        )
+    db.commit()
