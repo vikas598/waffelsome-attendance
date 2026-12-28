@@ -1,6 +1,6 @@
 # Progress
 
-**Current phase:** 8 (checked; one acceptance item fails). Everything built is deployed except the restyle, which is on the branch `restyle-website-look`.
+**Current phase:** 8 (checked; one acceptance item fails). Everything built is deployed except the restyle and the attendance calendar, which are on the branch `restyle-website-look`.
 
 | Phase | Status | Notes |
 | --- | --- | --- |
@@ -14,12 +14,17 @@
 | 8. Final check | One item fails | README and `docs/ACCEPTANCE.md` written: 16 of 17 items pass, item 15 fails because of the scheduler |
 
 ## Next step
-0. Project owner: look over the restyle, then merge `restyle-website-look` into `main` and deploy the static site.
+0. Project owner: look over the restyle and the attendance calendar, then merge `restyle-website-look` into `main` and deploy both the backend and the static site.
 1. Find why the scheduled run of 2026-12-28 05:35 IST failed: the "Wake the backend" step in GitHub **Actions** got an HTTP error (the code is in that run's log, which needs a sign-in). The backend logged nothing at that time, so the request seems not to have reached the app. Fix the cause, or use the Render cron job, then mark item 15 in `docs/ACCEPTANCE.md` again.
 2. Project owner: sign in on the live site and look at the Dashboard.
 3. Project owner: delete the five test tabs in the Sheet named in `.env`, if not done.
 4. Project owner: try leave, a missed entry and alerts on a real phone, and open a real check-in photo from the Attendance tab.
 5. Before staff use: follow "Before staff use it" in `docs/DEPLOYMENT.md`.
+
+## Attendance calendar (2026-12-28)
+A month calendar on the employee's History tab and on the admin's Attendance page (one employee chosen), with two new read endpoints. No migration. The 11 new tests pass, and the payroll, history and permission tests pass (27). The full backend suite was not run. `npm run build` passes.
+
+In a browser against a temporary database on the test branch, since dropped, with made-up records showing every colour: staff at phone width; admin at phone width and 1280px, with a day's detail, an earlier month, the Everyone list and the link from an employee's page. The absent, paid and unpaid counts matched the salary figures. Not tried: a real phone, and the calendar of someone who has left.
 
 ## Restyle to match the website (2026-12-28)
 Frontend only. `npm run build` passes. Backend tests were not run, as no backend file changed.

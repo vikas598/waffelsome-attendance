@@ -137,6 +137,7 @@ All paths start with `/api/v1`. Employee routes take the employee from the token
 | POST | `/me/attendance/check-in` | Photo, latitude, longitude, accuracy (multipart) |
 | POST | `/me/attendance/check-out` | Latitude, longitude, accuracy |
 | GET | `/me/attendance?month=2026-12` | Daily history with colours |
+| GET | `/me/attendance/calendar?month=2026-12` | The month's paid leave, unpaid leave and absent dates, and today's date |
 | GET | `/me/summary?month=2026-12` | Hours, leave, absences, estimated deduction |
 | GET, POST | `/me/corrections` | List or submit missed check-in and checkout requests |
 | GET, POST | `/me/leaves` | List or submit leave requests |
@@ -171,6 +172,7 @@ All paths start with `/api/v1`. Employee routes take the employee from the token
 | Method | Path | Purpose |
 | --- | --- | --- |
 | GET | `/admin/attendance?from=&to=` | Filter by outlet, employee, date and status. Today unless dates are given, up to 31 days, 100 rows a `page`. Never returns coordinates |
+| GET | `/admin/attendance/calendar?employee_id=&month=2026-12` | The same for one employee |
 | GET | `/admin/attendance/{id}/photo` | A link to the check-in photo that expires after 5 minutes |
 | GET | `/admin/corrections?status=pending` | Requests with reasons. With `employee_id`, that person's requests whatever their status |
 | POST | `/admin/corrections/{id}/approve` | Approve with an optional note |
