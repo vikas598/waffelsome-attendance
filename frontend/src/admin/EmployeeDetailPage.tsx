@@ -5,7 +5,18 @@ import { api } from "../api/client";
 import type { EmployeeDetail, Outlet, ShiftPolicy } from "../api/types";
 import { useAction, useLoad } from "../components/hooks";
 import { PASSWORD_HINT } from "../components/RegisterPage";
-import { Button, CARD, Field, Notice, PageTitle, Select, StatusText } from "../components/ui";
+import {
+  Button,
+  CARD,
+  COLUMN,
+  Field,
+  Initials,
+  Notice,
+  PageTitle,
+  Select,
+  SPLIT,
+  StatusText,
+} from "../components/ui";
 
 type Props = {
   employee: EmployeeDetail;
@@ -41,35 +52,11 @@ export default function EmployeeDetailPage() {
   const current = data.status === "active" || data.status === "suspended";
 
   return (
-    <div className="max-w-xl space-y-6" key={data.id}>
+    <div className="space-y-6" key={data.id}>
       <Link to="/admin/employees" className="underline">
         All employees
       </Link>
       <PageTitle>{data.full_name}</PageTitle>
-      <p>
-        <StatusText status={data.status} />
-        <span className="ml-3">
-          {[data.employee_code, data.phone, data.outlet_name].filter(Boolean).join(", ")}
-        </span>
-      </p>
-      {data.joining_date && (
-        <p className="text-sm">
-          Joined {data.joining_date}.{data.left_on && ` Left ${data.left_on}.`}
-        </p>
-      )}
-
-      {data.employee_code && (
-        <p>
-          <Link
-            to={`/admin/attendance?employee_id=${data.id}`}
-            className="font-semibold underline"
-          >
-            Attendance calendar
-          </Link>
-        </p>
-      )}
-      {data.status === "pending" && <Approval {...props} />}
-      {data.status === "rejected" && <p>This registration was rejected.</p>}
       {warnings.length > 0 && (
         <div role="alert" className="rounded-md border-l-4 border-warn bg-tint px-3 py-2">
           {warnings.map((warning) => (
@@ -77,19 +64,53 @@ export default function EmployeeDetailPage() {
           ))}
         </div>
       )}
-      {current && (
-        <>
-          <OutletSection {...props} />
-          <ShiftSection {...props} />
-          <SalarySection {...props} />
-        </>
-      )}
-      {(current || data.status === "deactivated") && (
-        <>
-          <AccountSection {...props} />
-          <StatusSection {...props} />
-        </>
-      )}
+      <div className={SPLIT}>
+        <div className={COLUMN}>
+          <section className={`${CARD} flex items-start gap-3`}>
+            <Initials name={data.full_name} />
+            <div className="min-w-0 space-y-2">
+              <p>
+                <StatusText status={data.status} />
+                <span className="ml-3">
+                  {[data.employee_code, data.phone, data.outlet_name].filter(Boolean).join(", ")}
+                </span>
+              </p>
+              {data.joining_date && (
+                <p className="text-sm">
+                  Joined {data.joining_date}.{data.left_on && ` Left ${data.left_on}.`}
+                </p>
+              )}
+              {data.employee_code && (
+                <p>
+                  <Link
+                    to={`/admin/attendance?employee_id=${data.id}`}
+                    className="font-semibold underline"
+                  >
+                    Attendance calendar
+                  </Link>
+                </p>
+              )}
+              {data.status === "rejected" && <p>This registration was rejected.</p>}
+            </div>
+          </section>
+          {current && (
+            <>
+              <OutletSection {...props} />
+              <ShiftSection {...props} />
+              <SalarySection {...props} />
+            </>
+          )}
+        </div>
+        <div className={COLUMN}>
+          {data.status === "pending" && <Approval {...props} />}
+          {(current || data.status === "deactivated") && (
+            <>
+              <AccountSection {...props} />
+              <StatusSection {...props} />
+            </>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

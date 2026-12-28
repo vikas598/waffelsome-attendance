@@ -74,7 +74,7 @@ export default function RulesPage() {
       <Notice error={error} />
       {!data && !error && <p>Loading…</p>}
       {data && (
-        <form className={`${CARD} space-y-4`} onSubmit={action.submit(save, "Saved.")}>
+        <form className={`${CARD} max-w-xl space-y-4`} onSubmit={action.submit(save, "Saved.")}>
           {RULES.map(({ key, label, min, max, hint }) => (
             <Field
               key={key}

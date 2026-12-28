@@ -4,7 +4,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { api } from "../api/client";
 import type { AdminCorrection, AdminLeave, RequestStatus } from "../api/types";
 import { useAction, useLoad } from "../components/hooks";
-import { Button, CARD, Field, FilterChip, Notice, PageTitle } from "../components/ui";
+import { Button, Field, FilterChip, LIST, Notice, PageTitle, ROW } from "../components/ui";
 import { formatDateTime, formatDay, formatRange } from "../employee/format";
 
 const FILTERS: { status: RequestStatus; label: string }[] = [
@@ -48,7 +48,7 @@ function LeaveCard({ leave, onDone }: { leave: AdminLeave; onDone: () => Promise
     });
 
   return (
-    <li className={`${CARD} space-y-2`}>
+    <li className={`${ROW} space-y-2`}>
       <h3 className="font-bold">
         <Who request={leave} />, {formatRange(leave.start_date, leave.end_date)}
       </h3>
@@ -128,7 +128,7 @@ function CorrectionCard({ request, onDone }: {
     });
 
   return (
-    <li className={`${CARD} space-y-2`}>
+    <li className={`${ROW} space-y-2`}>
       <h3 className="font-bold">
         <Who request={request} />,{" "}
         {request.type === "missed_checkin" ? "missed check-in" : "missed checkout"},{" "}
@@ -190,7 +190,7 @@ function Lists({ status }: { status: RequestStatus }) {
         <h2 className="text-lg font-bold">Leave</h2>
         <Notice error={leaves.error} />
         {leaves.data?.length === 0 && <p>No leave requests here.</p>}
-        <ul className="space-y-3">
+        <ul className={LIST}>
           {leaves.data?.map((leave) => (
             <LeaveCard key={leave.id} leave={leave} onDone={leaves.reload} />
           ))}
@@ -200,7 +200,7 @@ function Lists({ status }: { status: RequestStatus }) {
         <h2 className="text-lg font-bold">Missed check-ins and checkouts</h2>
         <Notice error={corrections.error} />
         {corrections.data?.length === 0 && <p>No missed entries here.</p>}
-        <ul className="space-y-3">
+        <ul className={LIST}>
           {corrections.data?.map((request) => (
             <CorrectionCard key={request.id} request={request} onDone={corrections.reload} />
           ))}

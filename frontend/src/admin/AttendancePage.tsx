@@ -15,7 +15,7 @@ import AttendanceCalendar from "../components/AttendanceCalendar";
 import DateFilter from "../components/DateFilter";
 import { useAction, useLoad } from "../components/hooks";
 import MonthNav from "../components/MonthNav";
-import { Badge, Button, CARD, Notice, PageTitle, Select } from "../components/ui";
+import { Badge, Button, CARD, LIST, Notice, PageTitle, ROW, Select } from "../components/ui";
 import DaySummary from "../employee/DaySummary";
 import { formatDateTime, formatDay, monthDates } from "../employee/format";
 import { REQUEST_STATUS } from "../employee/requestStatus";
@@ -73,7 +73,7 @@ function Row({ day, timeZone }: { day: AdminDay; timeZone: string }) {
   ].filter(Boolean);
 
   return (
-    <li className={`${CARD} space-y-2`}>
+    <li className={`${ROW} space-y-2`}>
       <h3 className="font-bold">
         <Link to={`/admin/employees/${day.employee_id}`} className="underline">
           {day.employee_name} ({day.employee_code})
@@ -106,9 +106,9 @@ function Requests({ employeeId }: { employeeId: string }) {
       <h2 className="text-lg font-bold">Their missed entry requests</h2>
       <Notice error={error} />
       {data?.length === 0 && <p>They have not sent any.</p>}
-      <ul className="space-y-3">
+      <ul className={LIST}>
         {data?.map((request) => (
-          <li key={request.id} className={`${CARD} space-y-2`}>
+          <li key={request.id} className={`${ROW} space-y-2`}>
             <h3 className="font-bold">
               {TYPE_LABEL[request.type]}, {formatDay(request.attendance_date)}
             </h3>
@@ -167,7 +167,7 @@ function EmployeeMonth({
           calendar={calendar}
           days={list.rows}
           showDay={(day) => (
-            <ul>
+            <ul className={LIST}>
               <Row key={day.id} day={day} timeZone={list.timezone} />
             </ul>
           )}
@@ -280,7 +280,7 @@ function Everyone({
       {data?.rows.length === 0 && (
         <p>No check-ins match. Choose an employee to see every date, with leave and absences.</p>
       )}
-      <ul className="space-y-3">
+      <ul className={LIST}>
         {data?.rows.map((day) => <Row key={day.id} day={day} timeZone={data.timezone} />)}
       </ul>
       {data && (page > 1 || data.has_more) && (

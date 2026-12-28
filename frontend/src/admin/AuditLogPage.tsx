@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import type { AuditEntry, AuditLog } from "../api/types";
 import DateFilter from "../components/DateFilter";
 import { useLoad } from "../components/hooks";
-import { Button, CARD, Notice, PageTitle, Select } from "../components/ui";
+import { Button, CARD, LIST, Notice, PageTitle, ROW, Select } from "../components/ui";
 import { formatDateTime } from "../employee/format";
 
 /** "paid_leaves_per_month" reads as "Paid leaves per month". */
@@ -30,7 +30,7 @@ function Values({ title, values }: { title: string; values: Record<string, unkno
 
 function Entry({ entry }: { entry: AuditEntry }) {
   return (
-    <li className={`${CARD} space-y-1`}>
+    <li className={`${ROW} space-y-1`}>
       <h3 className="font-bold">{words(entry.action)}</h3>
       <p className="text-sm">
         {entry.actor_name ?? "System"}, {formatDateTime(entry.created_at, "Asia/Kolkata")},{" "}
@@ -107,7 +107,7 @@ export default function AuditLogPage() {
       <Notice error={error} />
       {!data && !error && <p>Loading…</p>}
       {data?.items.length === 0 && <p>Nothing matches.</p>}
-      <ul className="space-y-3">
+      <ul className={LIST}>
         {data?.items.map((entry) => <Entry key={entry.id} entry={entry} />)}
       </ul>
       {pages > 1 && (

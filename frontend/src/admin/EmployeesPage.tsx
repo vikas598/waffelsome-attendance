@@ -2,7 +2,16 @@ import { Link, useSearchParams } from "react-router-dom";
 
 import type { EmployeeItem, Status } from "../api/types";
 import { useLoad } from "../components/hooks";
-import { CARD, FilterChip, Notice, PageTitle, STATUS_LABEL, StatusText } from "../components/ui";
+import {
+  FilterChip,
+  Initials,
+  LIST,
+  Notice,
+  PageTitle,
+  ROW,
+  STATUS_LABEL,
+  StatusText,
+} from "../components/ui";
 
 const STATUSES: Status[] = ["pending", "active", "suspended", "deactivated", "rejected"];
 
@@ -32,17 +41,20 @@ export default function EmployeesPage() {
             : `No ${STATUS_LABEL[selected].toLowerCase()} accounts.`}
         </p>
       )}
-      <ul className="space-y-3">
+      <ul className={LIST}>
         {shown?.map((employee) => (
-          <li key={employee.id} className={`${CARD} space-y-1`}>
-            <Link to={String(employee.id)} className="text-lg font-semibold underline">
-              {employee.full_name}
-            </Link>
-            <p className="text-sm">
-              {[employee.employee_code, employee.phone, employee.outlet_name]
-                .filter(Boolean)
-                .join(", ")}
-            </p>
+          <li key={employee.id} className={`${ROW} flex flex-wrap items-center gap-3`}>
+            <Initials name={employee.full_name} />
+            <div className="min-w-0 flex-1">
+              <Link to={String(employee.id)} className="text-lg font-semibold underline">
+                {employee.full_name}
+              </Link>
+              <p className="text-sm break-words">
+                {[employee.employee_code, employee.phone, employee.outlet_name]
+                  .filter(Boolean)
+                  .join(", ")}
+              </p>
+            </div>
             <StatusText status={employee.status} />
           </li>
         ))}

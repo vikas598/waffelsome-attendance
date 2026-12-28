@@ -4,7 +4,18 @@ import { api } from "../api/client";
 import type { Admin } from "../api/types";
 import { useAction, useLoad } from "../components/hooks";
 import { PASSWORD_HINT } from "../components/RegisterPage";
-import { Button, CARD, Field, Notice, PageTitle } from "../components/ui";
+import {
+  Button,
+  CARD,
+  COLUMN,
+  Field,
+  Initials,
+  LIST,
+  Notice,
+  PageTitle,
+  ROW,
+  SPLIT,
+} from "../components/ui";
 
 const EMPTY = { full_name: "", phone: "", password: "" };
 
@@ -25,33 +36,40 @@ export default function AdminsPage() {
     <>
       <PageTitle>Admins</PageTitle>
       <Notice error={error} />
-      <ul className="space-y-2">
-        {admins?.map((admin) => (
-          <li key={admin.id} className={CARD}>
-            <span className="font-semibold">{admin.full_name}</span>, {admin.phone}
-          </li>
-        ))}
-      </ul>
-      <form className={`${CARD} max-w-md space-y-4`} onSubmit={action.submit(add, "Admin added.")}>
-        <h2 className="text-lg font-bold">Add admin</h2>
-        <p>Admins can do everything, including managing salaries and other admins.</p>
-        <Field label="Full name" required value={form.full_name} onChange={change("full_name")} />
-        <Field label="Phone number" type="tel" required value={form.phone} onChange={change("phone")} />
-        <Field
-          label="Temporary password"
-          autoComplete="off"
-          required
-          minLength={8}
-          maxLength={128}
-          hint={`${PASSWORD_HINT} They must change it at first sign-in.`}
-          value={form.password}
-          onChange={change("password")}
-        />
-        <Notice error={action.error} done={action.done} />
-        <Button type="submit" disabled={action.busy}>
-          Add admin
-        </Button>
-      </form>
+      <div className={SPLIT}>
+        <div className={COLUMN}>
+          <ul className={LIST}>
+            {admins?.map((admin) => (
+              <li key={admin.id} className={`${ROW} flex items-center gap-3`}>
+                <Initials name={admin.full_name} />
+                <p className="min-w-0">
+                  <span className="font-semibold">{admin.full_name}</span>, {admin.phone}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <form className={`${CARD} space-y-4`} onSubmit={action.submit(add, "Admin added.")}>
+          <h2 className="text-lg font-bold">Add admin</h2>
+          <p>Admins can do everything, including managing salaries and other admins.</p>
+          <Field label="Full name" required value={form.full_name} onChange={change("full_name")} />
+          <Field label="Phone number" type="tel" required value={form.phone} onChange={change("phone")} />
+          <Field
+            label="Temporary password"
+            autoComplete="off"
+            required
+            minLength={8}
+            maxLength={128}
+            hint={`${PASSWORD_HINT} They must change it at first sign-in.`}
+            value={form.password}
+            onChange={change("password")}
+          />
+          <Notice error={action.error} done={action.done} />
+          <Button type="submit" disabled={action.busy}>
+            Add admin
+          </Button>
+        </form>
+      </div>
     </>
   );
 }

@@ -2,7 +2,8 @@ import { Link } from "react-router-dom";
 
 import type { Outlet } from "../api/types";
 import { useLoad } from "../components/hooks";
-import { Badge, buttonClass, CARD, Notice, PageTitle } from "../components/ui";
+import Icon from "../components/icons";
+import { Badge, buttonClass, LIST, Notice, PageTitle, ROW } from "../components/ui";
 import OutletPrompt from "./OutletPrompt";
 
 export default function OutletsPage() {
@@ -26,21 +27,26 @@ export default function OutletsPage() {
       {outlets?.length === 0 && (
         <OutletPrompt title="No outlets yet." action="Add your first outlet" />
       )}
-      <ul className="space-y-3">
+      <ul className={LIST}>
         {outlets?.map((outlet) => (
-          <li key={outlet.id} className={`${CARD} space-y-1`}>
-            <Link to={String(outlet.id)} className="text-lg font-semibold underline">
-              {outlet.name}
-            </Link>
-            {!outlet.is_active && (
-              <span className="ml-2">
-                <Badge tone="bad">Inactive</Badge>
-              </span>
-            )}
-            <p>{outlet.address}</p>
-            <p className="text-sm text-muted">
-              Check-in within {outlet.radius_m} m. Employees: {outlet.employee_count}.
-            </p>
+          <li key={outlet.id} className={`${ROW} flex items-start gap-3`}>
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-tint text-brand">
+              <Icon name="store" />
+            </span>
+            <div className="min-w-0 space-y-1">
+              <Link to={String(outlet.id)} className="text-lg font-semibold underline">
+                {outlet.name}
+              </Link>
+              {!outlet.is_active && (
+                <span className="ml-2">
+                  <Badge tone="bad">Inactive</Badge>
+                </span>
+              )}
+              <p>{outlet.address}</p>
+              <p className="text-sm text-muted">
+                Check-in within {outlet.radius_m} m. Employees: {outlet.employee_count}.
+              </p>
+            </div>
           </li>
         ))}
       </ul>

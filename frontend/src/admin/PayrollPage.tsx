@@ -130,7 +130,7 @@ export default function PayrollPage() {
       {!data && !error && <p>Loading…</p>}
       {data && (
         <>
-          <p>
+          <p className="rounded-md border border-line bg-tint p-4 text-lg">
             <strong>{data.finalized ? "Finalized" : "Estimate"}:</strong>{" "}
             {formatMoney(data.totals.payable)} to pay, after {formatMoney(data.totals.deduction)}{" "}
             deducted from {formatMoney(data.totals.salary_earned)}.
