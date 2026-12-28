@@ -14,7 +14,7 @@
 | 8. Final check | One item fails | README and `docs/ACCEPTANCE.md` written: 16 of 17 items pass, item 15 fails because of the scheduler |
 
 ## Next step
-0. Project owner: look over the new template. To keep it, merge `new-template` into `main` (it includes the restyle and calendar); to drop it, merge `restyle-website-look`. Then deploy both the backend and the static site.
+0. Project owner: look over the charts and the new template. To keep both, merge `interactive-charts` into `main` (it includes the template, restyle and calendar); to keep the template without the charts, merge `new-template`; to drop both, merge `restyle-website-look`. Then deploy both the backend and the static site.
 1. Find why the scheduled run of 2026-12-28 05:35 IST failed: the "Wake the backend" step in GitHub **Actions** got an HTTP error (the code is in that run's log, which needs a sign-in). The backend logged nothing at that time, so the request seems not to have reached the app. Fix the cause, or use the Render cron job, then mark item 15 in `docs/ACCEPTANCE.md` again.
 2. Project owner: sign in on the live site and look at the Dashboard.
 3. Project owner: delete the five test tabs in the Sheet named in `.env`, if not done.
