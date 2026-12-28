@@ -15,6 +15,10 @@
   --color-good: #1f6f3f;
   --color-warn: #9a5200;
   --color-bad: #a8231c;
+  /* Calendar boxes: full, low and absent use good, brand and ink. */
+  --color-short: #f28c28;
+  --color-leave: #cfcac4;
+  --color-unpaid: #6d28d9;
 
   --font-sans: "Poppins", system-ui, sans-serif;
   --font-display: "Amatic SC", "Poppins", system-ui, sans-serif;

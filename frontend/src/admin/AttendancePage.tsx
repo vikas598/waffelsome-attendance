@@ -1,19 +1,23 @@
-import { useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useState, type ReactNode } from "react";
+import { Link, useSearchParams, type SetURLSearchParams } from "react-router-dom";
 
 import { api } from "../api/client";
 import type {
   AdminAttendance,
   AdminCorrection,
   AdminDay,
+  Calendar,
+  EmployeeDetail,
   EmployeeItem,
   Outlet,
 } from "../api/types";
+import AttendanceCalendar from "../components/AttendanceCalendar";
 import DateFilter from "../components/DateFilter";
 import { useAction, useLoad } from "../components/hooks";
+import MonthNav from "../components/MonthNav";
 import { Badge, Button, CARD, Notice, PageTitle, Select } from "../components/ui";
 import DaySummary from "../employee/DaySummary";
-import { formatDateTime, formatDay } from "../employee/format";
+import { formatDateTime, formatDay, monthDates } from "../employee/format";
 import { REQUEST_STATUS } from "../employee/requestStatus";
 
 const TYPE_LABEL = { missed_checkin: "Missed check-in", missed_checkout: "Missed checkout" };
@@ -128,27 +132,104 @@ function Requests({ employeeId }: { employeeId: string }) {
   );
 }
 
-export default function AttendancePage() {
-  const [search, setSearch] = useSearchParams();
+type Change = (changes: Record<string, string>) => void;
+
+/** One employee's month as a calendar, with the chosen day underneath. */
+function EmployeeMonth({
+  employeeId,
+  month,
+  current,
+  onChange,
+}: {
+  employeeId: string;
+  month: string;
+  current: string;
+  onChange: (month: string) => void;
+}) {
+  const dates = monthDates(month);
+  const { data: list, error: listError } = useLoad<AdminAttendance>(
+    `/admin/attendance?employee_id=${employeeId}&from=${dates[0]}&to=${dates[dates.length - 1]}`,
+  );
+  const { data: calendar, error: calendarError } = useLoad<Calendar>(
+    `/admin/attendance/calendar?employee_id=${employeeId}&month=${month}`,
+  );
+  const error = listError || calendarError;
+
+  return (
+    <>
+      <MonthNav month={month} current={current} onChange={onChange} />
+      <Notice error={error} />
+      {(!list || !calendar) && !error && <p>Loading…</p>}
+      {list && calendar && (
+        <AttendanceCalendar
+          key={month}
+          month={month}
+          calendar={calendar}
+          days={list.rows}
+          showDay={(day) => (
+            <ul>
+              <Row key={day.id} day={day} timeZone={list.timezone} />
+            </ul>
+          )}
+        />
+      )}
+    </>
+  );
+}
+
+function OneEmployee({
+  employeeId,
+  picker,
+  chosen,
+  onChange,
+}: {
+  employeeId: string;
+  picker: ReactNode;
+  /** The month in the address bar, if any. */
+  chosen: string;
+  onChange: Change;
+}) {
+  // The server says which day it is, whatever the computer's clock says.
+  const person = useLoad<EmployeeDetail>(`/admin/employees/${employeeId}`);
+  const current = person.data?.today.slice(0, 7);
+
+  return (
+    <>
+      <div className={`${CARD} grid gap-3 sm:grid-cols-3`}>{picker}</div>
+      <Notice error={person.error} />
+      {current && (
+        <EmployeeMonth
+          employeeId={employeeId}
+          month={/^\d{4}-(0[1-9]|1[0-2])$/.test(chosen) ? chosen : current}
+          current={current}
+          onChange={(month) => onChange({ month })}
+        />
+      )}
+      <Requests employeeId={employeeId} />
+    </>
+  );
+}
+
+/** Everyone's check-ins over a range of dates. */
+function Everyone({
+  search,
+  setSearch,
+  picker,
+  change,
+}: {
+  search: URLSearchParams;
+  setSearch: SetURLSearchParams;
+  picker: ReactNode;
+  change: Change;
+}) {
   const { data, error } = useLoad<AdminAttendance>(`/admin/attendance?${search}`);
   const outlets = useLoad<Outlet[]>("/admin/outlets");
-  const employees = useLoad<EmployeeItem[]>("/admin/employees");
 
   const value = (name: string) => search.get(name) ?? "";
   const page = Number(value("page") || 1);
   const start = value("from") || data?.start || "";
   const end = value("to") || data?.end || "";
 
-  /** Changes filters and goes back to the first page. */
-  const change = (changes: Record<string, string>) => {
-    const next = new URLSearchParams(search);
-    next.delete("page");
-    for (const [name, chosen] of Object.entries(changes)) {
-      if (chosen) next.set(name, chosen);
-      else next.delete(name);
-    }
-    setSearch(next, { replace: true });
-  };
   const goTo = (number: number) => {
     const next = new URLSearchParams(search);
     next.set("page", String(number));
@@ -157,7 +238,6 @@ export default function AttendancePage() {
 
   return (
     <>
-      <PageTitle>Attendance</PageTitle>
       <div className={`${CARD} grid gap-3 sm:grid-cols-3`}>
         <DateFilter
           label="From"
@@ -182,20 +262,7 @@ export default function AttendancePage() {
             </option>
           ))}
         </Select>
-        <Select
-          label="Employee"
-          value={value("employee_id")}
-          onChange={(event) => change({ employee_id: event.target.value })}
-        >
-          <option value="">Everyone</option>
-          {employees.data
-            ?.filter((employee) => employee.employee_code)
-            .map((employee) => (
-              <option key={employee.id} value={employee.id}>
-                {employee.full_name} ({employee.employee_code})
-              </option>
-            ))}
-        </Select>
+        {picker}
         <Select
           label="Status"
           value={value("status")}
@@ -208,10 +275,10 @@ export default function AttendancePage() {
         </Select>
       </div>
 
-      <Notice error={error || outlets.error || employees.error} />
+      <Notice error={error || outlets.error} />
       {!data && !error && <p>Loading…</p>}
       {data?.rows.length === 0 && (
-        <p>No check-ins match. Days without a check-in are not listed here.</p>
+        <p>No check-ins match. Choose an employee to see every date, with leave and absences.</p>
       )}
       <ul className="space-y-3">
         {data?.rows.map((day) => <Row key={day.id} day={day} timeZone={data.timezone} />)}
@@ -227,9 +294,62 @@ export default function AttendancePage() {
           </Button>
         </div>
       )}
+    </>
+  );
+}
 
-      {value("employee_id") && (
-        <Requests key={value("employee_id")} employeeId={value("employee_id")} />
+export default function AttendancePage() {
+  const [search, setSearch] = useSearchParams();
+  const employees = useLoad<EmployeeItem[]>("/admin/employees");
+  const employeeId = search.get("employee_id") ?? "";
+
+  /** Changes filters and goes back to the first page. */
+  const change: Change = (changes) => {
+    const next = new URLSearchParams(search);
+    next.delete("page");
+    for (const [name, chosen] of Object.entries(changes)) {
+      if (chosen) next.set(name, chosen);
+      else next.delete(name);
+    }
+    setSearch(next, { replace: true });
+  };
+
+  const picker = (
+    <Select
+      label="Employee"
+      value={employeeId}
+      onChange={(event) =>
+        change({
+          employee_id: event.target.value,
+          ...(event.target.value ? {} : { month: "" }),
+        })
+      }
+    >
+      <option value="">Everyone</option>
+      {employees.data
+        ?.filter((employee) => employee.employee_code)
+        .map((employee) => (
+          <option key={employee.id} value={employee.id}>
+            {employee.full_name} ({employee.employee_code})
+          </option>
+        ))}
+    </Select>
+  );
+
+  return (
+    <>
+      <PageTitle>Attendance</PageTitle>
+      <Notice error={employees.error} />
+      {employeeId ? (
+        <OneEmployee
+          key={employeeId}
+          employeeId={employeeId}
+          picker={picker}
+          chosen={search.get("month") ?? ""}
+          onChange={change}
+        />
+      ) : (
+        <Everyone search={search} setSearch={setSearch} picker={picker} change={change} />
       )}
     </>
   );

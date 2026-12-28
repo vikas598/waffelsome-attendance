@@ -57,6 +57,14 @@ export function shiftMonth(month: string, by: number): string {
   return new Date(Date.UTC(year, number - 1 + by, 1)).toISOString().slice(0, 7);
 }
 
+/** Every date of a month written as YYYY-MM. */
+export function monthDates(month: string): string[] {
+  const next = `${shiftMonth(month, 1)}-01`;
+  const dates = [];
+  for (let day = `${month}-01`; day < next; day = addDays(day, 1)) dates.push(day);
+  return dates;
+}
+
 export function monthName(month: string): string {
   return new Date(`${month}-01T00:00:00Z`).toLocaleDateString("en-IN", {
     month: "long",

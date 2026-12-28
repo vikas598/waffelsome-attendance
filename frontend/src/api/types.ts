@@ -83,6 +83,12 @@ export type DayRecord = {
   colour: "red" | "orange" | "green" | null;
 };
 
+/** The dates of a month with no check-in that were leave or absence. */
+export type Calendar = {
+  today: string;
+  days: { date: string; mark: "paid_leave" | "unpaid_leave" | "absent" }[];
+};
+
 export type Today = {
   attendance_date: string;
   timezone: string;

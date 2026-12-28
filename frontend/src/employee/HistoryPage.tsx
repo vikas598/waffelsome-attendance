@@ -1,5 +1,6 @@
 import { useState } from "react";
-import type { DayRecord, Today } from "../api/types";
+import type { Calendar, DayRecord, Today } from "../api/types";
+import AttendanceCalendar from "../components/AttendanceCalendar";
 import { useLoad } from "../components/hooks";
 import MonthNav from "../components/MonthNav";
 import { CARD, Notice, PageTitle } from "../components/ui";
@@ -10,25 +11,32 @@ import MonthSummary from "./MonthSummary";
 
 function Month({ current, timeZone }: { current: string; timeZone: string }) {
   const [month, setMonth] = useState(current);
-  const { data: days, error } = useLoad<DayRecord[]>(`/me/attendance?month=${month}`);
+  const days = useLoad<DayRecord[]>(`/me/attendance?month=${month}`);
+  const calendar = useLoad<Calendar>(`/me/attendance/calendar?month=${month}`);
+  const error = days.error || calendar.error;
 
   return (
     <>
       <MonthNav month={month} current={current} onChange={setMonth} />
       <MonthSummary month={month} current={current} />
       <Notice error={error} />
-      {!days && !error && <p>Loading…</p>}
-      {days?.length === 0 && <p>No check-ins in this month.</p>}
-      <ul className="space-y-3">
-        {days?.map((day) => (
-          <li key={day.attendance_date} className={`${CARD} space-y-2`}>
-            <h3 className="font-bold">
-              {formatDay(day.attendance_date)}, {day.outlet_name}
-            </h3>
-            <DaySummary day={day} timeZone={timeZone} />
-          </li>
-        ))}
-      </ul>
+      {(!days.data || !calendar.data) && !error && <p>Loading…</p>}
+      {days.data && calendar.data && (
+        <AttendanceCalendar
+          key={month}
+          month={month}
+          calendar={calendar.data}
+          days={days.data}
+          showDay={(day) => (
+            <div className={`${CARD} space-y-2`}>
+              <h3 className="font-bold">
+                {formatDay(day.attendance_date)}, {day.outlet_name}
+              </h3>
+              <DaySummary day={day} timeZone={timeZone} />
+            </div>
+          )}
+        />
+      )}
     </>
   );
 }
