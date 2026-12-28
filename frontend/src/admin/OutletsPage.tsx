@@ -2,8 +2,8 @@ import { Link } from "react-router-dom";
 
 import type { Outlet } from "../api/types";
 import { useLoad } from "../components/hooks";
-import { Notice, PageTitle } from "../components/ui";
-import OutletPrompt, { ADD_LINK } from "./OutletPrompt";
+import { Badge, buttonClass, CARD, Notice, PageTitle } from "../components/ui";
+import OutletPrompt from "./OutletPrompt";
 
 export default function OutletsPage() {
   const { data: outlets, error } = useLoad<Outlet[]>("/admin/outlets");
@@ -13,7 +13,7 @@ export default function OutletsPage() {
       <PageTitle
         action={
           outlets?.length ? (
-            <Link to="new" className={ADD_LINK}>
+            <Link to="new" className={buttonClass()}>
               Add outlet
             </Link>
           ) : undefined
@@ -26,15 +26,19 @@ export default function OutletsPage() {
       {outlets?.length === 0 && (
         <OutletPrompt title="No outlets yet." action="Add your first outlet" />
       )}
-      <ul className="divide-y divide-line">
+      <ul className="space-y-3">
         {outlets?.map((outlet) => (
-          <li key={outlet.id} className="py-3">
+          <li key={outlet.id} className={`${CARD} space-y-1`}>
             <Link to={String(outlet.id)} className="text-lg font-semibold underline">
               {outlet.name}
             </Link>
-            {!outlet.is_active && <span className="ml-2 font-semibold text-bad">Inactive</span>}
+            {!outlet.is_active && (
+              <span className="ml-2">
+                <Badge tone="bad">Inactive</Badge>
+              </span>
+            )}
             <p>{outlet.address}</p>
-            <p className="text-sm opacity-80">
+            <p className="text-sm text-muted">
               Check-in within {outlet.radius_m} m. Employees: {outlet.employee_count}.
             </p>
           </li>

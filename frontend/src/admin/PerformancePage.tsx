@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import type { Outlet, Performance } from "../api/types";
 import { useLoad } from "../components/hooks";
 import MonthNav from "../components/MonthNav";
-import { Notice, PageTitle, Select } from "../components/ui";
+import { CARD, Notice, PageTitle, Select } from "../components/ui";
 import { useMonthly } from "../components/useMonthly";
 import { formatDuration, formatMoney, formatNet } from "../employee/format";
 
@@ -22,7 +22,7 @@ export default function PerformancePage() {
   return (
     <>
       <PageTitle>Performance</PageTitle>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className={`${CARD} grid gap-3 sm:grid-cols-2`}>
         <Select label="Outlet" value={outlet} onChange={(e) => setOutlet(e.target.value)}>
           <option value="">All outlets</option>
           {outlets.data?.map((item) => (
@@ -41,7 +41,7 @@ export default function PerformancePage() {
       {!data && !error && <p>Loading…</p>}
       {data?.rows.length === 0 && <p>No employees in this month.</p>}
       {data && data.rows.length > 0 && (
-        <div className="overflow-x-auto">
+        <div className={`${CARD} overflow-x-auto`}>
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-line">

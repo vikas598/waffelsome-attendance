@@ -5,7 +5,7 @@ import { api } from "../api/client";
 import type { Outlet, ShiftPolicy } from "../api/types";
 import { useAction, useLoad } from "../components/hooks";
 import MapPreview from "../components/MapPreview";
-import { Button, Field, Notice, PageTitle, Select } from "../components/ui";
+import { Button, CARD, Field, Notice, PageTitle, Select } from "../components/ui";
 
 export default function OutletFormPage() {
   const { outletId } = useParams();
@@ -64,7 +64,7 @@ function OutletForm({ outlet, shifts }: { outlet?: Outlet; shifts: ShiftPolicy[]
   return (
     <>
       <PageTitle>{outlet ? outlet.name : "Add outlet"}</PageTitle>
-      <form className="max-w-xl space-y-4" onSubmit={submit(save)}>
+      <form className={`${CARD} max-w-xl space-y-4`} onSubmit={submit(save)}>
         <Field label="Name" required maxLength={120} value={form.name} onChange={change("name")} />
         <Field
           label="Address"
@@ -108,7 +108,7 @@ function OutletForm({ outlet, shifts }: { outlet?: Outlet; shifts: ShiftPolicy[]
         {showMap ? (
           <MapPreview latitude={latitude} longitude={longitude} radius={Number(form.radius)} />
         ) : (
-          <p className="text-sm opacity-80">Enter the coordinates to check the point on a map.</p>
+          <p className="text-sm text-muted">Enter the coordinates to check the point on a map.</p>
         )}
         <Select label="Shift at this outlet" value={form.shift} onChange={change("shift")}>
           <option value="">Use the default shift</option>
@@ -128,7 +128,7 @@ function OutletForm({ outlet, shifts }: { outlet?: Outlet; shifts: ShiftPolicy[]
           Active
         </label>
         {outlet && !form.active && outlet.employee_count > 0 && (
-          <p className="rounded-md bg-batter p-3">
+          <p className="rounded-md bg-tint p-3">
             Employees assigned to this outlet: {outlet.employee_count}. Transfer them if they
             should work elsewhere.
           </p>

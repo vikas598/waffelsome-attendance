@@ -2,7 +2,7 @@ import { Link, useSearchParams } from "react-router-dom";
 
 import type { EmployeeItem, Status } from "../api/types";
 import { useLoad } from "../components/hooks";
-import { Notice, PageTitle, STATUS_LABEL, StatusText } from "../components/ui";
+import { CARD, FilterChip, Notice, PageTitle, STATUS_LABEL, StatusText } from "../components/ui";
 
 const STATUSES: Status[] = ["pending", "active", "suspended", "deactivated", "rejected"];
 
@@ -17,18 +17,10 @@ export default function EmployeesPage() {
       <PageTitle>Employees</PageTitle>
       <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by account status">
         {STATUSES.map((status) => (
-          <button
-            key={status}
-            type="button"
-            aria-pressed={status === selected}
-            className={`min-h-11 rounded-md border px-3 font-semibold ${
-              status === selected ? "border-syrup bg-syrup text-white" : "border-syrup/40"
-            }`}
-            onClick={() => setSearch({ status })}
-          >
+          <FilterChip key={status} pressed={status === selected} onClick={() => setSearch({ status })}>
             {STATUS_LABEL[status]}{" "}
             {employees && employees.filter((item) => item.status === status).length}
-          </button>
+          </FilterChip>
         ))}
       </div>
       <Notice error={error} />
@@ -40,9 +32,9 @@ export default function EmployeesPage() {
             : `No ${STATUS_LABEL[selected].toLowerCase()} accounts.`}
         </p>
       )}
-      <ul className="divide-y divide-line">
+      <ul className="space-y-3">
         {shown?.map((employee) => (
-          <li key={employee.id} className="py-3">
+          <li key={employee.id} className={`${CARD} space-y-1`}>
             <Link to={String(employee.id)} className="text-lg font-semibold underline">
               {employee.full_name}
             </Link>

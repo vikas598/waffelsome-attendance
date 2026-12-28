@@ -3,7 +3,7 @@ import { useState } from "react";
 import { api } from "../api/client";
 import type { ShiftPolicy } from "../api/types";
 import { useAction, useLoad } from "../components/hooks";
-import { Button, Field, Notice, PageTitle } from "../components/ui";
+import { Badge, Button, CARD, Field, Notice, PageTitle } from "../components/ui";
 
 export function hoursText(minutes: number): string {
   const rest = minutes % 60;
@@ -48,15 +48,19 @@ export default function ShiftsPage() {
         you add becomes the default.
       </p>
       <Notice error={error} />
-      <ul className="divide-y divide-line">
+      <ul className="space-y-3">
         {shifts?.map((shift) => (
-          <li key={shift.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+          <li key={shift.id} className={`${CARD} flex flex-wrap items-center justify-between gap-3`}>
             <div>
               <p className="font-semibold">
                 {shift.name}
-                {shift.is_default && <span className="ml-2 rounded bg-batter px-2">Default</span>}
+                {shift.is_default && (
+                  <span className="ml-2">
+                    <Badge tone="neutral">Default</Badge>
+                  </span>
+                )}
               </p>
-              <p className="text-sm opacity-80">
+              <p className="text-sm text-muted">
                 {hoursText(shift.required_minutes)} a day. Red under {shift.red_below_pct}%.
               </p>
             </div>
@@ -84,7 +88,7 @@ export default function ShiftsPage() {
         ))}
       </ul>
 
-      <form className="max-w-md space-y-4" onSubmit={action.submit(save, "Shift saved.")}>
+      <form className={`${CARD} max-w-md space-y-4`} onSubmit={action.submit(save, "Shift saved.")}>
         <h2 className="text-lg font-bold">{form.id ? "Edit shift" : "Add shift"}</h2>
         <Field
           label="Name"

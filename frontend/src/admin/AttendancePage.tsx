@@ -11,7 +11,7 @@ import type {
 } from "../api/types";
 import DateFilter from "../components/DateFilter";
 import { useAction, useLoad } from "../components/hooks";
-import { Badge, Button, Notice, PageTitle, Select } from "../components/ui";
+import { Badge, Button, CARD, Notice, PageTitle, Select } from "../components/ui";
 import DaySummary from "../employee/DaySummary";
 import { formatDateTime, formatDay } from "../employee/format";
 import { REQUEST_STATUS } from "../employee/requestStatus";
@@ -69,7 +69,7 @@ function Row({ day, timeZone }: { day: AdminDay; timeZone: string }) {
   ].filter(Boolean);
 
   return (
-    <li className="space-y-1 py-4">
+    <li className={`${CARD} space-y-2`}>
       <h3 className="font-bold">
         <Link to={`/admin/employees/${day.employee_id}`} className="underline">
           {day.employee_name} ({day.employee_code})
@@ -81,7 +81,7 @@ function Row({ day, timeZone }: { day: AdminDay; timeZone: string }) {
         <p className="text-sm">{distances.join(", ")} from the outlet.</p>
       )}
       {day.corrections.map((correction) => (
-        <p key={correction.approved_at + correction.type} className="rounded-md bg-batter px-3 py-2">
+        <p key={correction.approved_at + correction.type} className="rounded-md bg-tint px-3 py-2">
           {TYPE_LABEL[correction.type]} approved by {correction.approved_by},{" "}
           {formatDateTime(correction.approved_at, timeZone)}. Reason: {correction.reason}
         </p>
@@ -98,13 +98,13 @@ function Requests({ employeeId }: { employeeId: string }) {
   );
 
   return (
-    <section className="border-t border-line pt-4">
+    <section className="space-y-3">
       <h2 className="text-lg font-bold">Their missed entry requests</h2>
       <Notice error={error} />
       {data?.length === 0 && <p>They have not sent any.</p>}
-      <ul className="divide-y divide-line">
+      <ul className="space-y-3">
         {data?.map((request) => (
-          <li key={request.id} className="space-y-1 py-3">
+          <li key={request.id} className={`${CARD} space-y-2`}>
             <h3 className="font-bold">
               {TYPE_LABEL[request.type]}, {formatDay(request.attendance_date)}
             </h3>
@@ -158,7 +158,7 @@ export default function AttendancePage() {
   return (
     <>
       <PageTitle>Attendance</PageTitle>
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className={`${CARD} grid gap-3 sm:grid-cols-3`}>
         <DateFilter
           label="From"
           value={start}
@@ -213,7 +213,7 @@ export default function AttendancePage() {
       {data?.rows.length === 0 && (
         <p>No check-ins match. Days without a check-in are not listed here.</p>
       )}
-      <ul className="divide-y divide-line">
+      <ul className="space-y-3">
         {data?.rows.map((day) => <Row key={day.id} day={day} timeZone={data.timezone} />)}
       </ul>
       {data && (page > 1 || data.has_more) && (

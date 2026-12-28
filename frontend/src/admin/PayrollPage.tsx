@@ -5,7 +5,7 @@ import { api, download } from "../api/client";
 import type { Payroll } from "../api/types";
 import { useAction } from "../components/hooks";
 import MonthNav from "../components/MonthNav";
-import { Button, Field, Notice, PageTitle } from "../components/ui";
+import { Button, CARD, Field, Notice, PageTitle } from "../components/ui";
 import { useMonthly } from "../components/useMonthly";
 import { formatDay, formatMoney, monthName } from "../employee/format";
 
@@ -27,7 +27,7 @@ function Lock({ data, show }: { data: Payroll; show: (next: Payroll) => void }) 
 
   if (data.finalized) {
     return (
-      <section className="space-y-3 border-t border-line pt-4">
+      <section className={`${CARD} space-y-3`}>
         <p>{name} is finalized. Its figures no longer change.</p>
         <form
           className="space-y-3"
@@ -54,9 +54,9 @@ function Lock({ data, show }: { data: Payroll; show: (next: Payroll) => void }) 
   }
 
   return (
-    <section className="space-y-3 border-t border-line pt-4">
+    <section className={`${CARD} space-y-3`}>
       {data.waiting.length > 0 && (
-        <div className="rounded-md border-l-4 border-warn bg-batter px-3 py-2">
+        <div className="rounded-md border-l-4 border-warn bg-tint px-3 py-2">
           <p>
             Decide these on <Link to="/admin/requests" className="underline">Requests</Link> before
             finalizing:
@@ -72,7 +72,7 @@ function Lock({ data, show }: { data: Payroll; show: (next: Payroll) => void }) 
       )}
       <Notice error={action.error} />
       {confirming ? (
-        <div className="space-y-3 rounded-md border border-syrup/40 p-3">
+        <div className="space-y-3 rounded-md border border-line bg-tint p-3">
           <p>
             Finalize {name} for everyone? Its leave, requests and figures cannot change unless you
             reopen it.
@@ -138,7 +138,7 @@ export default function PayrollPage() {
           {data.rows.length === 0 ? (
             <p>No one was employed in this month.</p>
           ) : (
-            <div className="overflow-x-auto">
+            <div className={`${CARD} overflow-x-auto`}>
               <table className="w-full">
                 <thead>
                   <tr className="border-b border-line">

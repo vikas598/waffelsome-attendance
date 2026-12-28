@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import type { Dashboard } from "../api/types";
 import { usePolling } from "../components/hooks";
 import MonthNav from "../components/MonthNav";
-import { Notice, PageTitle } from "../components/ui";
+import { CARD, Notice, PageTitle } from "../components/ui";
 import { useMonthly } from "../components/useMonthly";
 import { formatDay, formatDuration, formatNet, monthName } from "../employee/format";
 import OutletPrompt from "./OutletPrompt";
@@ -11,18 +11,18 @@ import OutletPrompt from "./OutletPrompt";
 function Count({ label, value, to }: { label: string; value: number; to?: string }) {
   const content = (
     <>
-      <span className="block text-2xl font-bold">{value}</span>
+      <span className="block text-2xl font-bold text-brand">{value}</span>
       <span className="text-sm">{label}</span>
     </>
   );
   return (
     <li>
       {to ? (
-        <Link to={to} className="block rounded-md bg-batter p-3 underline">
+        <Link to={to} className={`${CARD} block h-full underline hover:border-brand`}>
           {content}
         </Link>
       ) : (
-        <div className="rounded-md bg-batter p-3">{content}</div>
+        <div className={`${CARD} h-full`}>{content}</div>
       )}
     </li>
   );
@@ -69,7 +69,7 @@ export default function DashboardPage() {
             </ul>
           </section>
 
-          <section className="space-y-3 border-t border-line pt-4">
+          <section className={`${CARD} space-y-3`}>
             <h2 className="text-lg font-bold">{monthName(month)}</h2>
             <p>
               {formatDuration(data.company.short_minutes)} short,{" "}
@@ -103,7 +103,7 @@ export default function DashboardPage() {
             </div>
           </section>
 
-          <section className="space-y-2 border-t border-line pt-4">
+          <section className={`${CARD} space-y-2`}>
             <h2 className="text-lg font-bold">Best performer</h2>
             {data.best.length === 0 ? (
               <p>

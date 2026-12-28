@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { api } from "../api/client";
 import type { Settings } from "../api/types";
 import { useAction, useLoad } from "../components/hooks";
-import { Button, Field, Notice, PageTitle } from "../components/ui";
+import { Button, CARD, Field, Notice, PageTitle } from "../components/ui";
 
 type Key = keyof Settings;
 
@@ -74,7 +74,7 @@ export default function RulesPage() {
       <Notice error={error} />
       {!data && !error && <p>Loading…</p>}
       {data && (
-        <form className="space-y-4" onSubmit={action.submit(save, "Saved.")}>
+        <form className={`${CARD} space-y-4`} onSubmit={action.submit(save, "Saved.")}>
           {RULES.map(({ key, label, min, max, hint }) => (
             <Field
               key={key}

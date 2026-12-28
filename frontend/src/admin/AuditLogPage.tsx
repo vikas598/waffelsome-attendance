@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import type { AuditEntry, AuditLog } from "../api/types";
 import DateFilter from "../components/DateFilter";
 import { useLoad } from "../components/hooks";
-import { Button, Notice, PageTitle, Select } from "../components/ui";
+import { Button, CARD, Notice, PageTitle, Select } from "../components/ui";
 import { formatDateTime } from "../employee/format";
 
 /** "paid_leaves_per_month" reads as "Paid leaves per month". */
@@ -30,7 +30,7 @@ function Values({ title, values }: { title: string; values: Record<string, unkno
 
 function Entry({ entry }: { entry: AuditEntry }) {
   return (
-    <li className="space-y-1 py-3">
+    <li className={`${CARD} space-y-1`}>
       <h3 className="font-bold">{words(entry.action)}</h3>
       <p className="text-sm">
         {entry.actor_name ?? "System"}, {formatDateTime(entry.created_at, "Asia/Kolkata")},{" "}
@@ -75,7 +75,7 @@ export default function AuditLogPage() {
   return (
     <>
       <PageTitle>Audit log</PageTitle>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className={`${CARD} grid gap-3 sm:grid-cols-2`}>
         <Select
           label="Done by"
           value={value("actor_id")}
@@ -107,7 +107,7 @@ export default function AuditLogPage() {
       <Notice error={error} />
       {!data && !error && <p>Loading…</p>}
       {data?.items.length === 0 && <p>Nothing matches.</p>}
-      <ul className="divide-y divide-line">
+      <ul className="space-y-3">
         {data?.items.map((entry) => <Entry key={entry.id} entry={entry} />)}
       </ul>
       {pages > 1 && (

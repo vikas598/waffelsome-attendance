@@ -4,7 +4,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { api } from "../api/client";
 import type { AdminCorrection, AdminLeave, RequestStatus } from "../api/types";
 import { useAction, useLoad } from "../components/hooks";
-import { Button, Field, Notice, PageTitle } from "../components/ui";
+import { Button, CARD, Field, FilterChip, Notice, PageTitle } from "../components/ui";
 import { formatDateTime, formatDay, formatRange } from "../employee/format";
 
 const FILTERS: { status: RequestStatus; label: string }[] = [
@@ -48,7 +48,7 @@ function LeaveCard({ leave, onDone }: { leave: AdminLeave; onDone: () => Promise
     });
 
   return (
-    <li className="space-y-2 py-4">
+    <li className={`${CARD} space-y-2`}>
       <h3 className="font-bold">
         <Who request={leave} />, {formatRange(leave.start_date, leave.end_date)}
       </h3>
@@ -128,7 +128,7 @@ function CorrectionCard({ request, onDone }: {
     });
 
   return (
-    <li className="space-y-2 py-4">
+    <li className={`${CARD} space-y-2`}>
       <h3 className="font-bold">
         <Who request={request} />,{" "}
         {request.type === "missed_checkin" ? "missed check-in" : "missed checkout"},{" "}
@@ -186,21 +186,21 @@ function Lists({ status }: { status: RequestStatus }) {
 
   return (
     <>
-      <section className="border-t border-line pt-4">
+      <section className="space-y-3">
         <h2 className="text-lg font-bold">Leave</h2>
         <Notice error={leaves.error} />
         {leaves.data?.length === 0 && <p>No leave requests here.</p>}
-        <ul className="divide-y divide-line">
+        <ul className="space-y-3">
           {leaves.data?.map((leave) => (
             <LeaveCard key={leave.id} leave={leave} onDone={leaves.reload} />
           ))}
         </ul>
       </section>
-      <section className="border-t border-line pt-4">
+      <section className="space-y-3">
         <h2 className="text-lg font-bold">Missed check-ins and checkouts</h2>
         <Notice error={corrections.error} />
         {corrections.data?.length === 0 && <p>No missed entries here.</p>}
-        <ul className="divide-y divide-line">
+        <ul className="space-y-3">
           {corrections.data?.map((request) => (
             <CorrectionCard key={request.id} request={request} onDone={corrections.reload} />
           ))}
@@ -219,17 +219,13 @@ export default function RequestsPage() {
       <PageTitle>Requests</PageTitle>
       <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by decision">
         {FILTERS.map((filter) => (
-          <button
+          <FilterChip
             key={filter.status}
-            type="button"
-            aria-pressed={filter.status === status}
-            className={`min-h-11 rounded-md border px-3 font-semibold ${
-              filter.status === status ? "border-syrup bg-syrup text-white" : "border-syrup/40"
-            }`}
+            pressed={filter.status === status}
             onClick={() => setSearch({ status: filter.status })}
           >
             {filter.label}
-          </button>
+          </FilterChip>
         ))}
       </div>
       <Lists key={status} status={status} />

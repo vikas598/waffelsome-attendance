@@ -5,7 +5,7 @@ import { api } from "../api/client";
 import type { EmployeeDetail, Outlet, ShiftPolicy } from "../api/types";
 import { useAction, useLoad } from "../components/hooks";
 import { PASSWORD_HINT } from "../components/RegisterPage";
-import { Button, Field, Notice, PageTitle, Select, StatusText } from "../components/ui";
+import { Button, CARD, Field, Notice, PageTitle, Select, StatusText } from "../components/ui";
 import { addDays } from "../employee/format";
 
 type Props = {
@@ -72,7 +72,7 @@ export default function EmployeeDetailPage() {
       {data.status === "pending" && <Approval {...props} />}
       {data.status === "rejected" && <p>This registration was rejected.</p>}
       {warnings.length > 0 && (
-        <div role="alert" className="rounded-md border-l-4 border-warn bg-batter px-3 py-2">
+        <div role="alert" className="rounded-md border-l-4 border-warn bg-tint px-3 py-2">
           {warnings.map((warning) => (
             <p key={warning}>{warning}</p>
           ))}
@@ -97,7 +97,7 @@ export default function EmployeeDetailPage() {
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="space-y-3 border-t border-line pt-4">
+    <section className={`${CARD} space-y-3`}>
       <h2 className="text-lg font-bold">{title}</h2>
       {children}
     </section>
@@ -154,7 +154,7 @@ function Approval({ employee, outlets, shifts, change }: Props) {
     <>
       <Section title="Approve">
         {outlets.length === 0 ? (
-          <p className="rounded-md bg-batter p-3">
+          <p className="rounded-md bg-tint p-3">
             There is no active outlet yet.{" "}
             <Link to="/admin/outlets/new" className="font-semibold underline">
               Add an outlet

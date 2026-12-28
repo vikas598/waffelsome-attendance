@@ -1,7 +1,7 @@
 import { api } from "../api/client";
 import type { SheetSync } from "../api/types";
 import { useAction, useLoad } from "../components/hooks";
-import { Button, Notice, PageTitle } from "../components/ui";
+import { Button, CARD, Notice, PageTitle } from "../components/ui";
 import { formatDateTime } from "../employee/format";
 
 export default function SheetSyncPage() {
@@ -40,9 +40,9 @@ export default function SheetSyncPage() {
             </span>{" "}
             failed.
           </p>
-          <ul className="divide-y divide-line">
+          <ul className="space-y-3">
             {data.jobs.map((job) => (
-              <li key={job.id} className="flex flex-wrap items-start justify-between gap-3 py-3">
+              <li key={job.id} className={`${CARD} flex flex-wrap items-start justify-between gap-3`}>
                 <div>
                   <p className="font-semibold">
                     {job.tab}, record {job.record_key}
@@ -53,7 +53,7 @@ export default function SheetSyncPage() {
                   </p>
                   {job.last_error && <p className="text-sm">{job.last_error}</p>}
                   {job.last_attempt_at && (
-                    <p className="text-sm opacity-80">
+                    <p className="text-sm text-muted">
                       Last tried {formatDateTime(job.last_attempt_at, "Asia/Kolkata")}
                     </p>
                   )}
