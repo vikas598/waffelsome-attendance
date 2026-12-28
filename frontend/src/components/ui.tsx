@@ -45,6 +45,26 @@ export function Field({ label, hint, ...input }: InputHTMLAttributes<HTMLInputEl
   );
 }
 
+/** Struck through while the password is showing. */
+function Eye({ crossed }: { crossed: boolean }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="size-5"
+    >
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+      <circle cx="12" cy="12" r="3" />
+      {crossed && <path d="M4 4l16 16" />}
+    </svg>
+  );
+}
+
 /** A password box with a button to show what was typed. */
 function PasswordField({ label, note, ...input }: InputHTMLAttributes<HTMLInputElement> & {
   label: string;
@@ -52,9 +72,8 @@ function PasswordField({ label, note, ...input }: InputHTMLAttributes<HTMLInputE
 }) {
   const [shown, setShown] = useState(false);
   const id = useId();
-  const verb = shown ? "Hide" : "Show";
 
-  // Not wrapped in one label: the button's word would become part of the box's name.
+  // Not wrapped in one label: the button's name would become part of the box's name.
   return (
     <div>
       <label htmlFor={id} className={LABEL}>
@@ -67,16 +86,16 @@ function PasswordField({ label, note, ...input }: InputHTMLAttributes<HTMLInputE
           type={shown ? "text" : "password"}
           autoCapitalize="none"
           spellCheck={false}
-          className={`${CONTROL} pr-20`}
+          className={`${CONTROL} pr-12`}
         />
         <button
           type="button"
           aria-controls={id}
-          aria-label={`${verb} ${label.toLowerCase()}`}
+          aria-label={`${shown ? "Hide" : "Show"} ${label.toLowerCase()}`}
           onClick={() => setShown(!shown)}
-          className="absolute top-1 right-0 bottom-0 min-w-16 cursor-pointer px-3 text-sm font-semibold underline"
+          className="absolute top-1 right-0 bottom-0 flex w-11 cursor-pointer items-center justify-center text-muted hover:text-ink"
         >
-          {verb}
+          <Eye crossed={shown} />
         </button>
       </div>
       {note}
