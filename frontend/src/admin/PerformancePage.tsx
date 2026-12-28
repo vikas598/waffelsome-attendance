@@ -8,6 +8,7 @@ import { CARD, Notice, PageTitle, Select } from "../components/ui";
 import { useMonthly } from "../components/useMonthly";
 import { formatDuration, formatMoney, formatNet } from "../employee/format";
 import Loader from "../components/Loader";
+import CompareChart from "./CompareChart";
 
 const CELL = "whitespace-nowrap py-2 pr-4 text-left align-top";
 
@@ -41,6 +42,7 @@ export default function PerformancePage() {
       <Notice error={error || outlets.error} />
       {!data && !error && <Loader />}
       {data?.rows.length === 0 && <p>No employees in this month.</p>}
+      {data && data.rows.length > 0 && <CompareChart rows={data.rows} />}
       {data && data.rows.length > 0 && (
         <div className={`${CARD} overflow-x-auto`}>
           <table className="w-full text-sm">

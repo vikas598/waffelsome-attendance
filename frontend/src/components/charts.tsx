@@ -1,10 +1,62 @@
 /** Charts drawn by hand. Every value is also written out, so colour never says it alone. */
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+
+import type { EmployeeMonth } from "../api/types";
 
 const SQUARES = 100;
 
 export type Slice = { key: string; label: string; value: number; fill: string };
+
+/** What a day of a month can be, in the order the waffle fills. */
+export const DAY_KINDS = [
+  { key: "attended", label: "Attended", fill: "bg-syrup", field: "attendance_days" },
+  { key: "paid", label: "Paid leave", fill: "bg-leave", field: "paid_leave_days" },
+  { key: "unpaid", label: "Unpaid leave", fill: "bg-unpaid", field: "unpaid_leave_days" },
+  { key: "absent", label: "Absent", fill: "bg-absent", field: "absent_days" },
+] as const;
+
+export const monthSlices = (people: EmployeeMonth[]): Slice[] =>
+  DAY_KINDS.map((kind) => ({
+    key: kind.key,
+    label: kind.label,
+    fill: kind.fill,
+    value: people.reduce((sum, person) => sum + person[kind.field], 0),
+  }));
+
+/** One person's month: the waffle over its figures. Pointing at a figure brings its squares up. */
+export function MonthWaffle({ figures }: { figures: EmployeeMonth }) {
+  const [hovered, setHovered] = useState("");
+  const [picked, setPicked] = useState("");
+  const active = hovered || picked;
+  const slices = monthSlices([figures]);
+  const pick = (key: string) => setPicked((now) => (now === key ? "" : key));
+
+  return (
+    <div className="flex flex-col items-center gap-3">
+      <WaffleChart slices={slices} active={active} onHover={setHovered} onPick={pick} />
+      <ul className="w-full" onPointerLeave={() => setHovered("")}>
+        {slices.map((slice) => (
+          <li key={slice.key}>
+            <button
+              type="button"
+              aria-pressed={picked === slice.key}
+              className={`press flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-2 text-left hover:bg-cream ${
+                active === slice.key ? "bg-cream" : ""
+              }`}
+              onPointerEnter={(event) => event.pointerType === "mouse" && setHovered(slice.key)}
+              onClick={() => pick(slice.key)}
+            >
+              <span aria-hidden="true" className={`size-4 shrink-0 rounded ${slice.fill}`} />
+              <span className="flex-1">{slice.label}</span>
+              <strong className="tabular-nums">{slice.value}</strong>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 /** How many of the 100 squares each value gets. Anything above zero gets at least one. */
 export function squares(values: number[]): number[] {
@@ -65,9 +117,19 @@ export function WaffleChart({
 }
 
 /** A ring filled to a percentage, around whatever is put inside it. */
-export function Ring({ percent, children }: { percent: number; children: ReactNode }) {
+export function Ring({
+  percent,
+  size = "size-28",
+  stroke = "stroke-brand",
+  children,
+}: {
+  percent: number;
+  size?: string;
+  stroke?: string;
+  children: ReactNode;
+}) {
   return (
-    <span className="relative inline-flex size-28 shrink-0 items-center justify-center">
+    <span className={`relative inline-flex shrink-0 items-center justify-center ${size}`}>
       <svg viewBox="0 0 100 100" aria-hidden="true" className="absolute inset-0 -rotate-90">
         <circle cx="50" cy="50" r="44" fill="none" strokeWidth="8" className="stroke-tint" />
         {percent > 0 && (
@@ -80,7 +142,7 @@ export function Ring({ percent, children }: { percent: number; children: ReactNo
             strokeLinecap="round"
             pathLength="100"
             strokeDasharray={`${percent} 100`}
-            className="ring-draw stroke-brand"
+            className={`ring-draw transition-[stroke-dasharray] duration-500 ${stroke}`}
           />
         )}
       </svg>
@@ -102,7 +164,7 @@ export function Bar({ value, max, fill, from = "left" }: {
     >
       {value > 0 && (
         <span
-          className={`bar-grow h-full rounded-full ${fill} ${from === "right" ? "origin-right" : "origin-left"}`}
+          className={`bar-grow h-full rounded-full transition-[width] duration-500 ${fill} ${from === "right" ? "origin-right" : "origin-left"}`}
           // The least that can still be seen.
           style={{ width: `${Math.max(3, (value / max) * 100)}%` }}
         />

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import type { MySummary } from "../api/types";
+import { MonthWaffle } from "../components/charts";
 import { useLoad } from "../components/hooks";
 import { CARD, Notice } from "../components/ui";
 import { formatDuration, formatMoney, formatNet } from "./format";
@@ -29,11 +30,8 @@ export default function MonthSummary({ month, current }: { month: string; curren
       <h3 className="font-bold">
         {data.finalized ? "Finalized" : soFar ? "Estimate so far" : "Estimate"}
       </h3>
-      <dl className="space-y-1">
-        <Line label="Days attended">{figures.attendance_days}</Line>
-        <Line label="Paid leave">{figures.paid_leave_days}</Line>
-        <Line label="Unpaid leave">{figures.unpaid_leave_days}</Line>
-        <Line label="Absent">{figures.absent_days}</Line>
+      <MonthWaffle figures={figures} />
+      <dl className="space-y-1 border-t border-line pt-3">
         {figures.incomplete_days > 0 && (
           <Line label="Missed checkouts">{figures.incomplete_days}</Line>
         )}

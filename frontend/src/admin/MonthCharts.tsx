@@ -2,20 +2,13 @@
 import { useState } from "react";
 
 import type { Dashboard, EmployeeMonth, Performance } from "../api/types";
-import { Bar, Ring, squares, WaffleChart, type Slice } from "../components/charts";
+import { Bar, DAY_KINDS, monthSlices, Ring, squares, WaffleChart } from "../components/charts";
 import { useLoad, usePolling } from "../components/hooks";
 import Peek from "../components/Peek";
 import { CARD, Initials, Notice } from "../components/ui";
 import { useCountUp } from "../components/useCountUp";
 import { formatDuration, formatNet } from "../employee/format";
-import { Figure, PersonCard } from "./details";
-
-const KINDS = [
-  { key: "attended", label: "Attended", fill: "bg-syrup", field: "attendance_days" },
-  { key: "paid", label: "Paid leave", fill: "bg-leave", field: "paid_leave_days" },
-  { key: "unpaid", label: "Unpaid leave", fill: "bg-unpaid", field: "unpaid_leave_days" },
-  { key: "absent", label: "Absent", fill: "bg-absent", field: "absent_days" },
-] as const;
+import { OutletCard, PersonCard } from "./details";
 
 const PICK =
   "rounded-lg border border-transparent transition-[background-color,border-color,transform] duration-200 hover:border-line hover:bg-cream active:scale-[0.99]";
@@ -31,15 +24,10 @@ function StaffDays({ people }: { people: EmployeeMonth[] }) {
   const [hovered, setHovered] = useState("");
   const [picked, setPicked] = useState("");
   const active = hovered || picked;
-  const slices: Slice[] = KINDS.map((kind) => ({
-    key: kind.key,
-    label: kind.label,
-    fill: kind.fill,
-    value: people.reduce((sum, person) => sum + person[kind.field], 0),
-  }));
+  const slices = monthSlices(people);
   const total = slices.reduce((sum, slice) => sum + slice.value, 0);
   const shares = squares(slices.map((slice) => slice.value));
-  const kind = KINDS.find((item) => item.key === active);
+  const kind = DAY_KINDS.find((item) => item.key === active);
   const inKind = kind
     ? people.filter((person) => person[kind.field] > 0).sort((a, b) => b[kind.field] - a[kind.field])
     : [];
@@ -148,18 +136,7 @@ function Outlets({ data }: { data: Dashboard }) {
             <Peek
               label={outlet.outlet_name}
               className={`block w-full space-y-1.5 px-3 py-2 ${PICK}`}
-              card={
-                <div className="space-y-2">
-                  <strong className="block text-base">{outlet.outlet_name}</strong>
-                  <dl className="space-y-1">
-                    <Figure label="Days attended">{outlet.attendance_days}</Figure>
-                    <Figure label="Missed checkouts">{outlet.incomplete_days}</Figure>
-                    <Figure label="Short">{formatDuration(outlet.short_minutes)}</Figure>
-                    <Figure label="Overtime">{formatDuration(outlet.overtime_minutes)}</Figure>
-                    <Figure label="Balance">{formatNet(outlet.net_minutes)}</Figure>
-                  </dl>
-                </div>
-              }
+              card={<OutletCard outlet={outlet} />}
             >
               <span className="flex flex-wrap items-baseline justify-between gap-x-3">
                 <span className="font-semibold">{outlet.outlet_name}</span>

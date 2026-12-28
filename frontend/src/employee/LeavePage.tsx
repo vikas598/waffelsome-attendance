@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 
 import { api } from "../api/client";
-import type { Leave, LeaveOverview, LeavePreview, Today } from "../api/types";
+import type { Leave, LeaveOverview, LeavePreview, MySummary, Today } from "../api/types";
+import { MonthWaffle } from "../components/charts";
 import { useAction, useLoad } from "../components/hooks";
 import {
   Badge,
@@ -97,7 +98,7 @@ function DatePicker({
               aria-pressed={chosen}
               aria-label={date === today ? `${formatDay(date)}, today` : formatDay(date)}
               onClick={() => pick(date)}
-              className={`min-h-11 min-w-0 cursor-pointer rounded-md border-2 text-sm font-semibold disabled:cursor-default disabled:border-transparent disabled:text-muted/50 ${
+              className={`press enabled:hover:brightness-95 min-h-11 min-w-0 cursor-pointer rounded-md border-2 text-sm font-semibold disabled:cursor-default disabled:border-transparent disabled:text-muted/50 ${
                 chosen
                   ? edge
                     ? "border-brand bg-brand/20"
@@ -238,6 +239,45 @@ function Request({ leave, onChange }: { leave: Leave; onChange: () => Promise<vo
   );
 }
 
+/** This month's paid leave as waffle squares, one for each day allowed. */
+function PaidDays({ left, allowance }: { left: number; allowance: number }) {
+  return (
+    <section className={`${CARD} space-y-3`}>
+      <p className="text-lg">
+        <strong>
+          {left} of {allowance}
+        </strong>{" "}
+        paid days left this month.
+      </p>
+      <div aria-hidden="true" className="flex flex-wrap gap-2">
+        {Array.from({ length: allowance }, (_, index) => (
+          <span
+            key={index}
+            className={`cell-pour size-12 rounded-lg border-4 border-[#d9a45b] shadow-[inset_0_2px_3px_rgb(0_0_0/0.18)] ${
+              index < left ? "bg-syrup" : "bg-[#fbeed3]"
+            }`}
+            style={{ animationDelay: `${index * 90}ms` }}
+          />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function ThisMonth({ month }: { month: string }) {
+  const { data, error } = useLoad<MySummary>(`/me/summary?month=${month}`);
+  if (error) return <Notice error={error} />;
+  if (!data) return <Loader />;
+  if (!data.figures) return null;
+
+  return (
+    <section className={`${CARD} space-y-3`}>
+      <h2 className="text-lg font-bold">{monthName(month)} so far</h2>
+      <MonthWaffle figures={data.figures} />
+    </section>
+  );
+}
+
 export default function LeavePage() {
   const today = useLoad<Today>("/me/today");
   const { data, error, reload } = useLoad<LeaveOverview>("/me/leaves");
@@ -248,14 +288,7 @@ export default function LeavePage() {
       <Notice error={error || today.error} />
       <div className={SIDE_FIRST}>
         <div className={COLUMN}>
-          {data && (
-            <p className="rounded-md border border-line bg-tint p-4 text-lg">
-              <strong>
-                {data.balance.paid_left} of {data.balance.allowance}
-              </strong>{" "}
-              paid days left this month.
-            </p>
-          )}
+          {data && <PaidDays left={data.balance.paid_left} allowance={data.balance.allowance} />}
           {!today.data && !today.error && <Loader />}
           {today.data && <AskForLeave today={today.data.attendance_date} onSent={reload} />}
         </div>
@@ -268,6 +301,13 @@ export default function LeavePage() {
               <Request key={leave.id} leave={leave} onChange={reload} />
             ))}
           </ul>
+          {data && (
+            // Fetched again when a request changes, so a cancelled leave leaves the waffle.
+            <ThisMonth
+              key={data.requests.map((item) => item.status).join()}
+              month={data.balance.month.slice(0, 7)}
+            />
+          )}
         </section>
       </div>
     </EmployeeShell>

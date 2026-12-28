@@ -9,6 +9,7 @@ import { Button, CARD, Field, Notice, PageTitle } from "../components/ui";
 import { useMonthly } from "../components/useMonthly";
 import { formatDay, formatMoney, monthName } from "../employee/format";
 import Loader from "../components/Loader";
+import PayChart from "./PayChart";
 
 const CELL = "whitespace-nowrap py-2 pr-4 text-left align-top";
 
@@ -57,7 +58,7 @@ function Lock({ data, show }: { data: Payroll; show: (next: Payroll) => void }) 
   return (
     <section className={`${CARD} space-y-3`}>
       {data.waiting.length > 0 && (
-        <div className="rounded-md border-l-4 border-warn bg-tint px-3 py-2">
+        <div className="rounded-md border border-warn/50 bg-tint px-3 py-2">
           <p>
             Decide these on <Link to="/admin/requests" className="underline">Requests</Link> before
             finalizing:
@@ -136,6 +137,7 @@ export default function PayrollPage() {
             {formatMoney(data.totals.payable)} to pay, after {formatMoney(data.totals.deduction)}{" "}
             deducted from {formatMoney(data.totals.salary_earned)}.
           </p>
+          {data.rows.length > 0 && <PayChart rows={data.rows} />}
           {data.rows.length === 0 ? (
             <p>No one was employed in this month.</p>
           ) : (

@@ -24,6 +24,34 @@ export function hoursText(minutes: number): string {
 
 const EMPTY = { id: 0, name: "", hours: "", redBelow: "75" };
 
+/** A day under this shift: red up to the limit, orange until the hours are met, green beyond. */
+function ShiftBar({ required, redBelow, longest }: {
+  required: number;
+  redBelow: number;
+  longest: number;
+}) {
+  const scale = Math.max(required, longest) * 1.2;
+  const red = Math.ceil((required * redBelow) / 100);
+  const width = (minutes: number) => `${(minutes / scale) * 100}%`;
+
+  return (
+    <div className="space-y-1">
+      <div aria-hidden="true" className="bar-grow flex h-3 origin-left gap-0.5 overflow-hidden rounded-full">
+        <span className="bg-brand transition-[width] duration-500" style={{ width: width(red) }} />
+        <span
+          className="bg-short transition-[width] duration-500"
+          style={{ width: width(required - red) }}
+        />
+        <span className="flex-1 bg-good" />
+      </div>
+      <p className="flex flex-wrap justify-between gap-x-3 text-xs text-muted">
+        <span>Red under {hoursText(red)}</span>
+        <span>Green from {hoursText(required)}</span>
+      </p>
+    </div>
+  );
+}
+
 export default function ShiftsPage() {
   const { data: shifts, error, reload } = useLoad<ShiftPolicy[]>("/admin/shift-policies");
   const action = useAction();
@@ -42,6 +70,11 @@ export default function ShiftsPage() {
     setForm(EMPTY);
     await reload();
   };
+
+  const longest = Math.max(0, ...(shifts?.map((shift) => shift.required_minutes) ?? []));
+  const typed = { required: Math.round(Number(form.hours) * 60), redBelow: Number(form.redBelow) };
+  const canDraw =
+    typed.required >= 60 && typed.required <= 1380 && typed.redBelow >= 1 && typed.redBelow <= 99;
 
   const makeDefault = (shift: ShiftPolicy) =>
     action.run(async () => {
@@ -99,6 +132,13 @@ export default function ShiftsPage() {
                     Edit
                   </Button>
                 </div>
+                <div className="basis-full">
+                  <ShiftBar
+                    required={shift.required_minutes}
+                    redBelow={shift.red_below_pct}
+                    longest={longest}
+                  />
+                </div>
               </li>
             ))}
           </ul>
@@ -131,6 +171,7 @@ export default function ShiftsPage() {
             value={form.redBelow}
             onChange={(event) => setForm({ ...form, redBelow: event.target.value })}
           />
+          {canDraw && <ShiftBar {...typed} longest={longest} />}
           <Notice error={action.error} done={action.done} />
           <div className="flex gap-3">
             <Button type="submit" disabled={action.busy}>

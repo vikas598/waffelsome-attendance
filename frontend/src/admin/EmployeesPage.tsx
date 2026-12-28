@@ -1,6 +1,6 @@
 import { Link, useSearchParams } from "react-router-dom";
 
-import type { EmployeeItem, Status } from "../api/types";
+import type { EmployeeItem, Performance, Status } from "../api/types";
 import { useLoad } from "../components/hooks";
 import {
   FilterChip,
@@ -13,12 +13,16 @@ import {
   StatusText,
 } from "../components/ui";
 import Loader from "../components/Loader";
+import { MonthPeek, PersonCard } from "./details";
 
 const STATUSES: Status[] = ["pending", "active", "suspended", "deactivated", "rejected"];
 
 export default function EmployeesPage() {
   const { data: employees, error } = useLoad<EmployeeItem[]>("/admin/employees");
   const [search, setSearch] = useSearchParams();
+  // Without a month, the server answers for the current one.
+  const month = useLoad<Performance>("/admin/performance");
+  const figures = (id: number) => month.data?.rows.find((row) => row.employee_id === id);
   const selected = (search.get("status") as Status | null) ?? "pending";
   const shown = employees?.filter((employee) => employee.status === selected);
 
@@ -33,7 +37,7 @@ export default function EmployeesPage() {
           </FilterChip>
         ))}
       </div>
-      <Notice error={error} />
+      <Notice error={error || month.error} />
       {!employees && !error && <Loader />}
       {shown?.length === 0 && (
         <p>
@@ -46,7 +50,7 @@ export default function EmployeesPage() {
         {shown?.map((employee) => (
           <li key={employee.id} className={`${ROW} flex flex-wrap items-center gap-3`}>
             <Initials name={employee.full_name} />
-            <div className="min-w-0 flex-1">
+            <div className="min-w-0 flex-1 basis-48">
               <Link to={String(employee.id)} className="text-lg font-semibold underline">
                 {employee.full_name}
               </Link>
@@ -56,6 +60,12 @@ export default function EmployeesPage() {
                   .join(", ")}
               </p>
             </div>
+            {figures(employee.id) && (
+              <MonthPeek
+                name={employee.full_name}
+                card={<PersonCard person={figures(employee.id)} />}
+              />
+            )}
             <StatusText status={employee.status} />
           </li>
         ))}

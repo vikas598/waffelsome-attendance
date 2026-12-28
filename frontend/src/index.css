@@ -201,3 +201,106 @@
     animation: none;
   }
 }
+
+/*
+ * Movement shared by every screen: what arrives eases in, rows one after another, and what can be
+ * touched answers. Nothing here moves its neighbours. Utility classes on an element win over these.
+ */
+@layer components {
+  .card {
+    transition:
+      box-shadow 0.2s ease-out,
+      border-color 0.2s ease-out;
+  }
+
+  .row {
+    transition: background-color 0.2s ease-out;
+  }
+
+  .row:first-child {
+    border-radius: 5px 5px 0 0;
+  }
+
+  .row:last-child {
+    border-radius: 0 0 5px 5px;
+  }
+
+  .press {
+    transition:
+      transform 0.15s ease-out,
+      background-color 0.15s ease-out,
+      border-color 0.15s ease-out,
+      color 0.15s ease-out,
+      filter 0.15s ease-out;
+  }
+
+  .press:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  tbody tr {
+    transition: background-color 0.2s ease-out;
+  }
+
+  @media (hover: hover) {
+    .card:hover {
+      box-shadow: 0 8px 20px -10px rgb(44 58 71 / 0.28);
+    }
+
+    .row:hover,
+    tbody tr:hover {
+      background-color: var(--color-cream);
+    }
+  }
+}
+
+main > *,
+.stagger > * {
+  animation: arrive 0.3s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+main > :nth-child(2),
+.stagger > :nth-child(2) {
+  animation-delay: 40ms;
+}
+
+main > :nth-child(3),
+.stagger > :nth-child(3) {
+  animation-delay: 80ms;
+}
+
+main > :nth-child(4),
+.stagger > :nth-child(4) {
+  animation-delay: 120ms;
+}
+
+main > :nth-child(n + 5),
+.stagger > :nth-child(5) {
+  animation-delay: 160ms;
+}
+
+.stagger > :nth-child(6) {
+  animation-delay: 200ms;
+}
+
+.stagger > :nth-child(n + 7) {
+  animation-delay: 240ms;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  main > *,
+  .stagger > * {
+    animation: none;
+  }
+
+  .press:active:not(:disabled) {
+    transform: none;
+  }
+}

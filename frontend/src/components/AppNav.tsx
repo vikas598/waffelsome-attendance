@@ -33,7 +33,7 @@ function Row({ item, onClick }: { item: MenuItem; onClick?: () => void }) {
       end={item.end}
       onClick={onClick}
       className={({ isActive }) =>
-        `flex min-h-11 items-center gap-3 border-l-4 px-4 text-sm font-medium ${
+        `press flex min-h-11 items-center gap-3 border-l-4 px-4 text-sm font-medium ${
           isActive ? "border-brand bg-tint text-brand" : "border-transparent hover:bg-cream"
         }`
       }
@@ -77,7 +77,7 @@ export function SideMenu({ groups }: { groups: MenuGroup[] }) {
 }
 
 const TAB =
-  "relative flex min-h-16 w-full flex-col items-center justify-center gap-1 border-t-4 text-[0.6875rem] font-medium";
+  "press relative flex min-h-16 w-full flex-col items-center justify-center gap-1 border-t-4 text-[0.6875rem] font-medium";
 const tabColour = (active: boolean) =>
   active ? "border-brand text-brand" : "border-transparent text-ink";
 

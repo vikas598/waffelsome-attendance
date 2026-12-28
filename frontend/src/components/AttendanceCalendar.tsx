@@ -108,7 +108,7 @@ export default function AttendanceCalendar<T extends DayRecord>({
                   .filter(Boolean)
                   .join(", ")}
                 onClick={() => setSelected(date)}
-                className={`flex min-h-12 min-w-0 cursor-pointer flex-col items-center justify-center rounded-md border-2 py-1 leading-tight ${
+                className={`press hover:brightness-95 flex min-h-12 min-w-0 cursor-pointer flex-col items-center justify-center rounded-md border-2 py-1 leading-tight ${
                   kind ? KINDS[kind].look : "border-line bg-white text-ink"
                 } ${date === selected ? "ring-3 ring-heading ring-offset-1" : ""}`}
               >

@@ -7,6 +7,7 @@ import CheckIn from "./CheckIn";
 import CheckOut from "./CheckOut";
 import DaySummary from "./DaySummary";
 import { formatDay, formatDuration } from "./format";
+import HoursRing from "./HoursRing";
 import Loader from "../components/Loader";
 
 export default function TodayPanel() {
@@ -45,6 +46,7 @@ export default function TodayPanel() {
             {session.attendance_date !== today.attendance_date && (
               <p>Still checked in from {formatDay(session.attendance_date)}.</p>
             )}
+            <HoursRing day={session} serverNow={today.server_now} />
             <DaySummary day={session} timeZone={today.timezone} />
           </>
         )}

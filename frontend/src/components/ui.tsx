@@ -15,11 +15,11 @@ const LABEL = "text-xs font-bold uppercase tracking-widest text-brand";
 const CONTROL =
   "mt-1 block min-h-11 w-full rounded-sm border border-field bg-cream px-3 py-2 text-base font-normal text-ink";
 
-export const CARD = "rounded-md border border-line bg-white p-4 shadow-sm";
+export const CARD = "card rounded-md border border-line bg-white p-4 shadow-sm";
 /** One panel holding divided rows, in place of a card for each. */
 export const LIST =
-  "divide-y divide-line rounded-md border border-line bg-white shadow-sm empty:hidden";
-export const ROW = "p-4";
+  "stagger divide-y divide-line rounded-md border border-line bg-white shadow-sm empty:hidden";
+export const ROW = "row p-4";
 /** Two columns on a computer, with the narrow one last or first. One column on a phone. */
 export const SPLIT = "grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]";
 export const SIDE_FIRST = "grid items-start gap-6 lg:grid-cols-[22rem_minmax(0,1fr)]";
@@ -120,7 +120,7 @@ export function Select({ label, children, ...select }: SelectHTMLAttributes<HTML
 }
 
 const BUTTON =
-  "inline-flex min-h-11 items-center justify-center rounded border px-4 py-2 text-center text-sm font-bold uppercase tracking-wide disabled:opacity-50";
+  "press inline-flex min-h-11 items-center justify-center rounded border px-4 py-2 text-center text-sm font-bold uppercase tracking-wide disabled:opacity-50";
 const VARIANTS = {
   primary: "border-brand bg-brand text-white enabled:hover:bg-brand-dark",
   plain: "border-ink bg-white text-ink enabled:hover:bg-tint",
@@ -145,14 +145,14 @@ export function Button({ variant = "primary", ...button }: ButtonHTMLAttributes<
 export function Notice({ error, done }: { error?: string; done?: string }) {
   if (error) {
     return (
-      <p role="alert" className="rounded-md border-l-4 border-bad bg-red-50 px-3 py-2 text-bad">
+      <p role="alert" className="rounded-md border border-bad/40 bg-red-50 px-3 py-2 text-bad">
         {error}
       </p>
     );
   }
   if (done) {
     return (
-      <p role="status" className="rounded-md border-l-4 border-good bg-green-50 px-3 py-2 text-good">
+      <p role="status" className="rounded-md border border-good/40 bg-green-50 px-3 py-2 text-good">
         {done}
       </p>
     );
@@ -218,7 +218,7 @@ export function FilterChip({ pressed, ...button }: ButtonHTMLAttributes<HTMLButt
       type="button"
       aria-pressed={pressed}
       {...button}
-      className={`min-h-11 rounded-full border px-4 text-sm font-semibold ${
+      className={`press min-h-11 rounded-full border px-4 text-sm font-semibold ${
         pressed ? "border-brand bg-brand text-white" : "border-line bg-white enabled:hover:bg-tint"
       }`}
     />
