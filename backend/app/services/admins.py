@@ -1,30 +1,18 @@
 """Admins all have equal access. The first one comes from the setup command."""
 
-from typing import Any
-
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.security import hash_password
 from app.models import User
 from app.models.enums import AccountStatus, UserRole
-from app.services import audit, profile_photos
+from app.services import audit
 from app.services.auth import add_user
-from app.services.photos import PhotoStore
 
 
-def list_all(session: Session, photos: PhotoStore | None) -> list[dict[str, Any]]:
+def list_all(session: Session) -> list[User]:
     query = select(User).where(User.role == UserRole.ADMIN).order_by(func.lower(User.full_name))
-    return [
-        {
-            "id": user.id,
-            "full_name": user.full_name,
-            "phone": user.phone,
-            "status": user.status,
-            "photo_url": profile_photos.link(photos, user.photo_id),
-        }
-        for user in session.scalars(query)
-    ]
+    return list(session.scalars(query))
 
 
 def create(

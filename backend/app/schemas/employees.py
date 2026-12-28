@@ -48,7 +48,6 @@ class EmployeeItem(BaseModel):
     joining_date: date | None
     outlet_id: int | None
     outlet_name: str | None
-    photo_url: str | None
 
 
 class AssignmentOut(BaseModel):

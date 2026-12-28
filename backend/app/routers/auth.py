@@ -1,15 +1,13 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Cookie, Form, Response, UploadFile
+from fastapi import APIRouter, Cookie, Response
 
 from app.core.auth import CurrentUser, SessionDep, not_authenticated, user_from_token
 from app.core.security import REFRESH_TOKEN_LIFETIME, create_token
 from app.models import User
-from app.schemas.auth import ChangePasswordIn, LoginIn, TokenOut
-from app.schemas.common import FullName, Message, NewPassword, Phone
-from app.services import attendance
+from app.schemas.auth import ChangePasswordIn, LoginIn, RegisterIn, TokenOut
+from app.schemas.common import Message
 from app.services import auth as service
-from app.services.photos import PhotoStoreDep
 
 router = APIRouter(prefix="/auth", tags=["login"])
 
@@ -32,22 +30,9 @@ def _tokens(response: Response, user: User) -> TokenOut:
 
 
 @router.post("/register", status_code=201)
-def register(
-    session: SessionDep,
-    photos: PhotoStoreDep,
-    full_name: Annotated[FullName, Form()],
-    phone: Annotated[Phone, Form()],
-    password: Annotated[NewPassword, Form()],
-    photo: UploadFile,
-) -> Message:
+def register(body: RegisterIn, session: SessionDep) -> Message:
     service.register(
-        session,
-        photos,
-        full_name=full_name,
-        phone=phone,
-        password=password,
-        # One byte over the limit is enough to refuse it.
-        photo=photo.file.read(attendance.MAX_PHOTO_BYTES + 1),
+        session, full_name=body.full_name, phone=body.phone, password=body.password
     )
     return Message(message="Registered. An admin needs to approve your account.")
 

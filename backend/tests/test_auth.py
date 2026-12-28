@@ -14,7 +14,6 @@ from tests.helpers import (
     login,
     make_admin,
     register,
-    send_registration,
 )
 
 
@@ -42,7 +41,10 @@ def test_register_creates_a_pending_account_and_alerts_admins(
 
 @pytest.mark.parametrize("phone", ["12345", "+449000000002", "900000000a", "+9190000000021"])
 def test_register_accepts_indian_numbers_only(client: TestClient, phone: str) -> None:
-    response = send_registration(client, full_name="A", phone=phone)
+    response = client.post(
+        "/api/v1/auth/register",
+        json={"full_name": "A", "phone": phone, "password": PASSWORD},
+    )
 
     assert response.status_code == 422
     assert response.json()["code"] == "VALIDATION_ERROR"
@@ -50,7 +52,10 @@ def test_register_accepts_indian_numbers_only(client: TestClient, phone: str) ->
 
 @pytest.mark.parametrize("password", ["short1", "onlyletters", "1234567890"])
 def test_register_enforces_the_password_rule(client: TestClient, password: str) -> None:
-    response = send_registration(client, full_name="A", password=password)
+    response = client.post(
+        "/api/v1/auth/register",
+        json={"full_name": "A", "phone": EMPLOYEE_PHONE, "password": password},
+    )
 
     assert response.status_code == 422
     assert password not in response.text
@@ -59,7 +64,10 @@ def test_register_enforces_the_password_rule(client: TestClient, password: str) 
 def test_a_live_phone_number_cannot_register_twice(client: TestClient) -> None:
     register(client)
 
-    response = send_registration(client, full_name="Again", phone="9000000002")
+    response = client.post(
+        "/api/v1/auth/register",
+        json={"full_name": "Again", "phone": "9000000002", "password": PASSWORD},
+    )
 
     assert response.status_code == 409
     assert response.json()["code"] == "PHONE_IN_USE"

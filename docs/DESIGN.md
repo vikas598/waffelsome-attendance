@@ -122,7 +122,7 @@ All paths start with `/api/v1`. Employee routes take the employee from the token
 
 | Method | Path | Purpose |
 | --- | --- | --- |
-| POST | `/auth/register` | Name, phone, password and photo (multipart); creates a pending account |
+| POST | `/auth/register` | Name, phone, password; creates a pending account |
 | POST | `/auth/login` | Returns an access token and sets the refresh cookie |
 | POST | `/auth/refresh` | New access token |
 | POST | `/auth/logout` | Clears the refresh cookie |
@@ -135,8 +135,6 @@ All paths start with `/api/v1`. Employee routes take the employee from the token
 | --- | --- | --- |
 | GET | `/me/today` | Outlet, shift, current session, allowed action |
 | POST | `/me/attendance/check-in` | Photo, latitude, longitude, accuracy (multipart) |
-| PUT | `/me/photo` | Add or replace your own profile photo (multipart) |
-| GET | `/me/profile` | Your outlet, shift and joining date |
 | POST | `/me/attendance/check-out` | Latitude, longitude, accuracy |
 | GET | `/me/attendance?month=2026-12` | Daily history with colours |
 | GET | `/me/attendance/calendar?month=2026-12` | The month's paid leave, unpaid leave and absent dates, and today's date |
@@ -233,7 +231,7 @@ Every error returns `{"code": "...", "message": "..."}`, with extra fields where
 | `ASSIGNMENT_OVERLAP` | 409 | Temporary cover already exists on some of those dates |
 | `GPS_TOO_INACCURATE` | 422 | Reading rougher than 50 m. Returns `accuracy_m` and `max_accuracy_m` |
 | `NO_OUTLET_TODAY` | 409 | Before the joining date, no outlet for the day, or the outlet is not active |
-| `INVALID_PHOTO` | 422 | A check-in or profile photo is not a JPEG, or is over 5 MB |
+| `INVALID_PHOTO` | 422 | The check-in photo is not a JPEG, or is over 5 MB |
 | `PHOTO_UPLOAD_FAILED` | 503 | Photo storage is not set up or did not answer |
 | `SYNC_NOT_FAILED` | 409 | Retrying a Sheet row that has not failed |
 | `JOB_FAILED` | 500 | Part of the scheduled job did not finish. Returns the counts and the failed steps |

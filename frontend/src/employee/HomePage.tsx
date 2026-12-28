@@ -1,13 +1,11 @@
-import { Link } from "react-router-dom";
-
 import { useAuth } from "../components/auth";
 import { useAction } from "../components/hooks";
 import { Shell } from "../components/Shell";
 import {
-  Avatar,
   Button,
   CARD,
   COLUMN,
+  Initials,
   Notice,
   PageTitle,
   SPLIT,
@@ -37,12 +35,9 @@ export default function HomePage() {
             <TodayPanel />
           </div>
           <aside className={`${CARD} flex items-center gap-3`}>
-            <Avatar name={me.full_name} src={me.photo_url} />
+            <Initials name={me.full_name} />
             <p className="text-sm text-muted">
-              Employee code {me.employee_code}, phone {me.phone}.{" "}
-              <Link to="/profile" className="underline">
-                Your profile
-              </Link>
+              Employee code {me.employee_code}, phone {me.phone}
             </p>
           </aside>
         </div>
@@ -55,7 +50,7 @@ export default function HomePage() {
       <PageTitle>{me.full_name}</PageTitle>
       <section className={`${CARD} space-y-4`}>
         <div className="flex items-center gap-3">
-          <Avatar name={me.full_name} src={me.photo_url} />
+          <Initials name={me.full_name} />
           <dl className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-1">
             <dt>Account</dt>
             <dd>

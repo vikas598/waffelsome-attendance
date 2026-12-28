@@ -2,10 +2,8 @@ from datetime import date
 from typing import Annotated
 
 from fastapi import APIRouter, Form, Query, UploadFile
-from sqlalchemy.orm import Session
 
 from app.core.auth import ActiveEmployee, CurrentUser, SessionDep
-from app.models import User
 from app.schemas.attendance import (
     Accuracy,
     CalendarOut,
@@ -15,26 +13,19 @@ from app.schemas.attendance import (
     Longitude,
     TodayOut,
 )
-from app.schemas.auth import MeOut, ProfileOut
+from app.schemas.auth import MeOut
 from app.schemas.corrections import CorrectionIn, CorrectionOut
 from app.schemas.leave import LeaveIn, LeaveOut, LeaveOverview, LeavePreview, RequestDate
 from app.schemas.payroll import Month, SummaryOut
-from app.services import (
-    attendance,
-    attendance_calendar,
-    clock,
-    corrections,
-    leave,
-    payroll,
-    profile_photos,
-)
+from app.services import attendance, attendance_calendar, clock, corrections, leave, payroll
 from app.services import auth as service
-from app.services.photos import OptionalPhotoStoreDep, PhotoStore, PhotoStoreDep
+from app.services.photos import PhotoStoreDep
 
 router = APIRouter(tags=["account"])
 
 
-def _me(session: Session, photos: PhotoStore | None, user: User) -> MeOut:
+@router.get("/me")
+def me(user: CurrentUser, session: SessionDep) -> MeOut:
     return MeOut(
         id=user.id,
         full_name=user.full_name,
@@ -43,32 +34,7 @@ def _me(session: Session, photos: PhotoStore | None, user: User) -> MeOut:
         status=user.status,
         must_change_password=user.must_change_password,
         employee_code=service.employee_code_of(session, user.id),
-        photo_url=profile_photos.link(photos, user.photo_id),
     )
-
-
-@router.get("/me")
-def me(user: CurrentUser, session: SessionDep, photos: OptionalPhotoStoreDep) -> MeOut:
-    return _me(session, photos, user)
-
-
-@router.put("/me/photo")
-def change_photo(
-    user: CurrentUser, session: SessionDep, photos: PhotoStoreDep, photo: UploadFile
-) -> MeOut:
-    saved = profile_photos.replace(
-        session,
-        photos,
-        user,
-        # One byte over the limit is enough to refuse it.
-        photo.file.read(attendance.MAX_PHOTO_BYTES + 1),
-    )
-    return _me(session, photos, saved)
-
-
-@router.get("/me/profile")
-def profile(user: CurrentUser, session: SessionDep) -> ProfileOut:
-    return attendance.work_details(session, user.id)
 
 
 @router.post("/me/attendance/check-in", status_code=201)

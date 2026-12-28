@@ -39,8 +39,7 @@ CREATE TABLE users (
     -- 5 wrong passwords lock the account for 15 minutes
     failed_login_count    SMALLINT    NOT NULL DEFAULT 0,
     locked_until          TIMESTAMPTZ,
-    must_change_password  BOOLEAN     NOT NULL DEFAULT FALSE,  -- set when an admin sets the password
-    photo_id              TEXT        -- profile photo in private storage, if added
+    must_change_password  BOOLEAN     NOT NULL DEFAULT FALSE  -- set when an admin sets the password
 );
 -- A rejected or deactivated number may register again
 CREATE UNIQUE INDEX uq_users_live_phone ON users (phone)

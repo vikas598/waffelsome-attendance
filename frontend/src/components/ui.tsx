@@ -192,28 +192,8 @@ export function PageTitle({ children, action }: { children: ReactNode; action?: 
   );
 }
 
-/** A person's photo in a circle, or their initials. Their name is always beside it. */
-export function Avatar({ name, src, size = "size-11 text-sm" }: {
-  name: string;
-  src?: string | null;
-  size?: string;
-}) {
-  // The link that failed to load, so that a new one is tried again.
-  const [failed, setFailed] = useState<string | null>(null);
-  if (!src || failed === src) return <Initials name={name} size={size} />;
-  return (
-    <img
-      src={src}
-      alt=""
-      loading="lazy"
-      onError={() => setFailed(src)}
-      className={`${size} shrink-0 rounded-full bg-tint object-cover`}
-    />
-  );
-}
-
 /** The first letters of a name, in a circle. The name itself is always beside it. */
-export function Initials({ name, size = "size-11 text-sm" }: { name: string; size?: string }) {
+export function Initials({ name }: { name: string }) {
   const letters = name
     .split(" ")
     .filter(Boolean)
@@ -223,7 +203,7 @@ export function Initials({ name, size = "size-11 text-sm" }: { name: string; siz
   return (
     <span
       aria-hidden="true"
-      className={`${size} flex shrink-0 items-center justify-center rounded-full bg-tint font-bold uppercase text-brand`}
+      className="flex size-11 shrink-0 items-center justify-center rounded-full bg-tint text-sm font-bold uppercase text-brand"
     >
       {letters}
     </span>

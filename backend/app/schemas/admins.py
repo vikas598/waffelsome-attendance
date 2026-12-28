@@ -18,4 +18,3 @@ class AdminOut(BaseModel):
     full_name: str
     phone: str
     status: AccountStatus
-    photo_url: str | None = None

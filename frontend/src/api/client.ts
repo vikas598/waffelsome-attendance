@@ -20,7 +20,7 @@ type ErrorBody = {
   fields?: { field: string; message: string }[];
 };
 
-type Options = { method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE"; body?: unknown };
+type Options = { method?: "GET" | "POST" | "PATCH" | "DELETE"; body?: unknown };
 
 let accessToken: string | null = null;
 let onSignedOut: () => void = () => {};

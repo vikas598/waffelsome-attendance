@@ -3,7 +3,6 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import AlertList from "../components/AlertList";
 import { useUnreadCount } from "../components/alerts";
 import type { MenuGroup } from "../components/AppNav";
-import ProfilePage from "../components/ProfilePage";
 import { Shell } from "../components/Shell";
 import AdminsPage from "./AdminsPage";
 import AttendancePage from "./AttendancePage";
@@ -69,7 +68,6 @@ export default function HomePage() {
         <Route path="requests" element={<RequestsPage />} />
         <Route path="settings/*" element={<SettingsPage />} />
         <Route path="alerts" element={<AlertList />} />
-        <Route path="profile" element={<ProfilePage />} />
         <Route path="*" element={<Navigate to="/admin" replace />} />
       </Routes>
     </Shell>

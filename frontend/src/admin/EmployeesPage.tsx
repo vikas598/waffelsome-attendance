@@ -4,7 +4,7 @@ import type { EmployeeItem, Performance, Status } from "../api/types";
 import { useLoad } from "../components/hooks";
 import {
   FilterChip,
-  Avatar,
+  Initials,
   LIST,
   Notice,
   PageTitle,
@@ -49,7 +49,7 @@ export default function EmployeesPage() {
       <ul className={LIST}>
         {shown?.map((employee) => (
           <li key={employee.id} className={`${ROW} flex flex-wrap items-center gap-3`}>
-            <Avatar name={employee.full_name} src={employee.photo_url} />
+            <Initials name={employee.full_name} />
             <div className="min-w-0 flex-1 basis-48">
               <Link to={String(employee.id)} className="text-lg font-semibold underline">
                 {employee.full_name}

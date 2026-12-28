@@ -1,4 +1,4 @@
-"""Private storage for check-in and profile photos, on Cloudinary. Never logs the account or a photo."""
+"""Private storage for check-in photos, on Cloudinary. Never logs the account or a photo."""
 
 import io
 import logging
@@ -14,19 +14,15 @@ from app.core.config import get_settings
 from app.core.errors import AppError
 
 FOLDER = "wafflesome/attendance"
-# Kept until replaced: the 45-day clean-up only looks at attendance.
-PROFILE_FOLDER = "wafflesome/profile"
 # "authenticated" files can only be opened through a signed link.
 DELIVERY_TYPE = "authenticated"
 TIMEOUT_SECONDS = 20
-MAX_PHOTO_BYTES = 5 * 1024 * 1024
-JPEG_START = b"\xff\xd8\xff"
 
 logger = logging.getLogger(__name__)
 
 
 class PhotoStore(Protocol):
-    def upload(self, data: bytes, folder: str = FOLDER) -> str:
+    def upload(self, data: bytes) -> str:
         """Save a JPEG and return the id to keep in the database."""
 
     def delete(self, photo_id: str) -> bool:
@@ -58,13 +54,13 @@ class CloudinaryPhotos:
             "api_secret": unquote(parts.password),
         }
 
-    def upload(self, data: bytes, folder: str = FOLDER) -> str:
+    def upload(self, data: bytes) -> str:
         try:
             result = cloudinary.uploader.upload(
                 io.BytesIO(data),
                 type=DELIVERY_TYPE,
                 resource_type="image",
-                folder=folder,
+                folder=FOLDER,
                 timeout=TIMEOUT_SECONDS,
                 **self._account,
             )
