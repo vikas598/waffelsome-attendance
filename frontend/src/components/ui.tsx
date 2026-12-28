@@ -15,6 +15,15 @@ const CONTROL =
   "mt-1 block min-h-11 w-full rounded-sm border border-field bg-cream px-3 py-2 text-base font-normal text-ink";
 
 export const CARD = "rounded-md border border-line bg-white p-4 shadow-sm";
+/** One panel holding divided rows, in place of a card for each. */
+export const LIST =
+  "divide-y divide-line rounded-md border border-line bg-white shadow-sm empty:hidden";
+export const ROW = "p-4";
+/** Two columns on a computer, with the narrow one last or first. One column on a phone. */
+export const SPLIT = "grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]";
+export const SIDE_FIRST = "grid items-start gap-6 lg:grid-cols-[22rem_minmax(0,1fr)]";
+/** A column inside either of them. */
+export const COLUMN = "min-w-0 space-y-6";
 
 const BADGE = "inline-block rounded-full border px-2.5 py-0.5 text-xs font-semibold";
 const TONE = {
@@ -161,12 +170,30 @@ export function StatusText({ status }: { status: Status }) {
 
 export function PageTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
       <h1 className="font-display text-4xl font-bold uppercase tracking-wide text-heading after:block after:h-0.5 after:w-12 after:bg-brand">
         {children}
       </h1>
       {action}
     </div>
+  );
+}
+
+/** The first letters of a name, in a circle. The name itself is always beside it. */
+export function Initials({ name }: { name: string }) {
+  const letters = name
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word[0])
+    .join("");
+  return (
+    <span
+      aria-hidden="true"
+      className="flex size-11 shrink-0 items-center justify-center rounded-full bg-tint text-sm font-bold uppercase text-brand"
+    >
+      {letters}
+    </span>
   );
 }
 

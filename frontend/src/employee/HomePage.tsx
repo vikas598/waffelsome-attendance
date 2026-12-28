@@ -1,7 +1,16 @@
 import { useAuth } from "../components/auth";
 import { useAction } from "../components/hooks";
 import { Shell } from "../components/Shell";
-import { Button, CARD, Notice, PageTitle, StatusText } from "../components/ui";
+import {
+  Button,
+  CARD,
+  COLUMN,
+  Initials,
+  Notice,
+  PageTitle,
+  SPLIT,
+  StatusText,
+} from "../components/ui";
 import EmployeeShell from "./EmployeeShell";
 import TodayPanel from "./TodayPanel";
 
@@ -21,10 +30,17 @@ export default function HomePage() {
     return (
       <EmployeeShell>
         <PageTitle>{me.full_name}</PageTitle>
-        <TodayPanel />
-        <p className="text-sm text-muted">
-          Employee code {me.employee_code}, phone {me.phone}
-        </p>
+        <div className={SPLIT}>
+          <div className={COLUMN}>
+            <TodayPanel />
+          </div>
+          <aside className={`${CARD} flex items-center gap-3`}>
+            <Initials name={me.full_name} />
+            <p className="text-sm text-muted">
+              Employee code {me.employee_code}, phone {me.phone}
+            </p>
+          </aside>
+        </div>
       </EmployeeShell>
     );
   }
@@ -32,21 +48,31 @@ export default function HomePage() {
   return (
     <Shell>
       <PageTitle>{me.full_name}</PageTitle>
-      <dl className={`${CARD} grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2`}>
-        <dt>Account</dt>
-        <dd>
-          <StatusText status={me.status} />
-        </dd>
-        <dt>Phone</dt>
-        <dd>{me.phone}</dd>
-      </dl>
-      <p>{EXPLANATION[me.status]}</p>
-      <Notice error={error} />
-      {me.status === "pending" && (
-        <Button variant="plain" disabled={busy} onClick={() => void run(reload)}>
-          Check again
-        </Button>
-      )}
+      <section className={`${CARD} space-y-4`}>
+        <div className="flex items-center gap-3">
+          <Initials name={me.full_name} />
+          <dl className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-1">
+            <dt>Account</dt>
+            <dd>
+              <StatusText status={me.status} />
+            </dd>
+            <dt>Phone</dt>
+            <dd>{me.phone}</dd>
+          </dl>
+        </div>
+        <p className="border-t border-line pt-4">{EXPLANATION[me.status]}</p>
+        <Notice error={error} />
+        {me.status === "pending" && (
+          <Button
+            variant="plain"
+            className="w-full"
+            disabled={busy}
+            onClick={() => void run(reload)}
+          >
+            Check again
+          </Button>
+        )}
+      </section>
     </Shell>
   );
 }

@@ -2,7 +2,7 @@ import { useEffect } from "react";
 
 import type { Today } from "../api/types";
 import { useLoad } from "../components/hooks";
-import { CARD, Notice } from "../components/ui";
+import { Notice } from "../components/ui";
 import CheckIn from "./CheckIn";
 import CheckOut from "./CheckOut";
 import DaySummary from "./DaySummary";
@@ -24,10 +24,12 @@ export default function TodayPanel() {
   const { session } = today;
 
   return (
-    <section className={`${CARD} space-y-4`} aria-label="Today">
-      <Notice error={error} />
-      <div>
-        <h2 className="text-lg font-bold">{formatDay(today.attendance_date)}</h2>
+    <section
+      className="overflow-hidden rounded-md border border-line bg-white shadow-sm"
+      aria-label="Today"
+    >
+      <div className="bg-brand px-4 py-5 text-white">
+        <h2 className="text-2xl font-bold text-white">{formatDay(today.attendance_date)}</h2>
         {today.outlet && (
           <p>
             {today.outlet.name}
@@ -35,20 +37,23 @@ export default function TodayPanel() {
           </p>
         )}
       </div>
-      {session && (
-        <>
-          {session.attendance_date !== today.attendance_date && (
-            <p>Still checked in from {formatDay(session.attendance_date)}.</p>
-          )}
-          <DaySummary day={session} timeZone={today.timezone} />
-        </>
-      )}
-      {today.on_leave && today.action === "check_in" && (
-        <p>You are on approved leave today. If you check in, that leave day is not used up.</p>
-      )}
-      {today.blocked_reason && <p>{today.blocked_reason}</p>}
-      {today.action === "check_in" && <CheckIn onDone={reload} />}
-      {today.action === "check_out" && <CheckOut onDone={reload} />}
+      <div className="space-y-4 p-4">
+        <Notice error={error} />
+        {session && (
+          <>
+            {session.attendance_date !== today.attendance_date && (
+              <p>Still checked in from {formatDay(session.attendance_date)}.</p>
+            )}
+            <DaySummary day={session} timeZone={today.timezone} />
+          </>
+        )}
+        {today.on_leave && today.action === "check_in" && (
+          <p>You are on approved leave today. If you check in, that leave day is not used up.</p>
+        )}
+        {today.blocked_reason && <p>{today.blocked_reason}</p>}
+        {today.action === "check_in" && <CheckIn onDone={reload} />}
+        {today.action === "check_out" && <CheckOut onDone={reload} />}
+      </div>
     </section>
   );
 }

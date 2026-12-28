@@ -3,7 +3,18 @@ import { useState } from "react";
 import { api } from "../api/client";
 import type { Correction, Today } from "../api/types";
 import { useAction, useLoad } from "../components/hooks";
-import { Badge, Button, CARD, Field, Notice, PageTitle, Select } from "../components/ui";
+import {
+  Badge,
+  Button,
+  CARD,
+  Field,
+  LIST,
+  Notice,
+  PageTitle,
+  ROW,
+  Select,
+  SIDE_FIRST,
+} from "../components/ui";
 import EmployeeShell from "./EmployeeShell";
 import { addDays, formatDateTime, formatDay } from "./format";
 import { REQUEST_STATUS } from "./requestStatus";
@@ -97,32 +108,36 @@ export default function FixPage() {
     <EmployeeShell>
       <PageTitle>Fix attendance</PageTitle>
       <Notice error={error || today.error} />
-      {today.data && <Form today={today.data.attendance_date} onSent={reload} />}
-      <section className="space-y-3">
-        <h2 className="text-lg font-bold">Your requests</h2>
-        {requests?.length === 0 && <p>Nothing sent yet.</p>}
-        <ul className="space-y-3">
-          {zone &&
-            requests?.map((request) => (
-              <li key={request.id} className={`${CARD} space-y-2`}>
-                <h3 className="font-bold">
-                  {TYPE_LABEL[request.type]}, {formatDay(request.attendance_date)}
-                </h3>
-                <p>
-                  <Badge tone={REQUEST_STATUS[request.status].tone}>
-                    {REQUEST_STATUS[request.status].label}
-                  </Badge>
-                </p>
-                {request.check_in_at && <p>Arrived {formatDateTime(request.check_in_at, zone)}</p>}
-                {request.check_out_at && <p>Left {formatDateTime(request.check_out_at, zone)}</p>}
-                <p className="text-sm">Your reason: {request.reason}</p>
-                {request.admin_note && (
-                  <p className="text-sm">Admin's note: {request.admin_note}</p>
-                )}
-              </li>
-            ))}
-        </ul>
-      </section>
+      <div className={SIDE_FIRST}>
+        <div className="min-w-0">
+          {today.data && <Form today={today.data.attendance_date} onSent={reload} />}
+        </div>
+        <section className="min-w-0 space-y-3">
+          <h2 className="text-lg font-bold">Your requests</h2>
+          {requests?.length === 0 && <p>Nothing sent yet.</p>}
+          <ul className={LIST}>
+            {zone &&
+              requests?.map((request) => (
+                <li key={request.id} className={`${ROW} space-y-2`}>
+                  <h3 className="font-bold">
+                    {TYPE_LABEL[request.type]}, {formatDay(request.attendance_date)}
+                  </h3>
+                  <p>
+                    <Badge tone={REQUEST_STATUS[request.status].tone}>
+                      {REQUEST_STATUS[request.status].label}
+                    </Badge>
+                  </p>
+                  {request.check_in_at && <p>Arrived {formatDateTime(request.check_in_at, zone)}</p>}
+                  {request.check_out_at && <p>Left {formatDateTime(request.check_out_at, zone)}</p>}
+                  <p className="text-sm">Your reason: {request.reason}</p>
+                  {request.admin_note && (
+                    <p className="text-sm">Admin's note: {request.admin_note}</p>
+                  )}
+                </li>
+              ))}
+          </ul>
+        </section>
+      </div>
     </EmployeeShell>
   );
 }

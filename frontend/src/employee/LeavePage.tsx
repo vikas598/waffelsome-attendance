@@ -3,7 +3,18 @@ import { useEffect, useState } from "react";
 import { api } from "../api/client";
 import type { Leave, LeaveOverview, LeavePreview, Today } from "../api/types";
 import { useAction, useLoad } from "../components/hooks";
-import { Badge, Button, CARD, Field, Notice, PageTitle } from "../components/ui";
+import {
+  Badge,
+  Button,
+  CARD,
+  COLUMN,
+  Field,
+  LIST,
+  Notice,
+  PageTitle,
+  ROW,
+  SIDE_FIRST,
+} from "../components/ui";
 import EmployeeShell from "./EmployeeShell";
 import { addDays, formatDay, formatRange } from "./format";
 import { REQUEST_STATUS } from "./requestStatus";
@@ -108,7 +119,7 @@ function Request({ leave, onChange }: { leave: Leave; onChange: () => Promise<vo
     });
 
   return (
-    <li className={`${CARD} space-y-2`}>
+    <li className={`${ROW} space-y-2`}>
       <h3 className="font-bold">{formatRange(leave.start_date, leave.end_date)}</h3>
       <p>
         <Badge tone={REQUEST_STATUS[leave.status].tone}>{REQUEST_STATUS[leave.status].label}</Badge>
@@ -150,25 +161,29 @@ export default function LeavePage() {
     <EmployeeShell>
       <PageTitle>Leave</PageTitle>
       <Notice error={error || today.error} />
-      {data && (
-        <p className="text-lg">
-          <strong>
-            {data.balance.paid_left} of {data.balance.allowance}
-          </strong>{" "}
-          paid days left this month.
-        </p>
-      )}
-      {today.data && <AskForLeave today={today.data.attendance_date} onSent={reload} />}
-      <section className="space-y-3">
-        <h2 className="text-lg font-bold">Your requests</h2>
-        {!data && !error && <p>Loading…</p>}
-        {data?.requests.length === 0 && <p>You have not asked for leave yet.</p>}
-        <ul className="space-y-3">
-          {data?.requests.map((leave) => (
-            <Request key={leave.id} leave={leave} onChange={reload} />
-          ))}
-        </ul>
-      </section>
+      <div className={SIDE_FIRST}>
+        <div className={COLUMN}>
+          {data && (
+            <p className="rounded-md border border-line bg-tint p-4 text-lg">
+              <strong>
+                {data.balance.paid_left} of {data.balance.allowance}
+              </strong>{" "}
+              paid days left this month.
+            </p>
+          )}
+          {today.data && <AskForLeave today={today.data.attendance_date} onSent={reload} />}
+        </div>
+        <section className="min-w-0 space-y-3">
+          <h2 className="text-lg font-bold">Your requests</h2>
+          {!data && !error && <p>Loading…</p>}
+          {data?.requests.length === 0 && <p>You have not asked for leave yet.</p>}
+          <ul className={LIST}>
+            {data?.requests.map((leave) => (
+              <Request key={leave.id} leave={leave} onChange={reload} />
+            ))}
+          </ul>
+        </section>
+      </div>
     </EmployeeShell>
   );
 }

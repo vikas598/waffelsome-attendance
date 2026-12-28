@@ -2,7 +2,7 @@ import { api } from "../api/client";
 import type { Alert } from "../api/types";
 import { ALERTS_CHANGED } from "./alerts";
 import { useAction, useLoad } from "./hooks";
-import { Button, CARD, Notice, PageTitle } from "./ui";
+import { Button, LIST, Notice, PageTitle, ROW } from "./ui";
 
 export default function AlertList() {
   const { data: alerts, error, reload } = useLoad<Alert[]>("/notifications");
@@ -37,12 +37,12 @@ export default function AlertList() {
       <Notice error={error || action.error} />
       {!alerts && !error && <p>Loading…</p>}
       {alerts?.length === 0 && <p>No alerts yet.</p>}
-      <ul className="space-y-3">
+      <ul className={LIST}>
         {alerts?.map((alert) => (
           <li
             key={alert.id}
-            className={`${CARD} flex items-start justify-between gap-3 ${
-              alert.read_at ? "" : "border-l-4 border-l-brand"
+            className={`${ROW} flex items-start justify-between gap-3 border-l-4 ${
+              alert.read_at ? "border-l-transparent" : "border-l-brand"
             }`}
           >
             <div>

@@ -26,6 +26,7 @@ function Month({ current, timeZone }: { current: string; timeZone: string }) {
           month={month}
           calendar={calendar.data}
           days={days.data}
+          aside={<MonthSummary month={month} current={current} />}
           showDay={(day) => (
             <div className={`${CARD} space-y-2`}>
               <h3 className="font-bold">
@@ -36,7 +37,6 @@ function Month({ current, timeZone }: { current: string; timeZone: string }) {
           )}
         />
       )}
-      <MonthSummary month={month} current={current} />
     </>
   );
 }

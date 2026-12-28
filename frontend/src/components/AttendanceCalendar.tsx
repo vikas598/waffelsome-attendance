@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 
 import type { Calendar, DayRecord } from "../api/types";
 import { formatDay, monthDates } from "../employee/format";
-import { Badge, CARD } from "./ui";
+import { Badge, CARD, COLUMN, SPLIT } from "./ui";
 
 /** What a date can be. The word in each box says it too, so the colour only helps. */
 const KINDS = {
@@ -54,18 +54,21 @@ function DayOff({ date, today, mark }: { date: string; today: string; mark?: key
   );
 }
 
-/** A month with every date coloured. Tapping one shows that day under the calendar. */
+/** A month with every date coloured. Tapping one shows that day beside or under it. */
 export default function AttendanceCalendar<T extends DayRecord>({
   month,
   calendar,
   days,
   showDay,
+  aside,
 }: {
   month: string;
   calendar: Calendar;
   /** The days of this month with a check-in. */
   days: T[];
   showDay: (day: T) => ReactNode;
+  /** Goes in the side column, after the chosen day. */
+  aside?: ReactNode;
 }) {
   const { today } = calendar;
   const [selected, setSelected] = useState(today.startsWith(month) ? today : "");
@@ -83,8 +86,8 @@ export default function AttendanceCalendar<T extends DayRecord>({
   const chosen = worked.get(selected);
 
   return (
-    <>
-      <div className={`${CARD} space-y-4 px-2! sm:px-4!`}>
+    <div className={SPLIT}>
+      <div className={`${CARD} min-w-0 space-y-4 px-2! sm:px-4!`}>
         <div className="grid grid-cols-7 gap-1 text-center">
           {WEEKDAYS.map((name) => (
             <span key={name} aria-hidden="true" className="text-xs font-semibold text-muted">
@@ -132,12 +135,15 @@ export default function AttendanceCalendar<T extends DayRecord>({
           ))}
         </ul>
       </div>
-      {selected &&
-        (chosen ? (
-          showDay(chosen)
-        ) : (
-          <DayOff date={selected} today={today} mark={off.get(selected)} />
-        ))}
-    </>
+      <div className={COLUMN}>
+        {selected &&
+          (chosen ? (
+            showDay(chosen)
+          ) : (
+            <DayOff date={selected} today={today} mark={off.get(selected)} />
+          ))}
+        {aside}
+      </div>
+    </div>
   );
 }
