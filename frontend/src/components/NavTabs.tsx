@@ -4,7 +4,7 @@ export type Tab = { to: string; label: string; count?: number; end?: boolean };
 
 export function NavTabs({ tabs, wide = false }: { tabs: Tab[]; wide?: boolean }) {
   return (
-    <nav className="border-b border-line">
+    <nav className="border-b border-line bg-white">
       <ul className={`mx-auto flex overflow-x-auto px-2 ${wide ? "max-w-4xl sm:flex-wrap" : "max-w-md"}`}>
         {tabs.map(({ to, label, count, end }) => (
           <li key={to} className="relative shrink-0">
@@ -12,12 +12,14 @@ export function NavTabs({ tabs, wide = false }: { tabs: Tab[]; wide?: boolean })
               to={to}
               end={end}
               className={({ isActive }) =>
-                `block border-b-4 px-3 py-3 font-semibold ${isActive ? "border-syrup" : "border-transparent"}`
+                `block border-b-[3px] px-3 py-3 text-sm font-medium ${
+                  isActive ? "border-brand text-brand" : "border-transparent"
+                }`
               }
             >
               {label}
               {!!count && (
-                <span className="ml-1 rounded-full bg-syrup px-2 text-sm text-white">
+                <span className="ml-1 rounded-full bg-brand px-2 text-xs font-semibold text-white">
                   {count}
                   <span className="sr-only"> unread</span>
                 </span>

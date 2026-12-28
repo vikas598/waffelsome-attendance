@@ -72,13 +72,3 @@
     outline-offset: 2px;
   }
 }
-
-/* The pockets of a waffle iron, used once, across the top of every screen. */
-.waffle-band {
-  background-color: var(--color-gold);
-  background-image:
-    linear-gradient(var(--color-gold-deep) 4px, transparent 4px),
-    linear-gradient(90deg, var(--color-gold-deep) 4px, transparent 4px);
-  background-size: 24px 24px;
-  background-position: -2px -2px;
-}

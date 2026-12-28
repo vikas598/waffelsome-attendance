@@ -1,22 +1,23 @@
 import type { DayRecord } from "../api/types";
+import { Badge } from "../components/ui";
 import { formatDuration, formatTime } from "./format";
 
 const COLOUR = {
-  green: { label: "Target met", style: "text-good" },
-  orange: { label: "Short time", style: "text-warn" },
-  red: { label: "Critically short", style: "text-bad" },
-};
+  green: { label: "Target met", tone: "good" },
+  orange: { label: "Short time", tone: "warn" },
+  red: { label: "Critically short", tone: "bad" },
+} as const;
 
 /** The word carries the meaning; the colour only helps. */
 function DayStatus({ day }: { day: DayRecord }) {
   if (day.colour) {
-    const { label, style } = COLOUR[day.colour];
-    return <span className={`font-semibold ${style}`}>{label}</span>;
+    const { label, tone } = COLOUR[day.colour];
+    return <Badge tone={tone}>{label}</Badge>;
   }
-  return (
-    <span className="font-semibold">
-      {day.status === "incomplete" ? "Incomplete: no checkout" : "Checked in"}
-    </span>
+  return day.status === "incomplete" ? (
+    <Badge tone="warn">Incomplete: no checkout</Badge>
+  ) : (
+    <Badge tone="neutral">Checked in</Badge>
   );
 }
 

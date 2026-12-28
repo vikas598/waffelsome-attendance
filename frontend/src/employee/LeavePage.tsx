@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { api } from "../api/client";
 import type { Leave, LeaveOverview, LeavePreview, Today } from "../api/types";
 import { useAction, useLoad } from "../components/hooks";
-import { Button, Field, Notice, PageTitle } from "../components/ui";
+import { Badge, Button, Field, Notice, PageTitle } from "../components/ui";
 import EmployeeShell from "./EmployeeShell";
 import { addDays, formatDay, formatRange } from "./format";
 import { REQUEST_STATUS } from "./requestStatus";
@@ -110,8 +110,8 @@ function Request({ leave, onChange }: { leave: Leave; onChange: () => Promise<vo
   return (
     <li className="space-y-1 py-3">
       <h3 className="font-bold">{formatRange(leave.start_date, leave.end_date)}</h3>
-      <p className={`font-semibold ${REQUEST_STATUS[leave.status].style}`}>
-        {REQUEST_STATUS[leave.status].label}
+      <p>
+        <Badge tone={REQUEST_STATUS[leave.status].tone}>{REQUEST_STATUS[leave.status].label}</Badge>
       </p>
       {leave.status === "approved" && (
         <p>

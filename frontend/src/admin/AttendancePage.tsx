@@ -11,7 +11,7 @@ import type {
 } from "../api/types";
 import DateFilter from "../components/DateFilter";
 import { useAction, useLoad } from "../components/hooks";
-import { Button, Notice, PageTitle, Select } from "../components/ui";
+import { Badge, Button, Notice, PageTitle, Select } from "../components/ui";
 import DaySummary from "../employee/DaySummary";
 import { formatDateTime, formatDay } from "../employee/format";
 import { REQUEST_STATUS } from "../employee/requestStatus";
@@ -108,8 +108,10 @@ function Requests({ employeeId }: { employeeId: string }) {
             <h3 className="font-bold">
               {TYPE_LABEL[request.type]}, {formatDay(request.attendance_date)}
             </h3>
-            <p className={`font-semibold ${REQUEST_STATUS[request.status].style}`}>
-              {request.status === "pending" ? "Waiting" : REQUEST_STATUS[request.status].label}
+            <p>
+              <Badge tone={REQUEST_STATUS[request.status].tone}>
+                {request.status === "pending" ? "Waiting" : REQUEST_STATUS[request.status].label}
+              </Badge>
             </p>
             {request.check_in_at && (
               <p>Asked: arrived {formatDateTime(request.check_in_at, request.timezone)}</p>

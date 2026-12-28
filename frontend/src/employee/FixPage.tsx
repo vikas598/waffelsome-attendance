@@ -3,7 +3,7 @@ import { useState } from "react";
 import { api } from "../api/client";
 import type { Correction, Today } from "../api/types";
 import { useAction, useLoad } from "../components/hooks";
-import { Button, Field, Notice, PageTitle, Select } from "../components/ui";
+import { Badge, Button, Field, Notice, PageTitle, Select } from "../components/ui";
 import EmployeeShell from "./EmployeeShell";
 import { addDays, formatDateTime, formatDay } from "./format";
 import { REQUEST_STATUS } from "./requestStatus";
@@ -108,8 +108,10 @@ export default function FixPage() {
                 <h3 className="font-bold">
                   {TYPE_LABEL[request.type]}, {formatDay(request.attendance_date)}
                 </h3>
-                <p className={`font-semibold ${REQUEST_STATUS[request.status].style}`}>
-                  {REQUEST_STATUS[request.status].label}
+                <p>
+                  <Badge tone={REQUEST_STATUS[request.status].tone}>
+                    {REQUEST_STATUS[request.status].label}
+                  </Badge>
                 </p>
                 {request.check_in_at && <p>Arrived {formatDateTime(request.check_in_at, zone)}</p>}
                 {request.check_out_at && <p>Left {formatDateTime(request.check_out_at, zone)}</p>}

@@ -2,17 +2,34 @@ import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAt
 
 import type { Status } from "../api/types";
 
-const CONTROL = "mt-1 block min-h-11 w-full rounded-md border border-syrup/40 bg-white px-3 py-2";
+const LABEL = "text-xs font-bold uppercase tracking-widest text-brand";
+const CONTROL =
+  "mt-1 block min-h-11 w-full rounded-sm border border-field bg-cream px-3 py-2 text-base font-normal text-ink";
+
+export const CARD = "rounded-md border border-line bg-white p-4 shadow-sm";
+
+const BADGE = "inline-block rounded-full border px-2.5 py-0.5 text-xs font-semibold";
+const TONE = {
+  good: "border-good/30 bg-green-50 text-good",
+  warn: "border-warn/30 bg-orange-50 text-warn",
+  bad: "border-bad/30 bg-red-50 text-bad",
+  neutral: "border-line bg-cream text-muted",
+};
+export type Tone = keyof typeof TONE;
+
+export function Badge({ tone, children }: { tone: Tone; children: ReactNode }) {
+  return <span className={`${BADGE} ${TONE[tone]}`}>{children}</span>;
+}
 
 export function Field({ label, hint, ...input }: InputHTMLAttributes<HTMLInputElement> & {
   label: string;
   hint?: string;
 }) {
   return (
-    <label className="block font-medium">
-      {label}
+    <label className="block">
+      <span className={LABEL}>{label}</span>
       <input className={CONTROL} {...input} />
-      {hint && <span className="mt-1 block text-sm font-normal opacity-80">{hint}</span>}
+      {hint && <span className="mt-1 block text-sm text-muted">{hint}</span>}
     </label>
   );
 }
@@ -21,8 +38,8 @@ export function Select({ label, children, ...select }: SelectHTMLAttributes<HTML
   label: string;
 }) {
   return (
-    <label className="block font-medium">
-      {label}
+    <label className="block">
+      <span className={LABEL}>{label}</span>
       <select className={CONTROL} {...select}>
         {children}
       </select>
@@ -30,11 +47,16 @@ export function Select({ label, children, ...select }: SelectHTMLAttributes<HTML
   );
 }
 
+const BUTTON =
+  "inline-flex min-h-11 items-center justify-center rounded border px-4 py-2 text-center text-sm font-bold uppercase tracking-wider disabled:opacity-50";
 const VARIANTS = {
-  primary: "bg-syrup text-white",
-  plain: "border border-syrup/40 bg-white",
-  danger: "border border-bad bg-white text-bad",
+  primary: "border-brand bg-brand text-white enabled:hover:bg-brand-dark",
+  plain: "border-ink bg-white text-ink enabled:hover:bg-tint",
+  danger: "border-bad bg-white text-bad enabled:hover:bg-red-50",
 };
+
+export const buttonClass = (variant: keyof typeof VARIANTS = "primary") =>
+  `${BUTTON} ${VARIANTS[variant]}`;
 
 export function Button({ variant = "primary", ...button }: ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: keyof typeof VARIANTS;
@@ -43,7 +65,7 @@ export function Button({ variant = "primary", ...button }: ButtonHTMLAttributes<
     <button
       type="button"
       {...button}
-      className={`min-h-11 rounded-md px-4 py-2 font-semibold disabled:opacity-50 ${VARIANTS[variant]} ${button.className ?? ""}`}
+      className={`${buttonClass(variant)} ${button.className ?? ""}`}
     />
   );
 }
@@ -66,12 +88,12 @@ export function Notice({ error, done }: { error?: string; done?: string }) {
   return null;
 }
 
-const STATUS_STYLE: Record<Status, string> = {
-  pending: "text-warn",
-  active: "text-good",
-  rejected: "text-bad",
-  suspended: "text-bad",
-  deactivated: "text-syrup/70",
+const STATUS_TONE: Record<Status, Tone> = {
+  pending: "warn",
+  active: "good",
+  rejected: "bad",
+  suspended: "bad",
+  deactivated: "neutral",
 };
 
 export const STATUS_LABEL: Record<Status, string> = {
@@ -84,14 +106,31 @@ export const STATUS_LABEL: Record<Status, string> = {
 
 /** The word carries the meaning; the colour only helps. */
 export function StatusText({ status }: { status: Status }) {
-  return <span className={`font-semibold ${STATUS_STYLE[status]}`}>{STATUS_LABEL[status]}</span>;
+  return <Badge tone={STATUS_TONE[status]}>{STATUS_LABEL[status]}</Badge>;
 }
 
 export function PageTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <h1 className="text-2xl font-bold">{children}</h1>
+      <h1 className="font-display text-4xl font-bold uppercase tracking-wide text-heading after:block after:h-0.5 after:w-12 after:bg-brand">
+        {children}
+      </h1>
       {action}
     </div>
+  );
+}
+
+export function FilterChip({ pressed, ...button }: ButtonHTMLAttributes<HTMLButtonElement> & {
+  pressed: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={pressed}
+      {...button}
+      className={`min-h-11 rounded-full border px-4 text-sm font-semibold ${
+        pressed ? "border-brand bg-brand text-white" : "border-line bg-white enabled:hover:bg-tint"
+      }`}
+    />
   );
 }

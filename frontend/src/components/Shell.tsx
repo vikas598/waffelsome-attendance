@@ -13,13 +13,22 @@ export function Shell({ children, nav, wide = false }: {
 
   return (
     <>
-      <header className="waffle-band">
-        <div className={`mx-auto flex flex-wrap items-center justify-between gap-3 px-4 py-4 ${width}`}>
-          <p className="rounded-md bg-syrup px-3 py-1 text-lg font-extrabold text-white">
-            Wafflesome
-          </p>
+      {/* White once signed in; the red band with a white logo greets everyone else. */}
+      <header className={me ? "border-b border-line bg-white" : "bg-brand"}>
+        <div
+          className={`mx-auto flex flex-wrap items-center gap-3 px-4 ${
+            me ? "justify-between py-3" : "justify-center py-10"
+          } ${width}`}
+        >
+          <img
+            src="/secondary-logo.png"
+            alt="Wafflesome"
+            width={440}
+            height={184}
+            className={me ? "h-12 w-auto" : "h-24 w-auto brightness-0 invert"}
+          />
           {me && (
-            <div className="flex items-center gap-3 rounded-md bg-white px-3 py-1 text-sm">
+            <div className="flex items-center gap-4 text-sm font-medium">
               <Link to="/change-password" className="underline">
                 Password
               </Link>
