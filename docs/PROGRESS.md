@@ -21,6 +21,9 @@
 4. Project owner: try leave, a missed entry and alerts on a real phone, and open a real check-in photo from the Attendance tab.
 5. Before staff use: follow "Before staff use it" in `docs/DEPLOYMENT.md`.
 
+## Leave calendar and softer colours (2026-12-28)
+On `new-template`, frontend only. The employee's Leave page picks days on a calendar and has a larger reason box; attendance calendar colours are tints. `npm run build` passes. In a browser against a temporary database, since dropped: a three-day request with a reason sent at 375px, History colours at 375px, and Leave at 1280px. Backend tests were not run, as no backend file changed.
+
 ## New template (2026-12-28)
 Branch `new-template`, frontend only: new menus and screen layouts, with the same screens, addresses and rules. `npm run build` passes. Backend tests were not run, as no backend file changed.
 

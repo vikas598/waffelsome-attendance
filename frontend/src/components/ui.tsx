@@ -5,6 +5,7 @@ import {
   type InputHTMLAttributes,
   type ReactNode,
   type SelectHTMLAttributes,
+  type TextareaHTMLAttributes,
 } from "react";
 
 import type { Status } from "../api/types";
@@ -51,6 +52,18 @@ export function Field({ label, hint, ...input }: InputHTMLAttributes<HTMLInputEl
       <span className={LABEL}>{label}</span>
       <input className={CONTROL} {...input} />
       {note}
+    </label>
+  );
+}
+
+/** A box for a few lines of writing. */
+export function TextArea({ label, ...input }: TextareaHTMLAttributes<HTMLTextAreaElement> & {
+  label: string;
+}) {
+  return (
+    <label className="block">
+      <span className={LABEL}>{label}</span>
+      <textarea className={CONTROL} rows={3} {...input} />
     </label>
   );
 }

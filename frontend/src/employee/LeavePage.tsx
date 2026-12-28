@@ -8,18 +8,110 @@ import {
   Button,
   CARD,
   COLUMN,
-  Field,
   LIST,
   Notice,
   PageTitle,
   ROW,
   SIDE_FIRST,
+  TextArea,
 } from "../components/ui";
 import EmployeeShell from "./EmployeeShell";
-import { addDays, formatDay, formatRange } from "./format";
+import { addDays, formatDay, formatRange, monthDates, monthName, shiftMonth } from "./format";
 import { REQUEST_STATUS } from "./requestStatus";
 
 const days = (count: number) => (count === 1 ? "1 day" : `${count} days`);
+
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+/** The server refuses a longer request. */
+const MAX_DAYS = 31;
+
+/** A month to pick leave from: tap the first day, then the last. */
+function DatePicker({
+  today,
+  earliest,
+  start,
+  end,
+  onChange,
+}: {
+  today: string;
+  earliest: string;
+  start: string;
+  end: string;
+  onChange: (start: string, end: string) => void;
+}) {
+  const [month, setMonth] = useState(today.slice(0, 7));
+  const dates = monthDates(month);
+  const blanks = new Date(`${dates[0]}T00:00:00Z`).getUTCDay();
+
+  const pick = (date: string) => {
+    const oneDay = start !== "" && start === end;
+    if (oneDay && date === start) onChange("", "");
+    else if (oneDay && date > start && date <= addDays(start, MAX_DAYS - 1)) onChange(start, date);
+    else onChange(date, date);
+  };
+
+  return (
+    <fieldset className="space-y-2">
+      <legend className="text-xs font-bold uppercase tracking-widest text-brand">Days</legend>
+      <p className="text-sm text-muted">
+        Tap the first day, then the last. For one day, tap it once.
+      </p>
+      <div className="flex items-center justify-between gap-2">
+        <Button
+          variant="plain"
+          aria-label="Earlier month"
+          disabled={month <= earliest.slice(0, 7)}
+          onClick={() => setMonth(shiftMonth(month, -1))}
+        >
+          ‹
+        </Button>
+        <span aria-live="polite" className="font-semibold">
+          {monthName(month)}
+        </span>
+        <Button
+          variant="plain"
+          aria-label="Later month"
+          onClick={() => setMonth(shiftMonth(month, 1))}
+        >
+          ›
+        </Button>
+      </div>
+      <div className="grid grid-cols-7 gap-1 text-center">
+        {WEEKDAYS.map((name) => (
+          <span key={name} aria-hidden="true" className="text-xs font-semibold text-muted">
+            {name}
+          </span>
+        ))}
+        {Array.from({ length: blanks }, (_, index) => (
+          <span key={index} />
+        ))}
+        {dates.map((date) => {
+          const chosen = start !== "" && date >= start && date <= end;
+          const edge = date === start || date === end;
+          return (
+            <button
+              key={date}
+              type="button"
+              disabled={date < earliest}
+              aria-pressed={chosen}
+              aria-label={date === today ? `${formatDay(date)}, today` : formatDay(date)}
+              onClick={() => pick(date)}
+              className={`min-h-11 min-w-0 cursor-pointer rounded-md border-2 text-sm font-semibold disabled:cursor-default disabled:border-transparent disabled:text-muted/50 ${
+                chosen
+                  ? edge
+                    ? "border-brand bg-brand/20"
+                    : "border-brand/20 bg-brand/10"
+                  : "border-line bg-white"
+              } ${date === today ? "underline underline-offset-4" : ""}`}
+            >
+              {Number(date.slice(8))}
+            </button>
+          );
+        })}
+      </div>
+    </fieldset>
+  );
+}
 
 /** What the chosen dates would cost, asked of the server as they change. */
 function Preview({ start, end }: { start: string; end: string }) {
@@ -70,37 +162,29 @@ function AskForLeave({ today, onSent }: { today: string; onSent: () => Promise<v
   return (
     <form className={`${CARD} space-y-3`} onSubmit={action.submit(send, "Sent to your admin.")}>
       <h2 className="text-lg font-bold">Ask for leave</h2>
-      <div className="grid gap-3 min-[26rem]:grid-cols-2 lg:grid-cols-1">
-        <Field
-          label="From"
-          type="date"
-          required
-          min={earliest}
-          value={start}
-          onChange={(event) => {
-            setStart(event.target.value);
-            // One day is the common case.
-            if (!end || end < event.target.value) setEnd(event.target.value);
-          }}
-        />
-        <Field
-          label="To"
-          type="date"
-          required
-          min={start || earliest}
-          value={end}
-          onChange={(event) => setEnd(event.target.value)}
-        />
-      </div>
-      {start && end && <Preview start={start} end={end} />}
-      <Field
+      <DatePicker
+        today={today}
+        earliest={earliest}
+        start={start}
+        end={end}
+        onChange={(first, last) => {
+          setStart(first);
+          setEnd(last);
+        }}
+      />
+      <p aria-live="polite">
+        {start ? <strong>{formatRange(start, end)}</strong> : "No days chosen yet."}
+      </p>
+      {start && <Preview start={start} end={end} />}
+      <TextArea
         label="Reason (optional)"
         maxLength={500}
+        placeholder="Why do you want this leave?"
         value={reason}
         onChange={(event) => setReason(event.target.value)}
       />
       <Notice error={action.error} done={action.done} />
-      <Button type="submit" disabled={action.busy}>
+      <Button type="submit" disabled={action.busy || !start}>
         Ask for leave
       </Button>
     </form>

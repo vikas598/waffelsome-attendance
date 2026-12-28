@@ -9,21 +9,21 @@ const KINDS = {
   full: {
     word: "Full",
     label: "Full shift or overtime",
-    look: "border-good bg-good text-white",
+    look: "border-good/40 bg-good/20 text-ink",
   },
-  short: { word: "Short", label: "Short of the shift", look: "border-short bg-short text-ink" },
+  short: { word: "Short", label: "Short of the shift", look: "border-short/50 bg-short/25 text-ink" },
   low: {
     word: "Low",
     label: "Far short, usually under 75%",
-    look: "border-brand bg-brand text-white",
+    look: "border-brand/40 bg-brand/20 text-ink",
   },
-  paid_leave: { word: "Leave", label: "Paid leave", look: "border-leave bg-leave text-ink" },
+  paid_leave: { word: "Leave", label: "Paid leave", look: "border-leave bg-leave/50 text-ink" },
   unpaid_leave: {
     word: "Unpaid",
     label: "Unpaid leave",
-    look: "border-unpaid bg-unpaid text-white",
+    look: "border-unpaid/40 bg-unpaid/20 text-ink",
   },
-  absent: { word: "Absent", label: "No check-in, no leave", look: "border-ink bg-ink text-white" },
+  absent: { word: "Absent", label: "No check-in, no leave", look: "border-ink/50 bg-ink/40 text-ink" },
   open: { word: "In", label: "Checked in", look: "border-ink bg-white text-ink" },
   incomplete: {
     word: "No out",
