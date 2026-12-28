@@ -31,3 +31,4 @@ class User(Base):
     failed_login_count: Mapped[int] = mapped_column(SmallInteger, server_default=text("0"))
     locked_until: Mapped[datetime | None]
     must_change_password: Mapped[bool] = mapped_column(server_default=text("false"))
+    photo_id: Mapped[str | None]

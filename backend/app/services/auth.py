@@ -10,7 +10,9 @@ from app.core.errors import AppError
 from app.core.security import hash_password, verify_password
 from app.models import EmployeeProfile, User
 from app.models.enums import AccountStatus
+from app.services import profile_photos
 from app.services.notifications import notify_admins
+from app.services.photos import PROFILE_FOLDER, PhotoStore
 
 MAX_FAILED_LOGINS = 5
 LOCK_DURATION = timedelta(minutes=15)
@@ -43,18 +45,44 @@ def add_user(session: Session, user: User) -> User:
     return user
 
 
-def register(session: Session, *, full_name: str, phone: str, password: str) -> User:
-    user = add_user(
-        session,
-        User(full_name=full_name, phone=phone, password_hash=hash_password(password)),
-    )
-    notify_admins(
-        session,
-        "registration_pending",
-        f"{full_name} is waiting for approval.",
-        {"user_id": user.id},
-    )
+def register(
+    session: Session,
+    photos: PhotoStore,
+    *,
+    full_name: str,
+    phone: str,
+    password: str,
+    photo: bytes,
+) -> User:
+    profile_photos.check(photo)
+    # Refuse before uploading anything.
+    ensure_phone_free(session, phone)
+    password_hash = hash_password(password)
+    # Gives the connection back: the upload is slow and the pool is small.
     session.commit()
+
+    photo_id = photos.upload(photo, PROFILE_FOLDER)
+    try:
+        user = add_user(
+            session,
+            User(
+                full_name=full_name,
+                phone=phone,
+                password_hash=password_hash,
+                photo_id=photo_id,
+            ),
+        )
+        notify_admins(
+            session,
+            "registration_pending",
+            f"{full_name} is waiting for approval.",
+            {"user_id": user.id},
+        )
+        session.commit()
+    except Exception:
+        session.rollback()
+        photos.delete(photo_id)
+        raise
     return user
 
 

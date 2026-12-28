@@ -4,6 +4,7 @@ import { Link, Navigate, useNavigate } from "react-router-dom";
 import { api } from "../api/client";
 import { homeFor, useAuth } from "./auth";
 import { useAction } from "./hooks";
+import PhotoInput from "./PhotoInput";
 import { Shell } from "./Shell";
 import { Button, CARD, Field, Notice, PageTitle } from "./ui";
 
@@ -15,14 +16,21 @@ export default function RegisterPage() {
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
+  const [photo, setPhoto] = useState<Blob | null>(null);
   const { busy, error, submit } = useAction();
 
   if (me) return <Navigate to={homeFor(me)} replace />;
 
   const register = async () => {
+    if (!photo) throw new Error("Add a photo of yourself.");
+    const form = new FormData();
+    form.set("full_name", fullName);
+    form.set("phone", phone);
+    form.set("password", password);
+    form.set("photo", photo, "profile.jpg");
     const result = await api<{ message: string }>("/auth/register", {
       method: "POST",
-      body: { full_name: fullName, phone, password },
+      body: form,
     });
     navigate("/login", { state: { registered: result.message } });
   };
@@ -31,6 +39,15 @@ export default function RegisterPage() {
     <Shell>
       <PageTitle>Create an account</PageTitle>
       <form className={`${CARD} space-y-4`} onSubmit={submit(register)}>
+        <fieldset>
+          <legend className="mb-2 text-xs font-bold uppercase tracking-widest text-brand">
+            Your photo
+          </legend>
+          <PhotoInput name={fullName} disabled={busy} onPick={setPhoto} />
+          <p className="mt-2 text-sm text-muted">
+            A clear picture of your face. Your admins can see it.
+          </p>
+        </fieldset>
         <Field
           label="Full name"
           autoComplete="name"

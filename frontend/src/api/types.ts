@@ -9,6 +9,14 @@ export type Me = {
   status: Status;
   must_change_password: boolean;
   employee_code: string | null;
+  /** A link that works for an hour, or null if there is no photo. */
+  photo_url: string | null;
+};
+
+export type Profile = {
+  outlet_name: string | null;
+  shift_name: string | null;
+  joining_date: string | null;
 };
 
 export type Outlet = {
@@ -40,6 +48,7 @@ export type EmployeeItem = {
   joining_date: string | null;
   outlet_id: number | null;
   outlet_name: string | null;
+  photo_url: string | null;
 };
 
 export type Assignment = {
@@ -67,7 +76,13 @@ export type EmployeeDetail = EmployeeItem & {
   warnings?: string[];
 };
 
-export type Admin = { id: number; full_name: string; phone: string; status: Status };
+export type Admin = {
+  id: number;
+  full_name: string;
+  phone: string;
+  status: Status;
+  photo_url: string | null;
+};
 
 export type DayRecord = {
   attendance_date: string;

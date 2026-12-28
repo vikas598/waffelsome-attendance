@@ -14,12 +14,16 @@
 | 8. Final check | One item fails | README and `docs/ACCEPTANCE.md` written: 16 of 17 items pass, item 15 fails because of the scheduler |
 
 ## Next step
-0. Run the whole backend test suite on `main`. The project owner asked to deploy on 2026-12-28 without it: a full run was started and stopped before it finished.
+0. Profile photos are on `profile-photos`, not merged or deployed. Before deploying them, apply migration `0004` to the `trial` database (`docs/DEPLOYMENT.md`, "Updating the deployed app"); the main database has it. Then deploy both the backend and the static site.
+0a. Run the whole backend test suite. The project owner asked to deploy on 2026-12-28 without it, and it has not been run since.
 1. Find why the scheduled run of 2026-12-28 05:35 IST failed: the "Wake the backend" step in GitHub **Actions** got an HTTP error (the code is in that run's log, which needs a sign-in). The backend logged nothing at that time, so the request seems not to have reached the app. Fix the cause, or use the Render cron job, then mark item 15 in `docs/ACCEPTANCE.md` again.
 2. Project owner: sign in on the live site and look at the Dashboard.
 3. Project owner: delete the five test tabs in the Sheet named in `.env`, if not done.
 4. Project owner: try leave, a missed entry and alerts on a real phone, and open a real check-in photo from the Attendance tab.
 5. Before staff use: follow "Before staff use it" in `docs/DEPLOYMENT.md`.
+
+## Profile photos (2026-12-28)
+On `profile-photos`. Migration `0004` adds `users.photo_id`; applied to the main Neon database, not to `trial`. Sign-up is now a form with a photo; `PUT /me/photo`, `GET /me/profile`; a profile page for staff and admins, a photo block at the foot of the side menu, a photo circle on phones, and photos on the admin's Employees, employee and Admins screens. `tests/test_imports.py` was added after a circle of imports stopped `app.cli` from starting while the other tests passed. In a browser against a temporary database with a stand-in photo store, since dropped: sign up with a photo, approve, change the photo as staff and admin, at phone and computer width. One made-up picture was uploaded to the real Cloudinary, opened by its link, refused after expiry and deleted. Not tried: a real phone's camera or gallery.
 
 ## Deployed: new look, calendar and charts (2026-12-28)
 `interactive-charts` was fast-forwarded into `main`, pushed, and both services were deployed by hand, backend first. No migration. On the live site without signing in: the pages and logos load, the health check answers, the calendar and performance routes ask for a sign-in, and the served script and styles match the local build. The Dashboard showed in a signed-in browser; no other signed-in screen was checked. The full backend suite was skipped at the project owner's request; the calendar, payroll, history and permission tests had passed earlier. The notes below that name other branches as not deployed are history.

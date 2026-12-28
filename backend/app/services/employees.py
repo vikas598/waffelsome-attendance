@@ -28,10 +28,12 @@ from app.services import (
     month_lock,
     outlets,
     placement,
+    profile_photos,
     shift_policies,
     sync,
 )
 from app.services.auth import ensure_phone_free, phone_in_use
+from app.services.photos import PhotoStore
 
 CODE_PREFIX = "WF"
 
@@ -68,7 +70,10 @@ def lock_employee(session: Session, user_id: int) -> User:
 
 
 def _item(
-    user: User, profile: EmployeeProfile | None, home: tuple[int, str] | None
+    user: User,
+    profile: EmployeeProfile | None,
+    home: tuple[int, str] | None,
+    photos: PhotoStore | None,
 ) -> dict[str, Any]:
     return {
         "id": user.id,
@@ -79,11 +84,16 @@ def _item(
         "joining_date": profile.joining_date if profile else None,
         "outlet_id": home[0] if home else None,
         "outlet_name": home[1] if home else None,
+        "photo_url": profile_photos.link(photos, user.photo_id),
     }
 
 
 def list_all(
-    session: Session, *, status: AccountStatus | None = None, outlet_id: int | None = None
+    session: Session,
+    *,
+    status: AccountStatus | None = None,
+    outlet_id: int | None = None,
+    photos: PhotoStore | None = None,
 ) -> list[dict[str, Any]]:
     query = (
         select(User, EmployeeProfile)
@@ -94,13 +104,16 @@ def list_all(
     if status is not None:
         query = query.where(User.status == status)
     homes = placement.home_outlets(session, clock.today(session))
-    items = [_item(user, profile, homes.get(user.id)) for user, profile in session.execute(query)]
+    items = [
+        _item(user, profile, homes.get(user.id), photos)
+        for user, profile in session.execute(query)
+    ]
     if outlet_id is not None:
         items = [item for item in items if item["outlet_id"] == outlet_id]
     return items
 
 
-def detail(session: Session, user_id: int) -> dict[str, Any]:
+def detail(session: Session, user_id: int, photos: PhotoStore | None) -> dict[str, Any]:
     user = session.get(User, user_id)
     if user is None or user.role != UserRole.EMPLOYEE:
         raise AppError("NOT_FOUND", "That employee does not exist.", 404)
@@ -123,7 +136,7 @@ def detail(session: Session, user_id: int) -> dict[str, Any]:
         select(Salary).where(Salary.employee_id == user_id).order_by(Salary.effective_from.desc())
     )
     return {
-        **_item(user, profile, placement.home_outlets(session, today).get(user_id)),
+        **_item(user, profile, placement.home_outlets(session, today).get(user_id), photos),
         "left_on": profile.left_on if profile else None,
         "today": today,
         "assignments": [
@@ -259,7 +272,9 @@ def approve(
     session.commit()
 
 
-def reject(session: Session, *, actor_id: int, user_id: int, reason: str) -> None:
+def reject(
+    session: Session, photos: PhotoStore | None, *, actor_id: int, user_id: int, reason: str
+) -> None:
     user = lock_employee(session, user_id)
     if user.status != AccountStatus.PENDING:
         raise wrong_status("Only a pending account can be rejected.")
@@ -276,6 +291,10 @@ def reject(session: Session, *, actor_id: int, user_id: int, reason: str) -> Non
         reason=reason,
     )
     session.commit()
+    # The photo goes first: forgetting its id before that would leave it stored for good.
+    if user.photo_id is not None and photos is not None and photos.delete(user.photo_id):
+        user.photo_id = None
+        session.commit()
 
 
 def _last_working_day(session: Session, profile: EmployeeProfile, chosen: date | None) -> date:
