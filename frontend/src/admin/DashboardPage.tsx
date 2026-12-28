@@ -77,6 +77,33 @@ export default function DashboardPage() {
             <OutletPrompt title="No active outlet yet." action="Add an outlet" />
           )}
           <section className="space-y-3">
+            <h2 className="text-lg font-bold">Today, {formatDay(today.date)}</h2>
+            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
+              <Count
+                icon="attendance"
+                label="Checked in"
+                value={today.present}
+                to="/admin/attendance"
+                names={<CheckedIn />}
+              />
+              <Count icon="clock" label="Not in yet" value={today.not_in} />
+              <Count icon="leave" label="On leave" value={today.on_leave} />
+              <Count
+                icon="people"
+                label="Active employees"
+                value={today.employees}
+                to="/admin/employees?status=active"
+              />
+              <Count
+                icon="store"
+                label="Active outlets"
+                value={today.active_outlets}
+                to="/admin/outlets"
+              />
+            </ul>
+          </section>
+
+          <section className="space-y-3">
             <h2 className="text-lg font-bold">Needs your attention</h2>
             <ul className="grid gap-3 sm:grid-cols-3">
               <Count
@@ -108,33 +135,6 @@ export default function DashboardPage() {
 
           {current && <MonthNav month={month} current={current} onChange={setMonth} />}
           <MonthCharts key={data.month} data={data} />
-
-          <section className="space-y-3">
-            <h2 className="text-lg font-bold">Today, {formatDay(today.date)}</h2>
-            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
-              <Count
-                icon="attendance"
-                label="Checked in"
-                value={today.present}
-                to="/admin/attendance"
-                names={<CheckedIn />}
-              />
-              <Count icon="clock" label="Not in yet" value={today.not_in} />
-              <Count icon="leave" label="On leave" value={today.on_leave} />
-              <Count
-                icon="people"
-                label="Active employees"
-                value={today.employees}
-                to="/admin/employees?status=active"
-              />
-              <Count
-                icon="store"
-                label="Active outlets"
-                value={today.active_outlets}
-                to="/admin/outlets"
-              />
-            </ul>
-          </section>
         </>
       )}
     </>
