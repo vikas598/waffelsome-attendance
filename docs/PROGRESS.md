@@ -1,6 +1,6 @@
 # Progress
 
-**Current phase:** 8 (checked; one acceptance item fails). Everything built is deployed except the restyle and the attendance calendar, which are on the branch `restyle-website-look`.
+**Current phase:** 8 (checked; one acceptance item fails). Everything built is deployed except the restyle and the attendance calendar (branch `restyle-website-look`) and the new template on top of them (branch `new-template`).
 
 | Phase | Status | Notes |
 | --- | --- | --- |
@@ -14,12 +14,19 @@
 | 8. Final check | One item fails | README and `docs/ACCEPTANCE.md` written: 16 of 17 items pass, item 15 fails because of the scheduler |
 
 ## Next step
-0. Project owner: look over the restyle and the attendance calendar, then merge `restyle-website-look` into `main` and deploy both the backend and the static site.
+0. Project owner: look over the new template. To keep it, merge `new-template` into `main` (it includes the restyle and calendar); to drop it, merge `restyle-website-look`. Then deploy both the backend and the static site.
 1. Find why the scheduled run of 2026-12-28 05:35 IST failed: the "Wake the backend" step in GitHub **Actions** got an HTTP error (the code is in that run's log, which needs a sign-in). The backend logged nothing at that time, so the request seems not to have reached the app. Fix the cause, or use the Render cron job, then mark item 15 in `docs/ACCEPTANCE.md` again.
 2. Project owner: sign in on the live site and look at the Dashboard.
 3. Project owner: delete the five test tabs in the Sheet named in `.env`, if not done.
 4. Project owner: try leave, a missed entry and alerts on a real phone, and open a real check-in photo from the Attendance tab.
 5. Before staff use: follow "Before staff use it" in `docs/DEPLOYMENT.md`.
+
+## New template (2026-12-28)
+Branch `new-template`, frontend only: new menus and screen layouts, with the same screens, addresses and rules. `npm run build` passes. Backend tests were not run, as no backend file changed.
+
+In a browser against a temporary database on the test branch, since dropped, with made-up people: sign-in, every admin screen at 375px with none running off the side, and the dashboard, calendar, employee and shifts screens at 1280px; staff Today, Leave and History, with History, Fix, Leave and Today also checked at 1024px for sideways scrolling. The More sheet opens and closes with Escape. Not tried: a real phone, check-in with camera and location in the new panel, and the pending, rejected and suspended account screens.
+
+To repeat such a check while the owner's backend holds port 8000, serve the temporary backend and a second frontend on other ports, and open the latter at 127.0.0.1 so that the sign-in cookie for localhost is not replaced.
 
 ## Attendance calendar (2026-12-28)
 A month calendar on the employee's History tab and on the admin's Attendance page (one employee chosen), with two new read endpoints. No migration. The 11 new tests pass, and the payroll, history and permission tests pass (27). The full backend suite was not run. `npm run build` passes.
