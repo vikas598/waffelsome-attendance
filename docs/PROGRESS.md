@@ -1,6 +1,6 @@
 # Progress
 
-**Current phase:** 8 (checked; one acceptance item fails). Everything built is deployed except the restyle and the attendance calendar (branch `restyle-website-look`) and the new template on top of them (branch `new-template`).
+**Current phase:** 8 (checked; one acceptance item fails). Everything built is deployed except the restyle and the attendance calendar (branch `restyle-website-look`) the new template on top of them (branch `new-template`), and the dashboard charts on top of that (branch `interactive-charts`).
 
 | Phase | Status | Notes |
 | --- | --- | --- |
@@ -20,6 +20,11 @@
 3. Project owner: delete the five test tabs in the Sheet named in `.env`, if not done.
 4. Project owner: try leave, a missed entry and alerts on a real phone, and open a real check-in photo from the Attendance tab.
 5. Before staff use: follow "Before staff use it" in `docs/DEPLOYMENT.md`.
+
+## Dashboard charts (2026-12-28)
+On `interactive-charts`, frontend only, stage 1 of 2. The admin Dashboard has a waffle chart of the month's staff days, a ring for the best performer, ranked overtime bars and short/overtime bars per outlet, with details on hover or tap (`components/Peek.tsx`, `components/charts.tsx`, `admin/MonthCharts.tsx`, `admin/details.tsx`). `npm run build` passes. In a browser at 1440px and 375px against a temporary database, since dropped: figures matched the server's, plus hover, tap, keyboard and an empty month. Not tried: a real phone, the reduced-motion setting. Backend tests were not run, as no backend file changed.
+
+Stage 2 waits for the project owner to approve the look: motion on every page, a comparison chart on Performance, pay and deduction bars on Payroll, this month's figures on Employees and Outlets, an hours bar on Shifts, an hours ring on Today, and a month waffle on History and Leave.
 
 ## Waffle loader (2026-12-28)
 On `new-template`, frontend only: `components/Loader.tsx` and the keyframes at the end of `index.css`. It replaces every loading message and also shows where screens used to wait blank. `npm run build` passes, with a new warning that the script file is just over 500 kB. In a browser with requests slowed, on a temporary database since dropped: the first screen, staff and admin screens, the Leave date check and the check-in location button. Not tried: a real phone, the reduced-motion setting, and the "Checking in" and "Checking out" buttons.
