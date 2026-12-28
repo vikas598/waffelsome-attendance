@@ -1,6 +1,6 @@
 # Progress
 
-**Current phase:** 8 (checked; one acceptance item fails). Phases 1 to 7 are deployed; the Phase 8 Dashboard prompt is not.
+**Current phase:** 8 (checked; one acceptance item fails). Everything built is deployed.
 
 | Phase | Status | Notes |
 | --- | --- | --- |
@@ -11,11 +11,11 @@
 | 5. Requests and leave | Done | 196 backend tests: 195 passed in one full run, and one added with a later fix passed on its own. Frontend builds, leave, missed entries and alerts walked through in a browser. No migration. Deployed to Render on 2026-12-27 |
 | 6. Salary and dashboard | Done | 243 backend tests pass in one run, frontend builds, main screens walked through in a browser, migration `0003` applied to the main Neon database. Deployed to Render on 2026-12-28 |
 | 7. Jobs and Google Sheets | Done, except the schedule | Deployed on 2026-12-28. The job succeeded when run by hand from GitHub and the project owner saw the tabs in the `trial` Sheet. The one scheduled run failed (see below) |
-| 8. Final check | One item fails, not deployed | README and `docs/ACCEPTANCE.md` written: 16 of 17 items pass, item 15 fails because of the scheduler |
+| 8. Final check | One item fails | README and `docs/ACCEPTANCE.md` written: 16 of 17 items pass, item 15 fails because of the scheduler |
 
 ## Next step
 1. Find why the scheduled run of 2026-12-28 05:35 IST failed: the "Wake the backend" step in GitHub **Actions** got an HTTP error (the code is in that run's log, which needs a sign-in). The backend logged nothing at that time, so the request seems not to have reached the app. Fix the cause, or use the Render cron job, then mark item 15 in `docs/ACCEPTANCE.md` again.
-2. Project owner: decide on the final deployment (push, then **Manual Deploy** on the `wafflesome` static site; the backend code is unchanged).
+2. Project owner: sign in on the live site and look at the Dashboard.
 3. Project owner: delete the five test tabs in the Sheet named in `.env`, if not done.
 4. Project owner: try leave, a missed entry and alerts on a real phone, and open a real check-in photo from the Attendance tab.
 5. Before staff use: follow "Before staff use it" in `docs/DEPLOYMENT.md`.
@@ -26,6 +26,8 @@
 An empty installation was walked through in a browser on a temporary database, with stand-ins for camera, location and photos: the outlet prompt, adding an outlet and shift, registering, the wait for approval, approval, refused and accepted check-in and checkout, leave and its approval, the dashboard, finalize, reopen and the audit log. It found that the Dashboard did not prompt for the first outlet, which is fixed.
 
 The job deleted a real Cloudinary picture dated 46 days old.
+
+Pushed and deployed at commit `16a1d1c` (static site only; the backend code had not changed). On the live site without signing in: the pages load, the served script matches the local build and contains the outlet prompt, the health check answers and an admin route asks for a sign-in.
 
 ## Checked in Phase 7
 There are 273 backend tests. The 30 new ones pass, as do the leave, employee, outlet, correction, finalize, permission and photo tests, run in groups while building. The one full run was stopped before finishing, so the suite has not passed as a whole on this code.
