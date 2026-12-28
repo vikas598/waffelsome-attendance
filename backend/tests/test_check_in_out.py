@@ -78,6 +78,16 @@ def test_a_refused_check_in_saves_nothing(
     assert sessions(db) == [] and photos.stored == {}
 
 
+def test_a_check_in_without_a_photo_is_refused(
+    client: TestClient, db: Session, staff: Staff, photos: FakePhotos
+) -> None:
+    where = {"latitude": 12.5, "longitude": 77.5, "accuracy": 10}
+    response = client.post(CHECK_IN, headers=staff.headers, data=where)
+
+    assert response.status_code == 422
+    assert sessions(db) == [] and photos.stored == {}
+
+
 def test_a_second_check_in_on_the_same_day_is_refused(
     client: TestClient, db: Session, staff: Staff, at: SetTime
 ) -> None:

@@ -1,6 +1,6 @@
 # Progress
 
-**Current phase:** 7 (working on the live site, full test run open). Phases 1 to 7 are deployed.
+**Current phase:** 8 (checked; one acceptance item fails). Phases 1 to 7 are deployed; the Phase 8 Dashboard prompt is not.
 
 | Phase | Status | Notes |
 | --- | --- | --- |
@@ -10,15 +10,22 @@
 | 4. First deployment | Done | On Render, using the `trial` database. The project owner confirmed check-in and checkout on a real phone over HTTPS |
 | 5. Requests and leave | Done | 196 backend tests: 195 passed in one full run, and one added with a later fix passed on its own. Frontend builds, leave, missed entries and alerts walked through in a browser. No migration. Deployed to Render on 2026-12-27 |
 | 6. Salary and dashboard | Done | 243 backend tests pass in one run, frontend builds, main screens walked through in a browser, migration `0003` applied to the main Neon database. Deployed to Render on 2026-12-28 |
-| 7. Jobs and Google Sheets | Working, full test run open | Deployed on 2026-12-28. The job succeeded when run by hand from GitHub and the project owner saw the tabs in the `trial` Sheet. The full test run was stopped before it finished |
-| 8. Final check | Not started | |
+| 7. Jobs and Google Sheets | Done, except the schedule | Deployed on 2026-12-28. The job succeeded when run by hand from GitHub and the project owner saw the tabs in the `trial` Sheet. The one scheduled run failed (see below) |
+| 8. Final check | One item fails, not deployed | README and `docs/ACCEPTANCE.md` written: 16 of 17 items pass, item 15 fails because of the scheduler |
 
 ## Next step
-1. Project owner: check later that **Actions** on GitHub shows runs started by the schedule. None had started by 2026-12-28 02:00 IST.
-2. Project owner: delete the five test tabs in the Sheet named in `.env`.
-3. Run the full backend test suite once (about 45 minutes from India).
+1. Find why the scheduled run of 2026-12-28 05:35 IST failed: the "Wake the backend" step in GitHub **Actions** got an HTTP error (the code is in that run's log, which needs a sign-in). The backend logged nothing at that time, so the request seems not to have reached the app. Fix the cause, or use the Render cron job, then mark item 15 in `docs/ACCEPTANCE.md` again.
+2. Project owner: decide on the final deployment (push, then **Manual Deploy** on the `wafflesome` static site; the backend code is unchanged).
+3. Project owner: delete the five test tabs in the Sheet named in `.env`, if not done.
 4. Project owner: try leave, a missed entry and alerts on a real phone, and open a real check-in photo from the Attendance tab.
 5. Before staff use: follow "Before staff use it" in `docs/DEPLOYMENT.md`.
+
+## Checked in Phase 8
+272 of 273 tests passed in one run; the other hit a closed database connection during setup, in a run that spanned the computer's standby, and passed when run again. Two tests added after it started also pass (275 in all).
+
+An empty installation was walked through in a browser on a temporary database, with stand-ins for camera, location and photos: the outlet prompt, adding an outlet and shift, registering, the wait for approval, approval, refused and accepted check-in and checkout, leave and its approval, the dashboard, finalize, reopen and the audit log. It found that the Dashboard did not prompt for the first outlet, which is fixed.
+
+The job deleted a real Cloudinary picture dated 46 days old.
 
 ## Checked in Phase 7
 There are 273 backend tests. The 30 new ones pass, as do the leave, employee, outlet, correction, finalize, permission and photo tests, run in groups while building. The one full run was stopped before finishing, so the suite has not passed as a whole on this code.
@@ -72,7 +79,7 @@ In a browser against a throwaway database on the test branch: empty outlet list,
 Covered by backend tests but not clicked through: reject, deactivate and reactivate, adding an admin, editing an existing outlet or shift. These screens have not been tried on a real phone.
 
 ## Known problems
-- The Neon project is in Singapore (`ap-southeast-1`), with the main and `trial` databases at `0003`. The full test run takes about 28 minutes from India. Host the backend near the database.
+- The Neon project is in Singapore (`ap-southeast-1`), with the main and `trial` databases at `0003`. The full test run takes about 45 minutes from India, and a computer going into standby stops it. Host the backend near the database.
 - Photos and coordinates are deleted only once the scheduled job runs. A photo that cannot be deleted after a failed save is only logged.
 - Start real use on the first day of a month. Starting later counts the earlier days as absent for anyone with an earlier joining date.
 - Finalized figures keep the outlet, but show the employee's and outlet's current names.
@@ -87,7 +94,7 @@ Covered by backend tests but not clicked through: reject, deactivate and reactiv
 ## Open questions to settle before each phase
 Ask one at a time.
 
-- Phase 8: none recorded yet.
+- None recorded.
 
 ## Waiting on a person
 - Wafflesome to confirm the items in SRS section 10.3.

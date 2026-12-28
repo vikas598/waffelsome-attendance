@@ -1,0 +1,40 @@
+# Acceptance check (SRS section 9)
+
+Checked on 2026-12-28. **16 of the 17 items pass. Item 15 fails:** the deletion works, but the prototype's scheduler does not run it reliably.
+
+**How to read the evidence**
+- **Tests** are backend tests in `backend/tests/`, run against real PostgreSQL.
+- **Walkthrough** is a browser run on 2026-12-28 on an empty, temporary database on the test branch, with made-up people, a stand-in camera, location and photo store.
+- **Live** is the deployed prototype.
+- The frontend has no automated tests, so screens are covered only where a walkthrough or live check says so.
+
+**Full test run:** 272 passed and 1 error in one run of 273. The error was the database connection being closed while that test was being set up, during a run that spanned the computer's standby. It passed when run again, as did two tests added after the run had started. All 275 tests have passed, though not in a single run.
+
+| # | Criterion | Result | Evidence |
+| --- | --- | --- | --- |
+| 1 | A new employee registers and is blocked from attendance until approved | Pass | Tests: `test_register_creates_a_pending_account_and_alerts_admins`, `test_a_pending_user_cannot_use_employee_routes`. Walkthrough: the new account showed only "Pending", with no check-in |
+| 2 | A new installation has no outlets and the admin is prompted to add one | Pass | Tests: `test_a_new_installation_has_no_outlets`, `test_no_outlets_or_users_are_seeded`. Walkthrough: the Dashboard of an empty install showed the prompt, which went away once an outlet was added. The Dashboard prompt was missing until this check and was added |
+| 3 | Admin adds an outlet, then approves an employee with outlet, shift and salary | Pass | Tests: `test_adding_an_outlet_is_audited_and_queued_for_the_sheet`, `test_approval_creates_the_profile_and_histories`, `test_employee_codes_count_up_and_a_chosen_shift_is_stored`. Walkthrough: done through the screens |
+| 4 | Check-in only inside the radius of that day's outlet, with a live photo | Pass | Tests: `test_check_in_inside_the_radius`, `test_a_refused_check_in_saves_nothing`, `test_a_check_in_without_a_photo_is_refused`, `test_on_a_cover_day_the_temporary_outlet_is_used`. Walkthrough: refused at 1112 m, accepted at the outlet. Live: the project owner checked in on a real phone (2026-12-27). The screen offers the camera only, with no file picker |
+| 5 | Checkout only inside the radius; no second check-in in an attendance day | Pass | Tests: `test_checkout_outside_the_radius_leaves_the_session_open`, `test_a_second_check_in_on_the_same_day_is_refused`. Walkthrough: checkout refused at 1112 m, accepted at the outlet, no check-in offered afterwards |
+| 6 | A 6 PM to 2 AM shift is recorded on the day it started | Pass | Tests only: `test_a_shift_from_6_pm_to_2_am_belongs_to_the_day_it_started`, `test_the_attendance_day_starts_at_5_am_in_india` |
+| 7 | A valid check-in and checkout give correct worked time and status | Pass | Tests: `test_colour_limits_for_8_and_10_hour_shifts`, `test_history_lists_the_month_newest_first_with_colours`, `test_a_shift_from_6_pm_to_2_am_belongs_to_the_day_it_started` (8 worked hours, green). Walkthrough: a zero-minute day showed as critically short, 8 h short. Live: the project owner checked in and out on a phone |
+| 8 | Daily and monthly short time, overtime and net balance are calculated correctly and separately | Pass | Tests: `test_overtime_and_short_time_do_not_change_salary`, `test_outlet_totals_follow_where_each_day_was_worked`, `test_incomplete_and_open_days_have_no_hours_and_are_not_absent`. Walkthrough: 8 h short and 0 overtime showed as 8 h net undertime |
+| 9 | A third leave for an outlet and date needs an override reason; leave beyond four days a month is unpaid | Pass | Tests: `test_a_third_leave_needs_a_reason`, `test_two_approvals_at_once_cannot_both_take_the_last_place`, `test_the_fifth_leave_day_in_a_month_is_unpaid`. Browser check in Phase 5 |
+| 10 | Admin approves or rejects leave and missed entry requests | Pass | Tests: `test_a_request_waits_for_an_admin`, `test_a_rejected_request_stays_rejected`, `test_approving_a_missed_checkin_records_the_hours`, `test_a_rejected_request_changes_nothing`. Walkthrough approved leave; Phase 5 approved missed entries. Rejecting was not clicked through |
+| 11 | A missed checkout alerts the admin without blocking the next check-in; a request alerts the admin with employee and reason | Pass | Tests: `test_after_14_hours_the_session_is_incomplete_and_a_new_check_in_works`, `test_running_twice_closes_and_alerts_and_sends_once`, `test_a_request_tells_the_admin_who_and_why`. In the live prototype the missed-checkout alert can be late, because the scheduler is unreliable (item 15); it is also raised at the employee's next check-in or checkout |
+| 12 | Dashboard shows company, outlet and employee summaries and an overtime leaderboard for a period | Pass | Tests: `test_the_dashboard_counts_today`, `test_outlet_totals_follow_where_each_day_was_worked`, `test_performance_sorts_by_overtime_and_filters_by_outlet`. Walkthrough and Phase 6 browser check. The period is a whole month (`docs/DECISIONS.md`); other date ranges are on the Attendance screen |
+| 13 | Estimated pay deducts salary ÷ 26 per absent or unpaid day; overtime and short time change nothing | Pass | Tests: `test_two_absent_days_are_deducted_at_a_26th_each`, `test_a_fully_absent_month_pays_nothing_and_never_less`, `test_overtime_and_short_time_do_not_change_salary` |
+| 14 | A finalized month can be reopened with a reason, and both versions stay traceable | Pass | Test: `test_reopening_keeps_both_versions`. Walkthrough: finalized and reopened November, with both actions and the reason in the audit log. Earlier figures are in the audit log and the Sheet, not on the Payroll screen |
+| 15 | Photos and coordinates older than 45 days are deleted automatically | **Fail** | Tests: `test_media_goes_after_45_days_and_distances_stay`, `test_photo_that_cannot_be_deleted_is_tried_again`. The job deleted a real Cloudinary picture dated 46 days old and cleared the coordinates. **Why it fails:** the only run GitHub started on its schedule (2026-12-28, 05:35 IST) got an HTTP error while waking the backend, so the job did not run. No other scheduled run had appeared by 08:26 IST, about 6 hours after the schedule went up. A run started by hand succeeded |
+| 16 | Records and monthly summaries appear in the Google Sheet; sync errors are visible and retryable | Pass | Tests: `test_every_tab_is_written_and_a_second_run_sends_nothing`, `test_after_five_failures_a_row_is_given_up_and_admins_are_told_once`, `test_the_queue_shows_failures_and_retries_them`. A real Sheet received all five tabs from made-up records; the project owner saw the tabs in the live Sheet; failed rows and Retry were used in a browser |
+| 17 | Employees cannot reach other employees' records or admin functions | Pass | Tests: `test_an_employee_gets_403_on_every_admin_route`, `test_admin_routes_need_a_login`, `test_history_is_only_the_employees_own`, `test_requests_are_private`, `test_nobody_can_read_someone_elses_alert`, `test_nobody_can_cancel_someone_elses_request`. Live: admin routes refuse a caller who is not signed in |
+
+## To make item 15 pass
+Read the error code in the failed run's log (GitHub, **Actions**, **Scheduled jobs**) and fix its cause, or replace GitHub with the Render cron job in `docs/DEPLOYMENT.md`. Then see runs succeed on their own.
+
+Until then, **Actions**, **Scheduled jobs**, **Run workflow** runs the job by hand.
+
+## Not covered by SRS section 9
+- SRS section 10.3 is still open with Wafflesome: phone and password login in place of OTP, whether no weekly off and discretionary overtime rewards are allowed under each state's labour rules, and who enters the outlets and with what radius. The mid-month salary question was answered by the project owner and should be confirmed with them.
+- Nothing has been tested with many users at once, apart from the two approval and finalize race tests.

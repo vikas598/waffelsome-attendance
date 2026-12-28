@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.models import AttendanceSession, AuditLog, LeaveDay, Notification
+from app.models import AttendanceSession, AuditLog, LeaveDay, Notification, User
 from tests.helpers import (
     SetTime,
     Staff,
@@ -60,6 +60,18 @@ def history(client: TestClient, staff: Staff) -> dict[str, dict]:
 
 def sessions(db: Session) -> int:
     return db.scalar(select(func.count()).select_from(AttendanceSession))
+
+
+def test_a_request_tells_the_admin_who_and_why(
+    client: TestClient, db: Session, staff: Staff
+) -> None:
+    assert missed_checkin(client, staff, "2026-03-09", "09:00", "17:30").status_code == 201
+
+    alert = db.scalars(
+        select(Notification).where(Notification.type == "correction_requested")
+    ).one()
+    assert db.get_one(User, staff.id).full_name in alert.message
+    assert "Reason: Phone was dead" in alert.message
 
 
 def test_approving_a_missed_checkin_records_the_hours(
