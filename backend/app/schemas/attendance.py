@@ -30,6 +30,22 @@ class DayOut(BaseModel):
     colour: Literal["red", "orange", "green"] | None
 
 
+# A field named "date" would hide the type inside its class.
+Day = date
+
+
+class CalendarDay(BaseModel):
+    date: Day
+    mark: Literal["paid_leave", "unpaid_leave", "absent"]
+
+
+class CalendarOut(BaseModel):
+    """A month's days with no check-in that are leave or absent."""
+
+    today: date
+    days: list[CalendarDay]
+
+
 class OutletBrief(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

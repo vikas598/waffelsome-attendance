@@ -4,9 +4,10 @@ from fastapi import APIRouter, Depends, Query
 
 from app.core.auth import SessionDep, require_admin
 from app.models.enums import SessionStatus
-from app.schemas.attendance import AdminAttendanceOut, PhotoLinkOut
+from app.schemas.attendance import AdminAttendanceOut, CalendarOut, PhotoLinkOut
 from app.schemas.leave import RequestDate
-from app.services import attendance_admin
+from app.schemas.payroll import Month
+from app.services import attendance_admin, attendance_calendar
 from app.services.photos import PhotoStoreDep
 
 router = APIRouter(
@@ -33,6 +34,13 @@ def list_attendance(
         status=status,
         page=page,
     )
+
+
+@router.get("/calendar")
+def calendar(
+    session: SessionDep, employee_id: int, month: Annotated[Month, Query()]
+) -> CalendarOut:
+    return attendance_calendar.month_days(session, employee_id, month)
 
 
 @router.get("/{session_id}/photo")

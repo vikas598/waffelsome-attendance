@@ -6,6 +6,7 @@ from fastapi import APIRouter, Form, Query, UploadFile
 from app.core.auth import ActiveEmployee, CurrentUser, SessionDep
 from app.schemas.attendance import (
     Accuracy,
+    CalendarOut,
     CheckOutIn,
     DayOut,
     Latitude,
@@ -16,7 +17,7 @@ from app.schemas.auth import MeOut
 from app.schemas.corrections import CorrectionIn, CorrectionOut
 from app.schemas.leave import LeaveIn, LeaveOut, LeaveOverview, LeavePreview, RequestDate
 from app.schemas.payroll import Month, SummaryOut
-from app.services import attendance, clock, corrections, leave, payroll
+from app.services import attendance, attendance_calendar, clock, corrections, leave, payroll
 from app.services import auth as service
 from app.services.photos import PhotoStoreDep
 
@@ -83,6 +84,13 @@ def history(
     month: Annotated[str, Query(pattern=r"^20\d{2}-(0[1-9]|1[0-2])$")],
 ) -> list[DayOut]:
     return attendance.history(session, user.id, month)
+
+
+@router.get("/me/attendance/calendar")
+def my_calendar(
+    user: ActiveEmployee, session: SessionDep, month: Annotated[Month, Query()]
+) -> CalendarOut:
+    return attendance_calendar.month_days(session, user.id, month)
 
 
 @router.get("/me/leaves")

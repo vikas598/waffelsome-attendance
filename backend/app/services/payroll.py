@@ -99,6 +99,16 @@ def month_end(month: date) -> date:
     return (month + timedelta(days=31)).replace(day=1) - timedelta(days=1)
 
 
+def day_off(paid: bool | None, *, ended: bool) -> str | None:
+    """What an employed day with no check-in is, given whether its approved leave is paid.
+
+    None for a day with no leave that has not ended, which is not yet anything.
+    """
+    if paid is None:
+        return "absent" if ended else None
+    return "paid_leave" if paid else "unpaid_leave"
+
+
 def _paise(amount: Decimal) -> Decimal:
     return amount.quantize(PAISE, rounding=ROUND_HALF_UP)
 
@@ -203,7 +213,7 @@ def calculate(session: Session, month: date, employee_id: int | None = None) -> 
             earned += rate
             ended = day < today
             record = sessions.get((person, day))
-            paid = leave.get((person, day))
+            off = day_off(leave.get((person, day)), ended=ended)
             if record is not None:
                 figures.attendance_days += 1
                 figures.expected_days += ended
@@ -219,12 +229,12 @@ def calculate(session: Session, month: date, employee_id: int | None = None) -> 
                     figures.overtime_minutes += overtime
                     figures.full_shift_days += full
                     figures.ended_full_shift_days += full and ended
-            elif paid is True:
+            elif off == "paid_leave":
                 figures.paid_leave_days += 1
-            elif paid is False:
+            elif off == "unpaid_leave":
                 figures.unpaid_leave_days += 1
                 lost += rate
-            elif ended:
+            elif off == "absent":
                 figures.absent_days += 1
                 figures.expected_days += 1
                 lost += rate
