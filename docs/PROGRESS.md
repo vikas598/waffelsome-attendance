@@ -1,6 +1,6 @@
 # Progress
 
-**Current phase:** 8 (checked; one acceptance item fails). Everything built is deployed.
+**Current phase:** 8 (checked; one acceptance item fails). Everything built is deployed except the restyle, which is on the branch `restyle-website-look`.
 
 | Phase | Status | Notes |
 | --- | --- | --- |
@@ -14,11 +14,19 @@
 | 8. Final check | One item fails | README and `docs/ACCEPTANCE.md` written: 16 of 17 items pass, item 15 fails because of the scheduler |
 
 ## Next step
+0. Project owner: look over the restyle, then merge `restyle-website-look` into `main` and deploy the static site.
 1. Find why the scheduled run of 2026-12-28 05:35 IST failed: the "Wake the backend" step in GitHub **Actions** got an HTTP error (the code is in that run's log, which needs a sign-in). The backend logged nothing at that time, so the request seems not to have reached the app. Fix the cause, or use the Render cron job, then mark item 15 in `docs/ACCEPTANCE.md` again.
 2. Project owner: sign in on the live site and look at the Dashboard.
 3. Project owner: delete the five test tabs in the Sheet named in `.env`, if not done.
 4. Project owner: try leave, a missed entry and alerts on a real phone, and open a real check-in photo from the Attendance tab.
 5. Before staff use: follow "Before staff use it" in `docs/DEPLOYMENT.md`.
+
+## Restyle to match the website (2026-12-28)
+Frontend only. `npm run build` passes. Backend tests were not run, as no backend file changed.
+
+In a browser against a temporary database on the test branch, since dropped, with made-up people and stand-ins for camera, location and photos, and no Google Sheet set up: sign-in, register screen, check-in, checkout, history, asking for leave, fix and alerts at phone width; the admin screens at 1280px, with a leave approved over the limit and the finalize confirmation opened. At 375px no admin screen ran off the side. Text and field border colours pass contrast checks. Fixed during the check: the two leave date fields were clipped on a narrow phone, and the pay column was cut off in Payroll.
+
+Not tried: a real phone, the pending, rejected and suspended account screens, the forced password change, and the finalized and reopen view of Payroll.
 
 ## Checked in Phase 8
 272 of 273 tests passed in one run; the other hit a closed database connection during setup, in a run that spanned the computer's standby, and passed when run again. Two tests added after it started also pass (275 in all).
