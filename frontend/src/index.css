@@ -64,6 +64,11 @@
     text-underline-offset: 3px;
   }
 
+  /* Edge draws its own reveal button, which would sit beside ours. */
+  input::-ms-reveal {
+    display: none;
+  }
+
   input[type="checkbox"],
   input[type="radio"] {
     accent-color: var(--color-brand);

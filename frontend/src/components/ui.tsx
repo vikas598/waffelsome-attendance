@@ -1,4 +1,11 @@
-import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes } from "react";
+import {
+  useId,
+  useState,
+  type ButtonHTMLAttributes,
+  type InputHTMLAttributes,
+  type ReactNode,
+  type SelectHTMLAttributes,
+} from "react";
 
 import type { Status } from "../api/types";
 
@@ -25,12 +32,55 @@ export function Field({ label, hint, ...input }: InputHTMLAttributes<HTMLInputEl
   label: string;
   hint?: string;
 }) {
+  const note = hint && <span className="mt-1 block text-sm text-muted">{hint}</span>;
+  if (input.type === "password") {
+    return <PasswordField label={label} note={note} {...input} />;
+  }
   return (
     <label className="block">
       <span className={LABEL}>{label}</span>
       <input className={CONTROL} {...input} />
-      {hint && <span className="mt-1 block text-sm text-muted">{hint}</span>}
+      {note}
     </label>
+  );
+}
+
+/** A password box with a button to show what was typed. */
+function PasswordField({ label, note, ...input }: InputHTMLAttributes<HTMLInputElement> & {
+  label: string;
+  note: ReactNode;
+}) {
+  const [shown, setShown] = useState(false);
+  const id = useId();
+  const verb = shown ? "Hide" : "Show";
+
+  // Not wrapped in one label: the button's word would become part of the box's name.
+  return (
+    <div>
+      <label htmlFor={id} className={LABEL}>
+        {label}
+      </label>
+      <div className="relative">
+        <input
+          {...input}
+          id={id}
+          type={shown ? "text" : "password"}
+          autoCapitalize="none"
+          spellCheck={false}
+          className={`${CONTROL} pr-20`}
+        />
+        <button
+          type="button"
+          aria-controls={id}
+          aria-label={`${verb} ${label.toLowerCase()}`}
+          onClick={() => setShown(!shown)}
+          className="absolute top-1 right-0 bottom-0 min-w-16 cursor-pointer px-3 text-sm font-semibold underline"
+        >
+          {verb}
+        </button>
+      </div>
+      {note}
+    </div>
   );
 }
 
