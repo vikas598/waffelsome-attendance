@@ -26,6 +26,11 @@
 }
 
 @layer base {
+  /* Keeps a focused control clear of the top bar and, on phones, the bottom bar. */
+  html {
+    scroll-padding-block: 5rem 6rem;
+  }
+
   body {
     background: var(--color-cream);
     color: var(--color-ink);

@@ -1,29 +1,24 @@
 import { NavLink } from "react-router-dom";
 
-export type Tab = { to: string; label: string; count?: number; end?: boolean };
+export type Tab = { to: string; label: string; end?: boolean };
 
-export function NavTabs({ tabs, wide = false }: { tabs: Tab[]; wide?: boolean }) {
+/** A switch between the parts of one screen. */
+export function NavTabs({ tabs }: { tabs: Tab[] }) {
   return (
-    <nav className="border-b border-line bg-white">
-      <ul className={`mx-auto flex overflow-x-auto px-2 ${wide ? "max-w-4xl sm:flex-wrap" : "max-w-md"}`}>
-        {tabs.map(({ to, label, count, end }) => (
-          <li key={to} className="relative shrink-0">
+    <nav aria-label="Parts of this screen">
+      <ul className="inline-flex max-w-full flex-wrap gap-1 rounded-md border border-line bg-white p-1">
+        {tabs.map(({ to, label, end }) => (
+          <li key={to}>
             <NavLink
               to={to}
               end={end}
               className={({ isActive }) =>
-                `block border-b-[3px] px-3 py-3 text-sm font-medium ${
-                  isActive ? "border-brand text-brand" : "border-transparent"
+                `flex min-h-11 items-center rounded px-4 text-sm font-semibold ${
+                  isActive ? "bg-brand text-white" : "hover:bg-tint"
                 }`
               }
             >
               {label}
-              {!!count && (
-                <span className="ml-1 rounded-full bg-brand px-2 text-xs font-semibold text-white">
-                  {count}
-                  <span className="sr-only"> unread</span>
-                </span>
-              )}
             </NavLink>
           </li>
         ))}

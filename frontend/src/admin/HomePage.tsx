@@ -2,7 +2,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 
 import AlertList from "../components/AlertList";
 import { useUnreadCount } from "../components/alerts";
-import { NavTabs } from "../components/NavTabs";
+import type { MenuGroup } from "../components/AppNav";
 import { Shell } from "../components/Shell";
 import AdminsPage from "./AdminsPage";
 import AttendancePage from "./AttendancePage";
@@ -17,27 +17,41 @@ import RequestsPage from "./RequestsPage";
 import SettingsPage from "./SettingsPage";
 import ShiftsPage from "./ShiftsPage";
 
-const SECTIONS = [
-  { to: "/admin/dashboard", label: "Dashboard" },
-  { to: "/admin/attendance", label: "Attendance" },
-  { to: "/admin/requests", label: "Requests" },
-  { to: "/admin/performance", label: "Performance" },
-  { to: "/admin/payroll", label: "Payroll" },
-  { to: "/admin/employees", label: "Employees" },
-  { to: "/admin/outlets", label: "Outlets" },
-  { to: "/admin/shifts", label: "Shifts" },
-  { to: "/admin/admins", label: "Admins" },
-  { to: "/admin/settings", label: "Settings" },
+/** The bottom bar of a phone holds the daily ones; the rest are under More. */
+const menuFor = (unread: number): MenuGroup[] => [
+  {
+    title: "Daily",
+    items: [
+      { to: "/admin/dashboard", label: "Dashboard", icon: "dashboard" },
+      { to: "/admin/attendance", label: "Attendance", icon: "attendance" },
+      { to: "/admin/requests", label: "Requests", icon: "requests" },
+      { to: "/admin/alerts", label: "Alerts", icon: "bell", count: unread },
+    ],
+  },
+  {
+    title: "Reports",
+    items: [
+      { to: "/admin/performance", label: "Performance", icon: "chart", more: true },
+      { to: "/admin/payroll", label: "Payroll", icon: "wallet", more: true },
+    ],
+  },
+  {
+    title: "People and places",
+    items: [
+      { to: "/admin/employees", label: "Employees", icon: "people", more: true },
+      { to: "/admin/outlets", label: "Outlets", icon: "store", more: true },
+      { to: "/admin/shifts", label: "Shifts", icon: "clock", more: true },
+      { to: "/admin/admins", label: "Admins", icon: "shield", more: true },
+    ],
+  },
+  { items: [{ to: "/admin/settings", label: "Settings", icon: "settings", more: true }] },
 ];
 
 export default function HomePage() {
   const unread = useUnreadCount();
-  const nav = (
-    <NavTabs wide tabs={[...SECTIONS, { to: "/admin/alerts", label: "Alerts", count: unread }]} />
-  );
 
   return (
-    <Shell wide nav={nav}>
+    <Shell menu={menuFor(unread)}>
       <Routes>
         <Route index element={<Navigate to="dashboard" replace />} />
         <Route path="dashboard" element={<DashboardPage />} />

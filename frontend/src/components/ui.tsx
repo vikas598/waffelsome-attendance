@@ -8,6 +8,7 @@ import {
 } from "react";
 
 import type { Status } from "../api/types";
+import Icon from "./icons";
 
 const LABEL = "text-xs font-bold uppercase tracking-widest text-brand";
 const CONTROL =
@@ -45,26 +46,6 @@ export function Field({ label, hint, ...input }: InputHTMLAttributes<HTMLInputEl
   );
 }
 
-/** Struck through while the password is showing. */
-function Eye({ crossed }: { crossed: boolean }) {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="size-5"
-    >
-      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
-      <circle cx="12" cy="12" r="3" />
-      {crossed && <path d="M4 4l16 16" />}
-    </svg>
-  );
-}
-
 /** A password box with a button to show what was typed. */
 function PasswordField({ label, note, ...input }: InputHTMLAttributes<HTMLInputElement> & {
   label: string;
@@ -95,7 +76,7 @@ function PasswordField({ label, note, ...input }: InputHTMLAttributes<HTMLInputE
           onClick={() => setShown(!shown)}
           className="absolute top-1 right-0 bottom-0 flex w-11 cursor-pointer items-center justify-center text-muted hover:text-ink"
         >
-          <Eye crossed={shown} />
+          <Icon name={shown ? "eyeOff" : "eye"} />
         </button>
       </div>
       {note}

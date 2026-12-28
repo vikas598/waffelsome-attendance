@@ -14,7 +14,7 @@ const PARTS = [
 export default function SettingsPage() {
   return (
     <>
-      <NavTabs wide tabs={PARTS} />
+      <NavTabs tabs={PARTS} />
       <Routes>
         <Route index element={<RulesPage />} />
         <Route path="sync" element={<SheetSyncPage />} />
