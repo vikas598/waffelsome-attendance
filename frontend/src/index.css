@@ -1,24 +1,74 @@
 @import "tailwindcss";
 
+/* Colours and fonts follow www.wafflesome.com. */
 @theme {
+  --color-brand: #c43531;
+  --color-brand-dark: #9e2121;
+  --color-cream: #faf7f2;
+  --color-tint: #f4ebd9;
+  --color-line: #e2d1bc;
+  /* Darker than the site's field border, so an empty field can be seen. */
+  --color-field: #a38262;
+  --color-ink: #1a1a1a;
+  --color-muted: #5c5c5c;
+  --color-heading: #2c3a47;
+  --color-good: #1f6f3f;
+  --color-warn: #9a5200;
+  --color-bad: #a8231c;
   --color-syrup: #4a2410;
   --color-gold: #f2b233;
   --color-gold-deep: #cf8c14;
   --color-batter: #fff4d6;
-  --color-line: #e3dccd;
-  --color-good: #1f6f3f;
-  --color-warn: #9a5200;
-  --color-bad: #a8231c;
+
+  --font-sans: "Poppins", system-ui, sans-serif;
+  --font-display: "Amatic SC", "Poppins", system-ui, sans-serif;
+  --font-title: "Playfair Display", Georgia, serif;
 }
 
 @layer base {
   body {
-    background: #fff;
-    color: var(--color-syrup);
+    background: var(--color-cream);
+    color: var(--color-ink);
+  }
+
+  /* The round waffle mark, very faint, behind every screen. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: url("/circle-log.png") repeat;
+    background-size: 96px auto;
+    opacity: 0.035;
+    pointer-events: none;
+  }
+
+  h2,
+  h3 {
+    font-family: var(--font-title);
+    color: var(--color-heading);
+  }
+
+  th {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  a {
+    text-decoration-color: var(--color-brand);
+    text-underline-offset: 3px;
+  }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: var(--color-brand);
   }
 
   :focus-visible {
-    outline: 3px solid var(--color-syrup);
+    outline: 3px solid var(--color-heading);
     outline-offset: 2px;
   }
 }
