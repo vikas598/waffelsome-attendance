@@ -132,7 +132,7 @@ function Preview({ start, end }: { start: string; end: string }) {
   }, [start, end]);
 
   if (error) return <Notice error={error} />;
-  if (!preview) return <Loader label="Checking those dates" size="size-8" className="py-1" />;
+  if (!preview) return <Loader />;
   return (
     <p className="rounded-md bg-tint px-3 py-2">
       {days(preview.days)}: {preview.paid} paid, {preview.unpaid} unpaid.

@@ -3,7 +3,7 @@ import { Navigate } from "react-router-dom";
 
 import { api, refreshSession, setAccessToken, setSignedOutListener } from "../api/client";
 import type { Me, Role } from "../api/types";
-import Loader from "./Loader";
+import Loader, { PageWaffle } from "./Loader";
 
 type Token = { access_token: string };
 
@@ -75,9 +75,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       ),
   };
 
-  if (starting) return <Loader className="min-h-dvh items-center" />;
-  if (startError) {
-    return (
+  let screen = <AuthContext.Provider value={auth}>{children}</AuthContext.Provider>;
+  if (starting) screen = <Loader />;
+  else if (startError) {
+    screen = (
       <div className="p-6">
         <p role="alert">{startError}</p>
         <button type="button" className="mt-4 underline" onClick={() => void start()}>
@@ -86,7 +87,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       </div>
     );
   }
-  return <AuthContext.Provider value={auth}>{children}</AuthContext.Provider>;
+  // Here, above every screen, so it keeps turning while one screen gives way to the next.
+  return (
+    <>
+      <PageWaffle />
+      {screen}
+    </>
+  );
 }
 
 /** Sends people to the right place. The backend enforces the same rules on every request. */
