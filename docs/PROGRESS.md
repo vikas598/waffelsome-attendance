@@ -1,6 +1,6 @@
 # Progress
 
-**Current phase:** 8 (checked; one acceptance item fails). Everything built is deployed except the restyle and the attendance calendar (branch `restyle-website-look`) the new template on top of them (branch `new-template`), and the dashboard charts on top of that (branch `interactive-charts`).
+**Current phase:** 8 (checked; one acceptance item fails). Everything on `main` is deployed, including the restyle, attendance calendar, new template and dashboard charts (commit `ec14f8a`, 2026-12-28).
 
 | Phase | Status | Notes |
 | --- | --- | --- |
@@ -14,12 +14,15 @@
 | 8. Final check | One item fails | README and `docs/ACCEPTANCE.md` written: 16 of 17 items pass, item 15 fails because of the scheduler |
 
 ## Next step
-0. Project owner: look over the charts and the new template. To keep both, merge `interactive-charts` into `main` (it includes the template, restyle and calendar); to keep the template without the charts, merge `new-template`; to drop both, merge `restyle-website-look`. Then deploy both the backend and the static site.
+0. Run the whole backend test suite on `main`. The project owner asked to deploy on 2026-12-28 without it: a full run was started and stopped before it finished.
 1. Find why the scheduled run of 2026-12-28 05:35 IST failed: the "Wake the backend" step in GitHub **Actions** got an HTTP error (the code is in that run's log, which needs a sign-in). The backend logged nothing at that time, so the request seems not to have reached the app. Fix the cause, or use the Render cron job, then mark item 15 in `docs/ACCEPTANCE.md` again.
 2. Project owner: sign in on the live site and look at the Dashboard.
 3. Project owner: delete the five test tabs in the Sheet named in `.env`, if not done.
 4. Project owner: try leave, a missed entry and alerts on a real phone, and open a real check-in photo from the Attendance tab.
 5. Before staff use: follow "Before staff use it" in `docs/DEPLOYMENT.md`.
+
+## Deployed: new look, calendar and charts (2026-12-28)
+`interactive-charts` was fast-forwarded into `main`, pushed, and both services were deployed by hand, backend first. No migration. On the live site without signing in: the pages and logos load, the health check answers, the calendar and performance routes ask for a sign-in, and the served script and styles match the local build. The Dashboard showed in a signed-in browser; no other signed-in screen was checked. The full backend suite was skipped at the project owner's request; the calendar, payroll, history and permission tests had passed earlier. The notes below that name other branches as not deployed are history.
 
 ## Dashboard charts (2026-12-28)
 On `interactive-charts`, frontend only, in two stages. The admin Dashboard has a waffle chart of the month's staff days, a ring for the best performer, ranked overtime bars and short/overtime bars per outlet, with details on hover or tap (`components/Peek.tsx`, `components/charts.tsx`, `admin/MonthCharts.tsx`, `admin/details.tsx`). `npm run build` passes. In a browser at 1440px and 375px against a temporary database, since dropped: figures matched the server's, plus hover, tap, keyboard and an empty month. Not tried: a real phone, the reduced-motion setting. Backend tests were not run, as no backend file changed.
