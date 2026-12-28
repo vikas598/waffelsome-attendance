@@ -18,7 +18,6 @@ function Month({ current, timeZone }: { current: string; timeZone: string }) {
   return (
     <>
       <MonthNav month={month} current={current} onChange={setMonth} />
-      <MonthSummary month={month} current={current} />
       <Notice error={error} />
       {(!days.data || !calendar.data) && !error && <p>Loading…</p>}
       {days.data && calendar.data && (
@@ -37,6 +36,7 @@ function Month({ current, timeZone }: { current: string; timeZone: string }) {
           )}
         />
       )}
+      <MonthSummary month={month} current={current} />
     </>
   );
 }

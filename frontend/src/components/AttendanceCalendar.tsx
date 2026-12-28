@@ -23,7 +23,7 @@ const KINDS = {
     label: "Unpaid leave",
     look: "border-unpaid bg-unpaid text-white",
   },
-  absent: { word: "Absent", label: "Absent", look: "border-ink bg-ink text-white" },
+  absent: { word: "Absent", label: "No check-in, no leave", look: "border-ink bg-ink text-white" },
   open: { word: "In", label: "Checked in", look: "border-ink bg-white text-ink" },
   incomplete: {
     word: "No out",
@@ -42,7 +42,9 @@ function DayOff({ date, today, mark }: { date: string; today: string; mark?: key
       <h3 className="font-bold">{formatDay(date)}</h3>
       {mark ? (
         <p>
-          <Badge tone={mark === "absent" ? "bad" : "neutral"}>{KINDS[mark].label}</Badge>
+          <Badge tone={mark === "absent" ? "bad" : "neutral"}>
+            {mark === "absent" ? KINDS.absent.word : KINDS[mark].label}
+          </Badge>
         </p>
       ) : (
         <p>{date === today ? "No check-in yet today." : "Nothing recorded for this day."}</p>
