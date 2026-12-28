@@ -6,7 +6,7 @@ import Icon, { type IconName } from "../components/icons";
 import MonthNav from "../components/MonthNav";
 import { CARD, Notice, PageTitle, SPLIT } from "../components/ui";
 import { useMonthly } from "../components/useMonthly";
-import { formatDay, formatDuration, formatNet, monthName } from "../employee/format";
+import { formatDay, formatDuration, formatNet } from "../employee/format";
 import OutletPrompt from "./OutletPrompt";
 
 /** A figure with its icon. With an address, the whole tile opens it. */
@@ -117,7 +117,7 @@ export default function DashboardPage() {
 
           <div className={SPLIT}>
             <section className={`${CARD} min-w-0 space-y-3`}>
-              <h2 className="text-lg font-bold">{monthName(month)}</h2>
+              <h2 className="text-lg font-bold">By outlet</h2>
               <p>
                 {formatDuration(data.company.short_minutes)} short,{" "}
                 {formatDuration(data.company.overtime_minutes)} overtime,{" "}
@@ -140,8 +140,8 @@ export default function DashboardPage() {
                       <tr key={outlet.outlet_id} className="border-b border-line">
                         <td className={CELL}>{outlet.outlet_name}</td>
                         <td className={CELL}>{outlet.attendance_days}</td>
-                        <td className={CELL}>{formatDuration(outlet.short_minutes)}</td>
-                        <td className={CELL}>{formatDuration(outlet.overtime_minutes)}</td>
+                        <td className={`${CELL} whitespace-nowrap`}>{formatDuration(outlet.short_minutes)}</td>
+                        <td className={`${CELL} whitespace-nowrap`}>{formatDuration(outlet.overtime_minutes)}</td>
                         <td className={CELL}>{formatNet(outlet.net_minutes)}</td>
                       </tr>
                     ))}
