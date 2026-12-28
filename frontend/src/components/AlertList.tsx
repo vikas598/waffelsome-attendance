@@ -3,6 +3,7 @@ import type { Alert } from "../api/types";
 import { ALERTS_CHANGED } from "./alerts";
 import { useAction, useLoad } from "./hooks";
 import { Button, LIST, Notice, PageTitle, ROW } from "./ui";
+import Loader from "./Loader";
 
 export default function AlertList() {
   const { data: alerts, error, reload } = useLoad<Alert[]>("/notifications");
@@ -35,7 +36,7 @@ export default function AlertList() {
         Alerts
       </PageTitle>
       <Notice error={error || action.error} />
-      {!alerts && !error && <p>Loading…</p>}
+      {!alerts && !error && <Loader />}
       {alerts?.length === 0 && <p>No alerts yet.</p>}
       <ul className={LIST}>
         {alerts?.map((alert) => (

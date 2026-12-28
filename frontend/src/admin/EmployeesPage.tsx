@@ -12,6 +12,7 @@ import {
   STATUS_LABEL,
   StatusText,
 } from "../components/ui";
+import Loader from "../components/Loader";
 
 const STATUSES: Status[] = ["pending", "active", "suspended", "deactivated", "rejected"];
 
@@ -33,7 +34,7 @@ export default function EmployeesPage() {
         ))}
       </div>
       <Notice error={error} />
-      {!employees && !error && <p>Loading…</p>}
+      {!employees && !error && <Loader />}
       {shown?.length === 0 && (
         <p>
           {selected === "pending"

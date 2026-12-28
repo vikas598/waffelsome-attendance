@@ -17,6 +17,7 @@ import {
   SPLIT,
   StatusText,
 } from "../components/ui";
+import Loader from "../components/Loader";
 
 type Props = {
   employee: EmployeeDetail;
@@ -36,7 +37,7 @@ export default function EmployeeDetailPage() {
 
   const loadError = employee.error || outlets.error || shifts.error;
   if (loadError) return <Notice error={loadError} />;
-  if (!employee.data || !outlets.data || !shifts.data) return <p>Loading…</p>;
+  if (!employee.data || !outlets.data || !shifts.data) return <Loader />;
 
   const data = employee.data;
   const props: Props = {

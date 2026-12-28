@@ -3,6 +3,7 @@ import type { SheetSync } from "../api/types";
 import { useAction, useLoad } from "../components/hooks";
 import { Button, LIST, Notice, PageTitle, ROW } from "../components/ui";
 import { formatDateTime } from "../employee/format";
+import Loader from "../components/Loader";
 
 export default function SheetSyncPage() {
   const { data, error, reload, setData } = useLoad<SheetSync>("/admin/sync-jobs");
@@ -25,7 +26,7 @@ export default function SheetSyncPage() {
         Sheet sync
       </PageTitle>
       <Notice error={error || action.error} done={action.done} />
-      {!data && !error && <p>Loading…</p>}
+      {!data && !error && <Loader />}
       {data && (
         <>
           <p>

@@ -7,6 +7,7 @@ import CheckIn from "./CheckIn";
 import CheckOut from "./CheckOut";
 import DaySummary from "./DaySummary";
 import { formatDay, formatDuration } from "./format";
+import Loader from "../components/Loader";
 
 export default function TodayPanel() {
   const { data: today, error, reload } = useLoad<Today>("/me/today");
@@ -20,7 +21,7 @@ export default function TodayPanel() {
     return () => document.removeEventListener("visibilitychange", refresh);
   }, [reload]);
 
-  if (!today) return error ? <Notice error={error} /> : <p>Loading…</p>;
+  if (!today) return error ? <Notice error={error} /> : <Loader />;
   const { session } = today;
 
   return (

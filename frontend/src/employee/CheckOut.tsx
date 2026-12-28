@@ -3,6 +3,7 @@ import { useState } from "react";
 import { api } from "../api/client";
 import type { Today } from "../api/types";
 import { useAction } from "../components/hooks";
+import { Waffle } from "../components/Loader";
 import { Button, Notice } from "../components/ui";
 import { formatDuration, minutesBetween } from "./format";
 import { readPosition } from "./location";
@@ -41,6 +42,7 @@ export default function CheckOut({ onDone }: { onDone: () => Promise<void> }) {
           </p>
           <div className="flex gap-3">
             <Button className="flex-1" disabled={busy} onClick={confirm}>
+              {busy && <Waffle className="mr-2 inline-block size-6 bg-white align-middle" />}
               {busy ? "Checking out…" : "Check out now"}
             </Button>
             <Button variant="plain" disabled={busy} onClick={() => setWorked(null)}>

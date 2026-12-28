@@ -7,6 +7,7 @@ import MonthNav from "../components/MonthNav";
 import { CARD, Notice, PageTitle, Select } from "../components/ui";
 import { useMonthly } from "../components/useMonthly";
 import { formatDuration, formatMoney, formatNet } from "../employee/format";
+import Loader from "../components/Loader";
 
 const CELL = "whitespace-nowrap py-2 pr-4 text-left align-top";
 
@@ -38,7 +39,7 @@ export default function PerformancePage() {
       </div>
       {current && <MonthNav month={month} current={current} onChange={setMonth} />}
       <Notice error={error || outlets.error} />
-      {!data && !error && <p>Loading…</p>}
+      {!data && !error && <Loader />}
       {data?.rows.length === 0 && <p>No employees in this month.</p>}
       {data && data.rows.length > 0 && (
         <div className={`${CARD} overflow-x-auto`}>

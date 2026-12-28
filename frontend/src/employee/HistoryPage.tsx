@@ -8,6 +8,7 @@ import DaySummary from "./DaySummary";
 import EmployeeShell from "./EmployeeShell";
 import { formatDay } from "./format";
 import MonthSummary from "./MonthSummary";
+import Loader from "../components/Loader";
 
 function Month({ current, timeZone }: { current: string; timeZone: string }) {
   const [month, setMonth] = useState(current);
@@ -19,7 +20,7 @@ function Month({ current, timeZone }: { current: string; timeZone: string }) {
     <>
       <MonthNav month={month} current={current} onChange={setMonth} />
       <Notice error={error} />
-      {(!days.data || !calendar.data) && !error && <p>Loading…</p>}
+      {(!days.data || !calendar.data) && !error && <Loader />}
       {days.data && calendar.data && (
         <AttendanceCalendar
           key={month}
@@ -49,6 +50,7 @@ export default function HistoryPage() {
     <EmployeeShell>
       <PageTitle>My attendance</PageTitle>
       <Notice error={error} />
+      {!today && !error && <Loader />}
       {today && <Month current={today.attendance_date.slice(0, 7)} timeZone={today.timezone} />}
     </EmployeeShell>
   );

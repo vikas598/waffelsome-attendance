@@ -8,6 +8,7 @@ import MonthNav from "../components/MonthNav";
 import { Button, CARD, Field, Notice, PageTitle } from "../components/ui";
 import { useMonthly } from "../components/useMonthly";
 import { formatDay, formatMoney, monthName } from "../employee/format";
+import Loader from "../components/Loader";
 
 const CELL = "whitespace-nowrap py-2 pr-4 text-left align-top";
 
@@ -127,7 +128,7 @@ export default function PayrollPage() {
       </PageTitle>
       {current && <MonthNav month={month} current={current} onChange={setMonth} />}
       <Notice error={error || file.error} />
-      {!data && !error && <p>Loading…</p>}
+      {!data && !error && <Loader />}
       {data && (
         <>
           <p className="rounded-md border border-line bg-tint p-4 text-lg">

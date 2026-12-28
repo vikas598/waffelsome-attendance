@@ -16,6 +16,7 @@ import {
   ROW,
   SPLIT,
 } from "../components/ui";
+import Loader from "../components/Loader";
 
 const EMPTY = { full_name: "", phone: "", password: "" };
 
@@ -38,6 +39,7 @@ export default function AdminsPage() {
       <Notice error={error} />
       <div className={SPLIT}>
         <div className={COLUMN}>
+          {!admins && !error && <Loader />}
           <ul className={LIST}>
             {admins?.map((admin) => (
               <li key={admin.id} className={`${ROW} flex items-center gap-3`}>

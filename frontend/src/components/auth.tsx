@@ -3,6 +3,7 @@ import { Navigate } from "react-router-dom";
 
 import { api, refreshSession, setAccessToken, setSignedOutListener } from "../api/client";
 import type { Me, Role } from "../api/types";
+import Loader from "./Loader";
 
 type Token = { access_token: string };
 
@@ -74,7 +75,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       ),
   };
 
-  if (starting) return <p className="p-6">Loading…</p>;
+  if (starting) return <Loader className="min-h-dvh items-center" />;
   if (startError) {
     return (
       <div className="p-6">

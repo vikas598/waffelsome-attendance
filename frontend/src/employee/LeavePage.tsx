@@ -18,6 +18,7 @@ import {
 import EmployeeShell from "./EmployeeShell";
 import { addDays, formatDay, formatRange, monthDates, monthName, shiftMonth } from "./format";
 import { REQUEST_STATUS } from "./requestStatus";
+import Loader from "../components/Loader";
 
 const days = (count: number) => (count === 1 ? "1 day" : `${count} days`);
 
@@ -131,7 +132,7 @@ function Preview({ start, end }: { start: string; end: string }) {
   }, [start, end]);
 
   if (error) return <Notice error={error} />;
-  if (!preview) return <p>Checking those dates…</p>;
+  if (!preview) return <Loader label="Checking those dates" size="size-8" className="py-1" />;
   return (
     <p className="rounded-md bg-tint px-3 py-2">
       {days(preview.days)}: {preview.paid} paid, {preview.unpaid} unpaid.
@@ -255,11 +256,12 @@ export default function LeavePage() {
               paid days left this month.
             </p>
           )}
+          {!today.data && !today.error && <Loader />}
           {today.data && <AskForLeave today={today.data.attendance_date} onSent={reload} />}
         </div>
         <section className="min-w-0 space-y-3">
           <h2 className="text-lg font-bold">Your requests</h2>
-          {!data && !error && <p>Loading…</p>}
+          {!data && !error && <Loader />}
           {data?.requests.length === 0 && <p>You have not asked for leave yet.</p>}
           <ul className={LIST}>
             {data?.requests.map((leave) => (

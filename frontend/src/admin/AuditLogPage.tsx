@@ -5,6 +5,7 @@ import DateFilter from "../components/DateFilter";
 import { useLoad } from "../components/hooks";
 import { Button, CARD, LIST, Notice, PageTitle, ROW, Select } from "../components/ui";
 import { formatDateTime } from "../employee/format";
+import Loader from "../components/Loader";
 
 /** "paid_leaves_per_month" reads as "Paid leaves per month". */
 function words(name: string): string {
@@ -105,7 +106,7 @@ export default function AuditLogPage() {
       </div>
 
       <Notice error={error} />
-      {!data && !error && <p>Loading…</p>}
+      {!data && !error && <Loader />}
       {data?.items.length === 0 && <p>Nothing matches.</p>}
       <ul className={LIST}>
         {data?.items.map((entry) => <Entry key={entry.id} entry={entry} />)}

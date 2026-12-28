@@ -15,6 +15,7 @@ import {
   ROW,
   SPLIT,
 } from "../components/ui";
+import Loader from "../components/Loader";
 
 export function hoursText(minutes: number): string {
   const rest = minutes % 60;
@@ -61,6 +62,7 @@ export default function ShiftsPage() {
             you add becomes the default.
           </p>
           <Notice error={error} />
+          {!shifts && !error && <Loader />}
           <ul className={LIST}>
             {shifts?.map((shift) => (
               <li key={shift.id} className={`${ROW} flex flex-wrap items-center justify-between gap-3`}>

@@ -19,6 +19,7 @@ import { Badge, Button, CARD, LIST, Notice, PageTitle, ROW, Select } from "../co
 import DaySummary from "../employee/DaySummary";
 import { formatDateTime, formatDay, monthDates } from "../employee/format";
 import { REQUEST_STATUS } from "../employee/requestStatus";
+import Loader from "../components/Loader";
 
 const TYPE_LABEL = { missed_checkin: "Missed check-in", missed_checkout: "Missed checkout" };
 
@@ -105,6 +106,7 @@ function Requests({ employeeId }: { employeeId: string }) {
     <section className="space-y-3">
       <h2 className="text-lg font-bold">Their missed entry requests</h2>
       <Notice error={error} />
+      {!data && !error && <Loader />}
       {data?.length === 0 && <p>They have not sent any.</p>}
       <ul className={LIST}>
         {data?.map((request) => (
@@ -159,7 +161,7 @@ function EmployeeMonth({
     <>
       <MonthNav month={month} current={current} onChange={onChange} />
       <Notice error={error} />
-      {(!list || !calendar) && !error && <p>Loading…</p>}
+      {(!list || !calendar) && !error && <Loader />}
       {list && calendar && (
         <AttendanceCalendar
           key={month}
@@ -276,7 +278,7 @@ function Everyone({
       </div>
 
       <Notice error={error || outlets.error} />
-      {!data && !error && <p>Loading…</p>}
+      {!data && !error && <Loader />}
       {data?.rows.length === 0 && (
         <p>No check-ins match. Choose an employee to see every date, with leave and absences.</p>
       )}

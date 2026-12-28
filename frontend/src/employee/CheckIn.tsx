@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 
 import { api } from "../api/client";
 import { useAction } from "../components/hooks";
+import { Waffle } from "../components/Loader";
 import { Button, Notice } from "../components/ui";
 import CameraCapture from "./CameraCapture";
 import { readPosition, type Position } from "./location";
@@ -49,6 +50,7 @@ export default function CheckIn({ onDone }: { onDone: () => Promise<void> }) {
       {(step === "start" || step === "locating") && (
         <>
           <Button className="min-h-14 w-full text-base!" disabled={step === "locating"} onClick={locate}>
+            {step === "locating" && <Waffle className="mr-2 inline-block size-6 bg-white align-middle" />}
             {step === "locating" ? "Reading your location…" : "Check in"}
           </Button>
           <p className="text-sm text-muted">
@@ -70,6 +72,7 @@ export default function CheckIn({ onDone }: { onDone: () => Promise<void> }) {
           <img src={preview} alt="Your check-in photo" className="w-full rounded-md" />
           <div className="flex gap-3">
             <Button className="flex-1" disabled={busy} onClick={send}>
+              {busy && <Waffle className="mr-2 inline-block size-6 bg-white align-middle" />}
               {busy ? "Checking in…" : "Send and check in"}
             </Button>
             <Button variant="plain" disabled={busy} onClick={() => setStep("camera")}>

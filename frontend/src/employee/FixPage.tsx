@@ -18,6 +18,7 @@ import {
 import EmployeeShell from "./EmployeeShell";
 import { addDays, formatDateTime, formatDay } from "./format";
 import { REQUEST_STATUS } from "./requestStatus";
+import Loader from "../components/Loader";
 
 const TYPE_LABEL = { missed_checkin: "Missed check-in", missed_checkout: "Missed checkout" };
 
@@ -114,6 +115,7 @@ export default function FixPage() {
         </div>
         <section className="min-w-0 space-y-3">
           <h2 className="text-lg font-bold">Your requests</h2>
+          {!requests && !error && <Loader />}
           {requests?.length === 0 && <p>Nothing sent yet.</p>}
           <ul className={LIST}>
             {zone &&

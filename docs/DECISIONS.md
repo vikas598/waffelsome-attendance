@@ -99,3 +99,4 @@ Business decisions are in SRS section 10. This file records technical choices. A
 | 2026-12-28 | Menu and tile icons are a few SVG paths in `components/icons.tsx`, always beside a word | No new package |
 | 2026-12-28 | Employees choose leave days on a month calendar (tap the first day, then the last), in place of two date boxes. The reason box holds several lines and stays optional | The project owner asked for it; the SRS makes the reason optional |
 | 2026-12-28 | Attendance calendar colours are see-through tints with dark text. Absent is a mid grey and paid leave a light grey | The project owner found the solid colours too heavy. The word in each box still names the day |
+| 2026-12-28 | While something loads, the round waffle mark turns unevenly in place of the word "Loading". Buttons that wait keep their words, with a small waffle. For reduced motion it fades and does not spin | The project owner asked for a waffle that does not turn like a machine |

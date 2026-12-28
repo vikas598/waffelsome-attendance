@@ -6,6 +6,7 @@ import type { Outlet, ShiftPolicy } from "../api/types";
 import { useAction, useLoad } from "../components/hooks";
 import MapPreview from "../components/MapPreview";
 import { Button, CARD, Field, Notice, PageTitle, Select } from "../components/ui";
+import Loader from "../components/Loader";
 
 export default function OutletFormPage() {
   const { outletId } = useParams();
@@ -17,7 +18,7 @@ export default function OutletFormPage() {
 function ExistingOutlet({ id, shifts }: { id: string; shifts: ShiftPolicy[] }) {
   const { data, error } = useLoad<Outlet>(`/admin/outlets/${id}`);
   if (error) return <Notice error={error} />;
-  if (!data) return <p>Loading…</p>;
+  if (!data) return <Loader />;
   return <OutletForm key={data.id} outlet={data} shifts={shifts} />;
 }
 

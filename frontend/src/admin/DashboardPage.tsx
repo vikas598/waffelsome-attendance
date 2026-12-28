@@ -8,6 +8,7 @@ import { CARD, Notice, PageTitle, SPLIT } from "../components/ui";
 import { useMonthly } from "../components/useMonthly";
 import { formatDay, formatDuration, formatNet } from "../employee/format";
 import OutletPrompt from "./OutletPrompt";
+import Loader from "../components/Loader";
 
 /** A figure with its icon. With an address, the whole tile opens it. */
 function Count({ label, value, to, icon, wide = false }: {
@@ -54,7 +55,7 @@ export default function DashboardPage() {
     <>
       <PageTitle>Dashboard</PageTitle>
       <Notice error={error} />
-      {!data && !error && <p>Loading…</p>}
+      {!data && !error && <Loader />}
       {data && today && (
         <>
           {today.active_outlets === 0 && (

@@ -84,3 +84,65 @@
     outline-offset: 2px;
   }
 }
+
+/*
+ * The loading waffle. It pulls back, swings, drags, wobbles and swings again, so that it
+ * moves like a thing with weight. Each step has its own easing.
+ */
+.waffle-turn {
+  animation: waffle-turn 2.6s infinite;
+}
+
+@keyframes waffle-turn {
+  0% {
+    transform: scale(1) rotate(0deg);
+    animation-timing-function: ease-out;
+  }
+  10% {
+    transform: scale(1) rotate(-18deg);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.75, 0.6);
+  }
+  30% {
+    transform: scale(1.06, 0.94) rotate(132deg);
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1);
+  }
+  44% {
+    transform: scale(1) rotate(179deg);
+    animation-timing-function: ease-in-out;
+  }
+  53% {
+    transform: scale(1) rotate(163deg);
+    animation-timing-function: ease-in-out;
+  }
+  60% {
+    transform: scale(1) rotate(172deg);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.5);
+  }
+  81% {
+    transform: scale(0.95, 1.05) rotate(383deg);
+    animation-timing-function: ease-in-out;
+  }
+  91% {
+    transform: scale(1.02, 0.98) rotate(352deg);
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    transform: scale(1) rotate(360deg);
+  }
+}
+
+/* For people who ask for less movement: it stays put and fades. */
+@media (prefers-reduced-motion: reduce) {
+  .waffle-turn {
+    animation: waffle-fade 1.6s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes waffle-fade {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.4;
+  }
+}

@@ -6,6 +6,7 @@ import type { AdminCorrection, AdminLeave, RequestStatus } from "../api/types";
 import { useAction, useLoad } from "../components/hooks";
 import { Button, Field, FilterChip, LIST, Notice, PageTitle, ROW } from "../components/ui";
 import { formatDateTime, formatDay, formatRange } from "../employee/format";
+import Loader from "../components/Loader";
 
 const FILTERS: { status: RequestStatus; label: string }[] = [
   { status: "pending", label: "Waiting" },
@@ -189,6 +190,7 @@ function Lists({ status }: { status: RequestStatus }) {
       <section className="space-y-3">
         <h2 className="text-lg font-bold">Leave</h2>
         <Notice error={leaves.error} />
+        {!leaves.data && !leaves.error && <Loader />}
         {leaves.data?.length === 0 && <p>No leave requests here.</p>}
         <ul className={LIST}>
           {leaves.data?.map((leave) => (
@@ -199,6 +201,7 @@ function Lists({ status }: { status: RequestStatus }) {
       <section className="space-y-3">
         <h2 className="text-lg font-bold">Missed check-ins and checkouts</h2>
         <Notice error={corrections.error} />
+        {!corrections.data && !corrections.error && <Loader />}
         {corrections.data?.length === 0 && <p>No missed entries here.</p>}
         <ul className={LIST}>
           {corrections.data?.map((request) => (

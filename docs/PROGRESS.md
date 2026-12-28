@@ -21,6 +21,9 @@
 4. Project owner: try leave, a missed entry and alerts on a real phone, and open a real check-in photo from the Attendance tab.
 5. Before staff use: follow "Before staff use it" in `docs/DEPLOYMENT.md`.
 
+## Waffle loader (2026-12-28)
+On `new-template`, frontend only: `components/Loader.tsx` and the keyframes at the end of `index.css`. It replaces every loading message and also shows where screens used to wait blank. `npm run build` passes, with a new warning that the script file is just over 500 kB. In a browser with requests slowed, on a temporary database since dropped: the first screen, staff and admin screens, the Leave date check and the check-in location button. Not tried: a real phone, the reduced-motion setting, and the "Checking in" and "Checking out" buttons.
+
 ## Leave calendar and softer colours (2026-12-28)
 On `new-template`, frontend only. The employee's Leave page picks days on a calendar and has a larger reason box; attendance calendar colours are tints. `npm run build` passes. In a browser against a temporary database, since dropped: a three-day request with a reason sent at 375px, History colours at 375px, and Leave at 1280px. Backend tests were not run, as no backend file changed.
 

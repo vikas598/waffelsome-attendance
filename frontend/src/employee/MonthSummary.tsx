@@ -4,6 +4,7 @@ import type { MySummary } from "../api/types";
 import { useLoad } from "../components/hooks";
 import { CARD, Notice } from "../components/ui";
 import { formatDuration, formatMoney, formatNet } from "./format";
+import Loader from "../components/Loader";
 
 function Line({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -18,7 +19,8 @@ function Line({ label, children }: { label: string; children: ReactNode }) {
 export default function MonthSummary({ month, current }: { month: string; current: string }) {
   const { data, error } = useLoad<MySummary>(`/me/summary?month=${month}`);
   if (error) return <Notice error={error} />;
-  if (!data?.figures) return null;
+  if (!data) return <Loader />;
+  if (!data.figures) return null;
   const figures = data.figures;
   const soFar = !data.finalized && month === current;
 

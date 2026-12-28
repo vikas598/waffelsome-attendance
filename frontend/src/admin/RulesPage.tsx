@@ -4,6 +4,7 @@ import { api } from "../api/client";
 import type { Settings } from "../api/types";
 import { useAction, useLoad } from "../components/hooks";
 import { Button, CARD, Field, Notice, PageTitle } from "../components/ui";
+import Loader from "../components/Loader";
 
 type Key = keyof Settings;
 
@@ -72,7 +73,7 @@ export default function RulesPage() {
     <>
       <PageTitle>Rules</PageTitle>
       <Notice error={error} />
-      {!data && !error && <p>Loading…</p>}
+      {!data && !error && <Loader />}
       {data && (
         <form className={`${CARD} max-w-xl space-y-4`} onSubmit={action.submit(save, "Saved.")}>
           {RULES.map(({ key, label, min, max, hint }) => (

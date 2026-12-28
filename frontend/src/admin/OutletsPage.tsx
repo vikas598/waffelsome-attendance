@@ -5,6 +5,7 @@ import { useLoad } from "../components/hooks";
 import Icon from "../components/icons";
 import { Badge, buttonClass, LIST, Notice, PageTitle, ROW } from "../components/ui";
 import OutletPrompt from "./OutletPrompt";
+import Loader from "../components/Loader";
 
 export default function OutletsPage() {
   const { data: outlets, error } = useLoad<Outlet[]>("/admin/outlets");
@@ -23,7 +24,7 @@ export default function OutletsPage() {
         Outlets
       </PageTitle>
       <Notice error={error} />
-      {!outlets && !error && <p>Loading…</p>}
+      {!outlets && !error && <Loader />}
       {outlets?.length === 0 && (
         <OutletPrompt title="No outlets yet." action="Add your first outlet" />
       )}
