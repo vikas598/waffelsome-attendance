@@ -2,7 +2,7 @@ import { useEffect } from "react";
 
 import type { Today } from "../api/types";
 import { useLoad } from "../components/hooks";
-import { Notice } from "../components/ui";
+import { CARD, Notice } from "../components/ui";
 import CheckIn from "./CheckIn";
 import CheckOut from "./CheckOut";
 import DaySummary from "./DaySummary";
@@ -24,7 +24,7 @@ export default function TodayPanel() {
   const { session } = today;
 
   return (
-    <section className="space-y-4" aria-label="Today">
+    <section className={`${CARD} space-y-4`} aria-label="Today">
       <Notice error={error} />
       <div>
         <h2 className="text-lg font-bold">{formatDay(today.attendance_date)}</h2>

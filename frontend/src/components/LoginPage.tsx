@@ -4,7 +4,7 @@ import { Link, Navigate, useLocation } from "react-router-dom";
 import { homeFor, useAuth } from "./auth";
 import { useAction } from "./hooks";
 import { Shell } from "./Shell";
-import { Button, Field, Notice, PageTitle } from "./ui";
+import { Button, CARD, Field, Notice, PageTitle } from "./ui";
 
 export default function LoginPage() {
   const { me, signIn } = useAuth();
@@ -19,7 +19,7 @@ export default function LoginPage() {
     <Shell>
       <PageTitle>Sign in</PageTitle>
       <Notice done={error ? undefined : registered} />
-      <form className="space-y-4" onSubmit={submit(() => signIn(phone, password))}>
+      <form className={`${CARD} space-y-4`} onSubmit={submit(() => signIn(phone, password))}>
         <Field
           label="Phone number"
           type="tel"
@@ -47,7 +47,7 @@ export default function LoginPage() {
           Create an account
         </Link>
       </p>
-      <p className="text-sm opacity-80">Forgot your password? Ask your admin to reset it.</p>
+      <p className="text-sm text-muted">Forgot your password? Ask your admin to reset it.</p>
     </Shell>
   );
 }

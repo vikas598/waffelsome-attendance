@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import type { MySummary } from "../api/types";
 import { useLoad } from "../components/hooks";
-import { Notice } from "../components/ui";
+import { CARD, Notice } from "../components/ui";
 import { formatDuration, formatMoney, formatNet } from "./format";
 
 function Line({ label, children }: { label: string; children: ReactNode }) {
@@ -23,7 +23,7 @@ export default function MonthSummary({ month, current }: { month: string; curren
   const soFar = !data.finalized && month === current;
 
   return (
-    <section className="space-y-3 rounded-md bg-batter p-3">
+    <section className={`${CARD} space-y-3`}>
       <h3 className="font-bold">
         {data.finalized ? "Finalized" : soFar ? "Estimate so far" : "Estimate"}
       </h3>
@@ -40,7 +40,7 @@ export default function MonthSummary({ month, current }: { month: string; curren
         <Line label="Overtime">{formatDuration(figures.overtime_minutes)}</Line>
         <Line label="Balance">{formatNet(figures.net_minutes)}</Line>
       </dl>
-      <dl className="space-y-1 border-t border-syrup/20 pt-3">
+      <dl className="space-y-1 border-t border-line pt-3">
         <Line label="Monthly salary">{formatMoney(figures.monthly_salary)}</Line>
         {figures.salary_earned !== figures.monthly_salary && (
           <Line label="Salary for this month">{formatMoney(figures.salary_earned)}</Line>

@@ -5,7 +5,7 @@ import { homeFor, useAuth } from "./auth";
 import { useAction } from "./hooks";
 import { PASSWORD_HINT } from "./RegisterPage";
 import { Shell } from "./Shell";
-import { Button, Field, Notice, PageTitle } from "./ui";
+import { Button, CARD, Field, Notice, PageTitle } from "./ui";
 
 export default function ChangePasswordPage() {
   const { me, changePassword } = useAuth();
@@ -27,7 +27,7 @@ export default function ChangePasswordPage() {
       {me.must_change_password && (
         <p>Your admin set a temporary password. Choose your own to continue.</p>
       )}
-      <form className="space-y-4" onSubmit={submit(change)}>
+      <form className={`${CARD} space-y-4`} onSubmit={submit(change)}>
         <Field
           label={me.must_change_password ? "Temporary password" : "Current password"}
           type="password"

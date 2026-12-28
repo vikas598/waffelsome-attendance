@@ -1,7 +1,7 @@
 import { useAuth } from "../components/auth";
 import { useAction } from "../components/hooks";
 import { Shell } from "../components/Shell";
-import { Button, Notice, PageTitle, StatusText } from "../components/ui";
+import { Button, CARD, Notice, PageTitle, StatusText } from "../components/ui";
 import EmployeeShell from "./EmployeeShell";
 import TodayPanel from "./TodayPanel";
 
@@ -22,7 +22,7 @@ export default function HomePage() {
       <EmployeeShell>
         <PageTitle>{me.full_name}</PageTitle>
         <TodayPanel />
-        <p className="text-sm opacity-80">
+        <p className="text-sm text-muted">
           Employee code {me.employee_code}, phone {me.phone}
         </p>
       </EmployeeShell>
@@ -32,7 +32,7 @@ export default function HomePage() {
   return (
     <Shell>
       <PageTitle>{me.full_name}</PageTitle>
-      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+      <dl className={`${CARD} grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2`}>
         <dt>Account</dt>
         <dd>
           <StatusText status={me.status} />

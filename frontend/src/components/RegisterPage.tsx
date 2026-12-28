@@ -5,7 +5,7 @@ import { api } from "../api/client";
 import { homeFor, useAuth } from "./auth";
 import { useAction } from "./hooks";
 import { Shell } from "./Shell";
-import { Button, Field, Notice, PageTitle } from "./ui";
+import { Button, CARD, Field, Notice, PageTitle } from "./ui";
 
 export const PASSWORD_HINT = "At least 8 characters, with a letter and a number.";
 
@@ -30,7 +30,7 @@ export default function RegisterPage() {
   return (
     <Shell>
       <PageTitle>Create an account</PageTitle>
-      <form className="space-y-4" onSubmit={submit(register)}>
+      <form className={`${CARD} space-y-4`} onSubmit={submit(register)}>
         <Field
           label="Full name"
           autoComplete="name"

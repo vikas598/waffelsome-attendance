@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { DayRecord, Today } from "../api/types";
 import { useLoad } from "../components/hooks";
 import MonthNav from "../components/MonthNav";
-import { Notice, PageTitle } from "../components/ui";
+import { CARD, Notice, PageTitle } from "../components/ui";
 import DaySummary from "./DaySummary";
 import EmployeeShell from "./EmployeeShell";
 import { formatDay } from "./format";
@@ -19,9 +19,9 @@ function Month({ current, timeZone }: { current: string; timeZone: string }) {
       <Notice error={error} />
       {!days && !error && <p>Loading…</p>}
       {days?.length === 0 && <p>No check-ins in this month.</p>}
-      <ul className="divide-y divide-line">
+      <ul className="space-y-3">
         {days?.map((day) => (
-          <li key={day.attendance_date} className="py-3">
+          <li key={day.attendance_date} className={`${CARD} space-y-2`}>
             <h3 className="font-bold">
               {formatDay(day.attendance_date)}, {day.outlet_name}
             </h3>

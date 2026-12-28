@@ -67,7 +67,7 @@ export default function CameraCapture({ onTake, onCancel }: {
           playsInline
           muted
           onLoadedMetadata={() => setReady(true)}
-          className="w-full -scale-x-100 rounded-md bg-syrup"
+          className="w-full -scale-x-100 rounded-md bg-ink"
         />
       )}
       <div className="flex gap-3">

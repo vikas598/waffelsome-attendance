@@ -48,10 +48,10 @@ export default function CheckIn({ onDone }: { onDone: () => Promise<void> }) {
       <Notice error={error} />
       {(step === "start" || step === "locating") && (
         <>
-          <Button className="w-full text-lg" disabled={step === "locating"} onClick={locate}>
+          <Button className="min-h-14 w-full text-base!" disabled={step === "locating"} onClick={locate}>
             {step === "locating" ? "Reading your location…" : "Check in"}
           </Button>
-          <p className="text-sm opacity-80">
+          <p className="text-sm text-muted">
             Your photo and location are recorded for attendance and deleted after 45 days.
           </p>
         </>

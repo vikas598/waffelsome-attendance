@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { api } from "../api/client";
 import type { Leave, LeaveOverview, LeavePreview, Today } from "../api/types";
 import { useAction, useLoad } from "../components/hooks";
-import { Badge, Button, Field, Notice, PageTitle } from "../components/ui";
+import { Badge, Button, CARD, Field, Notice, PageTitle } from "../components/ui";
 import EmployeeShell from "./EmployeeShell";
 import { addDays, formatDay, formatRange } from "./format";
 import { REQUEST_STATUS } from "./requestStatus";
@@ -30,7 +30,7 @@ function Preview({ start, end }: { start: string; end: string }) {
   if (error) return <Notice error={error} />;
   if (!preview) return <p>Checking those dates…</p>;
   return (
-    <p className="rounded-md bg-batter px-3 py-2">
+    <p className="rounded-md bg-tint px-3 py-2">
       {days(preview.days)}: {preview.paid} paid, {preview.unpaid} unpaid.
       {preview.unpaid > 0 &&
         ` ${days(preview.unpaid)} of salary ${preview.unpaid === 1 ? "is" : "are"} deducted.`}
@@ -57,7 +57,7 @@ function AskForLeave({ today, onSent }: { today: string; onSent: () => Promise<v
   };
 
   return (
-    <form className="space-y-3" onSubmit={action.submit(send, "Sent to your admin.")}>
+    <form className={`${CARD} space-y-3`} onSubmit={action.submit(send, "Sent to your admin.")}>
       <h2 className="text-lg font-bold">Ask for leave</h2>
       <div className="grid grid-cols-2 gap-3">
         <Field
@@ -108,7 +108,7 @@ function Request({ leave, onChange }: { leave: Leave; onChange: () => Promise<vo
     });
 
   return (
-    <li className="space-y-1 py-3">
+    <li className={`${CARD} space-y-2`}>
       <h3 className="font-bold">{formatRange(leave.start_date, leave.end_date)}</h3>
       <p>
         <Badge tone={REQUEST_STATUS[leave.status].tone}>{REQUEST_STATUS[leave.status].label}</Badge>
@@ -159,11 +159,11 @@ export default function LeavePage() {
         </p>
       )}
       {today.data && <AskForLeave today={today.data.attendance_date} onSent={reload} />}
-      <section className="border-t border-line pt-4">
+      <section className="space-y-3">
         <h2 className="text-lg font-bold">Your requests</h2>
         {!data && !error && <p>Loading…</p>}
         {data?.requests.length === 0 && <p>You have not asked for leave yet.</p>}
-        <ul className="divide-y divide-line">
+        <ul className="space-y-3">
           {data?.requests.map((leave) => (
             <Request key={leave.id} leave={leave} onChange={reload} />
           ))}

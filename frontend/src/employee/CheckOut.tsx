@@ -31,7 +31,7 @@ export default function CheckOut({ onDone }: { onDone: () => Promise<void> }) {
     <div className="space-y-3">
       <Notice error={error} />
       {worked === null ? (
-        <Button className="w-full text-lg" disabled={busy} onClick={ask}>
+        <Button className="min-h-14 w-full text-base!" disabled={busy} onClick={ask}>
           Check out
         </Button>
       ) : (

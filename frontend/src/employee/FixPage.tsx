@@ -3,7 +3,7 @@ import { useState } from "react";
 import { api } from "../api/client";
 import type { Correction, Today } from "../api/types";
 import { useAction, useLoad } from "../components/hooks";
-import { Badge, Button, Field, Notice, PageTitle, Select } from "../components/ui";
+import { Badge, Button, CARD, Field, Notice, PageTitle, Select } from "../components/ui";
 import EmployeeShell from "./EmployeeShell";
 import { addDays, formatDateTime, formatDay } from "./format";
 import { REQUEST_STATUS } from "./requestStatus";
@@ -37,7 +37,7 @@ function Form({ today, onSent }: { today: string; onSent: () => Promise<void> })
   };
 
   return (
-    <form className="space-y-3" onSubmit={action.submit(send, "Sent to your admin.")}>
+    <form className={`${CARD} space-y-3`} onSubmit={action.submit(send, "Sent to your admin.")}>
       <Select
         label="What was missed?"
         value={type}
@@ -98,13 +98,13 @@ export default function FixPage() {
       <PageTitle>Fix attendance</PageTitle>
       <Notice error={error || today.error} />
       {today.data && <Form today={today.data.attendance_date} onSent={reload} />}
-      <section className="border-t border-line pt-4">
+      <section className="space-y-3">
         <h2 className="text-lg font-bold">Your requests</h2>
         {requests?.length === 0 && <p>Nothing sent yet.</p>}
-        <ul className="divide-y divide-line">
+        <ul className="space-y-3">
           {zone &&
             requests?.map((request) => (
-              <li key={request.id} className="space-y-1 py-3">
+              <li key={request.id} className={`${CARD} space-y-2`}>
                 <h3 className="font-bold">
                   {TYPE_LABEL[request.type]}, {formatDay(request.attendance_date)}
                 </h3>

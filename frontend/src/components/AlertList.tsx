@@ -2,7 +2,7 @@ import { api } from "../api/client";
 import type { Alert } from "../api/types";
 import { ALERTS_CHANGED } from "./alerts";
 import { useAction, useLoad } from "./hooks";
-import { Button, Notice, PageTitle } from "./ui";
+import { Button, CARD, Notice, PageTitle } from "./ui";
 
 export default function AlertList() {
   const { data: alerts, error, reload } = useLoad<Alert[]>("/notifications");
@@ -37,12 +37,17 @@ export default function AlertList() {
       <Notice error={error || action.error} />
       {!alerts && !error && <p>Loading…</p>}
       {alerts?.length === 0 && <p>No alerts yet.</p>}
-      <ul className="divide-y divide-line">
+      <ul className="space-y-3">
         {alerts?.map((alert) => (
-          <li key={alert.id} className="flex items-start justify-between gap-3 py-3">
+          <li
+            key={alert.id}
+            className={`${CARD} flex items-start justify-between gap-3 ${
+              alert.read_at ? "" : "border-l-4 border-l-brand"
+            }`}
+          >
             <div>
               <p className={alert.read_at ? "" : "font-bold"}>{alert.message}</p>
-              <p className="text-sm opacity-80">
+              <p className="text-sm text-muted">
                 {new Date(alert.created_at).toLocaleString("en-IN", {
                   day: "numeric",
                   month: "short",
