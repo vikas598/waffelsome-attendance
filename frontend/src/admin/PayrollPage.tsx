@@ -151,7 +151,7 @@ export default function PayrollPage() {
                       "Deduction",
                       data.finalized ? "Pay" : "Estimated pay",
                     ].map((heading) => (
-                      <th key={heading} className={CELL}>
+                      <th key={heading} className={`${CELL} whitespace-normal!`}>
                         {heading}
                       </th>
                     ))}

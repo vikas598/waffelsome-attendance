@@ -48,7 +48,7 @@ export function Select({ label, children, ...select }: SelectHTMLAttributes<HTML
 }
 
 const BUTTON =
-  "inline-flex min-h-11 items-center justify-center rounded border px-4 py-2 text-center text-sm font-bold uppercase tracking-wider disabled:opacity-50";
+  "inline-flex min-h-11 items-center justify-center rounded border px-4 py-2 text-center text-sm font-bold uppercase tracking-wide disabled:opacity-50";
 const VARIANTS = {
   primary: "border-brand bg-brand text-white enabled:hover:bg-brand-dark",
   plain: "border-ink bg-white text-ink enabled:hover:bg-tint",

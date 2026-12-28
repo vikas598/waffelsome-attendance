@@ -59,7 +59,7 @@ function AskForLeave({ today, onSent }: { today: string; onSent: () => Promise<v
   return (
     <form className={`${CARD} space-y-3`} onSubmit={action.submit(send, "Sent to your admin.")}>
       <h2 className="text-lg font-bold">Ask for leave</h2>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid gap-3 min-[26rem]:grid-cols-2">
         <Field
           label="From"
           type="date"

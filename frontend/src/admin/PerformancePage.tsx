@@ -58,7 +58,7 @@ export default function PerformancePage() {
                   "Balance",
                   data.finalized ? "Pay" : "Estimated pay",
                 ].map((heading) => (
-                  <th key={heading} className={CELL}>
+                  <th key={heading} className={`${CELL} whitespace-normal!`}>
                     {heading}
                   </th>
                 ))}
