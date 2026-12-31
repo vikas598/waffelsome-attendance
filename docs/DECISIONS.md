@@ -107,3 +107,6 @@ Business decisions are in SRS section 10. This file records technical choices. A
 | 2026-12-31 | The app sends its requests through Android itself (`CapacitorHttp`), with Capacitor's logging off. To be proved on a phone | Meant to keep the same-site sign-in cookie working with no backend change; logs could hold passwords and coordinates |
 | 2026-12-31 | The app's id is `com.wafflesome.attendance` | It cannot change once staff have installed the app |
 | 2026-12-31 | The Android app is not included in phone backups | A backup could copy the sign-in cookie or a shared payroll file |
+| 2026-12-31 | The phone stops at a reading accurate to 10 m, or takes the best one 10 seconds after the first acceptable one, or gives up after 25 seconds. The 50 m limit and the distance check on the server are unchanged | It used to send the first reading within 50 m, which could be 45 m off while a better one was seconds away |
+| 2026-12-31 | A check-in sent more than 2 minutes after its location was read takes a new reading first | Someone could leave the photo screen open, go home and check in from there |
+| 2026-12-31 | The outlet form warns, but does not refuse, when the radius is under 50 m | An accepted reading can be up to 50 m off, so people at the outlet may be refused |

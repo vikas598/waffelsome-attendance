@@ -23,6 +23,20 @@ On the branch `mobile-app`, not pushed or deployed. Capacitor 9 wraps the built 
 - Then: icon, splash screen, safe areas, denied or approximate location, no internet, the outlet map, signing and release notes.
 - Ask the owner: SRS section 8.2 lists a native app as out of scope. It has not been edited.
 
+## Location refused at the outlet (2026-12-31)
+On `mobile-app`, not deployed. The owner reported "outside the radius" in the app while standing at the outlet's coordinates.
+- Found by simulation: the first reading within 50 m was sent even when a much better one followed. Fixed in `employee/location.ts`. Both builds pass; no backend file changed, so backend tests were not run.
+- Checked: six reading patterns against the real file; the real check-in screen with a stand-in camera, GPS and server (a new reading after 2 minutes); and on the emulator, the app reads a set point exactly.
+- Not confirmed: that this was the owner's cause. If a real phone still refuses, compare the distance in the message with the outlet's saved coordinates and radius. A distance in kilometres means wrong or swapped coordinates.
+- The live website has the same fault until this is deployed.
+
+Security review of the same day, waiting for the owner's decision:
+- Fake GPS apps are not detected, and the website cannot detect them. The SRS leaves advanced detection out of scope.
+- Nobody is alerted when someone is refused outside the radius again and again.
+- A signed-out caller can make the server read a large upload (40 MB tried) before the 401.
+- Signing out clears the cookie, but a copied refresh token works until its 7 days end.
+- The site sends no Content-Security-Policy. Registration has no attempt limit.
+
 ## Profile photos: held back (2026-12-28)
 Built and tested on the branch `profile-photos` (commit `3888964`). It was merged and pushed, then the project owner asked to merge it later, so `main` reverts it. It was never deployed; Render stayed on `ec14f8a`.
 - To bring it back: on `main`, revert the commit titled `revert: hold back profile photos`. Merging the branch again does nothing, because `main` already has that commit. Then apply migration `0004` to `trial` and deploy both services.
