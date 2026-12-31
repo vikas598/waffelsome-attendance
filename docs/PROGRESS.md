@@ -13,6 +13,15 @@
 | 7. Jobs and Google Sheets | Done, except the schedule | Deployed on 2026-12-28. The job succeeded when run by hand from GitHub and the project owner saw the tabs in the `trial` Sheet. The one scheduled run failed (see below) |
 | 8. Final check | One item fails | README and `docs/ACCEPTANCE.md` written: 16 of 17 items pass, item 15 fails because of the scheduler |
 
+## Android app: started (2026-12-31)
+On the branch `mobile-app`, not pushed or deployed. Capacitor 9 wraps the built site; the same React code serves both. The owner chose Android first, iPhone later.
+- Done: packages, `frontend/capacitor.config.json`, a separate app build (`npm run build:app`, into `dist-app`) that calls the live site's address from `.env.app`, the Back button and sharing the payroll CSV (`src/native.ts`), and location messages without the words "site" and "browser". Both builds pass, and the website's bundle holds none of the app code. No backend file changed, so backend tests were not run. Nothing has run on a phone yet.
+- Blocked: the `frontend/android` project. The Capacitor CLI refuses Node 22; it needs Node 24, and building needs Android Studio 2026.1.4 or newer.
+- Next: `npx cap add android`; add the camera, location and internet permissions; keep the CSV cache out of backups; build on a phone.
+- Prove first on a phone: still signed in after closing the app fully (the refresh cookie is `SameSite=Strict`, sent through `CapacitorHttp`), and a check-in photo upload. If either fails, stop and agree a backend change with the owner.
+- Then: icon, splash screen, safe areas, denied or approximate location, no internet, the outlet map, signing and release notes.
+- Ask the owner: SRS section 8.2 lists a native app as out of scope. It has not been edited.
+
 ## Profile photos: held back (2026-12-28)
 Built and tested on the branch `profile-photos` (commit `3888964`). It was merged and pushed, then the project owner asked to merge it later, so `main` reverts it. It was never deployed; Render stayed on `ec14f8a`.
 - To bring it back: on `main`, revert the commit titled `revert: hold back profile photos`. Merging the branch again does nothing, because `main` already has that commit. Then apply migration `0004` to `trial` and deploy both services.

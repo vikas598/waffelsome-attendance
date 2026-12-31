@@ -1,0 +1,10 @@
+{
+  "appId": "com.wafflesome.attendance",
+  "appName": "Wafflesome",
+  "webDir": "dist-app",
+  "loggingBehavior": "none",
+  "plugins": {
+    "CapacitorHttp": { "enabled": true },
+    "CapacitorCookies": { "enabled": true }
+  }
+}

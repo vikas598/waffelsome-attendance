@@ -11,7 +11,7 @@ const WAIT_MS = 15_000;
 function bestPosition(): Promise<Position> {
   return new Promise((resolve, reject) => {
     if (!("geolocation" in navigator)) {
-      reject(new Error("This browser cannot read your location."));
+      reject(new Error("Your location cannot be read on this device."));
       return;
     }
     let best: Position | null = null;
@@ -40,7 +40,7 @@ function bestPosition(): Promise<Position> {
       (failure) => {
         // Other failures can pass; a refusal will not.
         if (failure.code === failure.PERMISSION_DENIED) {
-          finish("Allow location access for this site, then try again.");
+          finish("Allow location access, then try again.");
         }
       },
       { enableHighAccuracy: true, maximumAge: 0 },

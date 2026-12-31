@@ -1,7 +1,8 @@
 // The access token lives only in memory. The refresh token is an httpOnly cookie
 // the browser sends by itself, so a reload gets a new access token from it.
 
-const BASE = "/api/v1";
+// Empty on the website, which shares its address with /api. The phone app sets it in .env.app.
+const BASE = `${import.meta.env.VITE_API_ORIGIN ?? ""}/api/v1`;
 
 export class ApiError extends Error {
   code: string;
@@ -120,6 +121,13 @@ export async function download(path: string, filename: string): Promise<void> {
       error.message ?? "The file could not be downloaded.",
       response.status,
     );
+  }
+  if (import.meta.env.MODE === "app") {
+    const { shareTextFile } = await import("../native");
+    // Reading as text drops the mark that tells Excel the file is UTF-8, so it is put back.
+    const text = (await response.text()).replace(/^\ufeff?/, "\ufeff");
+    await shareTextFile(text, filename);
+    return;
   }
   const url = URL.createObjectURL(await response.blob());
   const link = document.createElement("a");

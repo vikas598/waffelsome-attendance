@@ -10,6 +10,10 @@ if (!root) {
   throw new Error("The #root element is missing from index.html.");
 }
 
+if (import.meta.env.MODE === "app") {
+  void import("./native").then(({ handleBackButton }) => handleBackButton());
+}
+
 createRoot(root).render(
   <StrictMode>
     <BrowserRouter>

@@ -73,6 +73,8 @@ Created in Phase 1. Correct this list if any command changes.
 | Test backend | `cd backend && uv run pytest` |
 | Run frontend | `cd frontend && npm run dev` |
 | Check frontend | `cd frontend && npm run build` |
+| Build the phone app's web files | `cd frontend && npm run build:app` |
+| Copy them into the Android project (Node 24, once `frontend/android` exists) | `cd frontend && npm run sync:app` |
 
 ## Definition of done for a phase
 Tests pass, the app runs, and you have reported what was built, what was tested and anything left out. Never claim something works without running it.
