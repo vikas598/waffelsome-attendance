@@ -2,17 +2,19 @@
 
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import case, select
+from sqlalchemy import case, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
 from app.core.security import hash_password, verify_password
 from app.models import EmployeeProfile, User
-from app.models.enums import AccountStatus
+from app.models.enums import AccountStatus, UserRole
 from app.services.notifications import notify_admins
 
 MAX_FAILED_LOGINS = 5
+# For everyone together, since anyone can register. All staff could still join on one day.
+MAX_REGISTRATIONS_PER_HOUR = 40
 LOCK_DURATION = timedelta(minutes=15)
 
 # A phone number can belong to only one account in these states.
@@ -43,7 +45,25 @@ def add_user(session: Session, user: User) -> User:
     return user
 
 
+def _ensure_not_flooded(session: Session) -> None:
+    recent = session.scalar(
+        select(func.count())
+        .select_from(User)
+        .where(
+            User.role == UserRole.EMPLOYEE,
+            User.created_at > datetime.now(UTC) - timedelta(hours=1),
+        )
+    )
+    if recent >= MAX_REGISTRATIONS_PER_HOUR:
+        raise AppError(
+            "TOO_MANY_REGISTRATIONS",
+            "Too many people are registering right now. Try again in an hour.",
+            429,
+        )
+
+
 def register(session: Session, *, full_name: str, phone: str, password: str) -> User:
+    _ensure_not_flooded(session)
     user = add_user(
         session,
         User(full_name=full_name, phone=phone, password_hash=hash_password(password)),
@@ -96,6 +116,12 @@ def login(session: Session, *, phone: str, password: str) -> User:
     user.locked_until = None
     session.commit()
     return user
+
+
+def sign_out(session: Session, user: User) -> None:
+    """Ends every session of the account, so a copied token is worth nothing."""
+    user.token_version += 1
+    session.commit()
 
 
 def change_password(session: Session, user: User, *, current: str, new: str) -> None:

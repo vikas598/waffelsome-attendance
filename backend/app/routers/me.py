@@ -46,6 +46,7 @@ def check_in(
     longitude: Annotated[Longitude, Form()],
     accuracy: Annotated[Accuracy, Form()],
     photo: UploadFile,
+    mocked: Annotated[bool, Form()] = False,
 ) -> DayOut:
     record = attendance.check_in(
         session,
@@ -54,6 +55,7 @@ def check_in(
         latitude=latitude,
         longitude=longitude,
         accuracy_m=accuracy,
+        mocked=mocked,
         # One byte over the limit is enough to refuse it.
         photo=photo.file.read(attendance.MAX_PHOTO_BYTES + 1),
     )
@@ -68,6 +70,7 @@ def check_out(user: ActiveEmployee, session: SessionDep, body: CheckOutIn) -> Da
         latitude=body.latitude,
         longitude=body.longitude,
         accuracy_m=body.accuracy,
+        mocked=body.mocked,
     )
     return attendance.day_view(session, record, clock.now())
 

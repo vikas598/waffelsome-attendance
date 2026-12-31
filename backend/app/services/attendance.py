@@ -7,13 +7,14 @@ a late job never blocks anyone.
 from datetime import date, datetime, timedelta
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
 from app.models import (
     AppSettings,
     AttendanceSession,
+    AuditLog,
     EmployeeProfile,
     EmployeeShiftPolicy,
     LeaveDay,
@@ -22,13 +23,15 @@ from app.models import (
     User,
 )
 from app.models.enums import AccountStatus, SessionStatus
-from app.services import clock, geo, leave, notifications, shift_policies, sync
+from app.services import audit, clock, geo, leave, notifications, shift_policies, sync
 from app.services.placement import in_force, outlet_for
 from app.services.photos import PhotoStore
 
 # A rougher GPS reading than this proves too little (docs/DECISIONS.md).
 # app_settings has no column for it, so it lives here.
 MAX_ACCURACY_M = 50
+# Refused this often outside the radius in one attendance day, the admins are told.
+REFUSALS_BEFORE_ALERT = 3
 MAX_PHOTO_BYTES = 5 * 1024 * 1024
 JPEG_START = b"\xff\xd8\xff"
 
@@ -70,6 +73,87 @@ def check_position(outlet: Outlet, latitude: float, longitude: float, accuracy_m
             radius_m=outlet.radius_m,
         )
     return distance
+
+
+def _note_refusal(
+    session: Session, employee_id: int, outlet: Outlet, now: datetime, refused: AppError
+) -> None:
+    """Remember a fake or far away location, and tell the admins once a day for each kind."""
+    if refused.code not in ("FAKE_LOCATION", "OUTSIDE_RADIUS"):
+        return
+    # Nothing has been changed yet, and holding a row here while waiting for another could deadlock.
+    session.rollback()
+    fake = refused.code == "FAKE_LOCATION"
+    action = "location_fake" if fake else "location_refused"
+    day = _day_of(session, now)
+    # Two taps at once take turns, so the count is right.
+    user = session.scalar(select(User).where(User.id == employee_id).with_for_update())
+    earlier = session.scalar(
+        select(func.count())
+        .select_from(AuditLog)
+        .where(
+            AuditLog.entity == "employee",
+            AuditLog.entity_id == employee_id,
+            AuditLog.action == action,
+            AuditLog.after_data["attendance_date"].astext == day.isoformat(),
+        )
+    )
+    # The log cannot be trimmed, so it stops growing once the admins know.
+    if earlier < REFUSALS_BEFORE_ALERT:
+        audit.record(
+            session,
+            actor_id=employee_id,
+            action=action,
+            entity="employee",
+            entity_id=employee_id,
+            after={
+                "attendance_date": day,
+                "outlet": outlet.name,
+                "distance_m": refused.extra.get("distance_m"),
+            },
+        )
+        data = {"employee_id": employee_id}
+        if fake and earlier == 0:
+            notifications.notify_admins(
+                session,
+                "fake_location",
+                f"{user.full_name} tried to use a fake location at {outlet.name}.",
+                data,
+            )
+        elif not fake and earlier + 1 == REFUSALS_BEFORE_ALERT:
+            notifications.notify_admins(
+                session,
+                "location_refused",
+                f"{user.full_name} was refused {REFUSALS_BEFORE_ALERT} times for being too far "
+                f"from {outlet.name}, last at {refused.extra['distance_m']} m.",
+                data,
+            )
+    session.commit()
+
+
+def _position_or_note(
+    session: Session,
+    employee_id: int,
+    outlet: Outlet,
+    now: datetime,
+    *,
+    latitude: float,
+    longitude: float,
+    accuracy_m: float,
+    mocked: bool,
+) -> int:
+    """check_position, with a refusal remembered."""
+    try:
+        if mocked:
+            raise AppError(
+                "FAKE_LOCATION",
+                "Your phone is using a fake location. Turn off the fake GPS app, then try again.",
+                422,
+            )
+        return check_position(outlet, latitude, longitude, accuracy_m)
+    except AppError as refused:
+        _note_refusal(session, employee_id, outlet, now, refused)
+        raise
 
 
 def colour(worked_minutes: int, required_minutes: int, red_below_pct: int) -> str:
@@ -179,6 +263,7 @@ def check_in(
     longitude: float,
     accuracy_m: float,
     photo: bytes,
+    mocked: bool = False,
 ) -> AttendanceSession:
     if not photo.startswith(JPEG_START) or len(photo) > MAX_PHOTO_BYTES:
         raise AppError(
@@ -191,7 +276,16 @@ def check_in(
     # Refuse before uploading anything.
     day = _day_of(session, now)
     outlet, _ = _check_in_target(session, employee_id, day, now)
-    check_position(outlet, latitude, longitude, accuracy_m)
+    _position_or_note(
+        session,
+        employee_id,
+        outlet,
+        now,
+        latitude=latitude,
+        longitude=longitude,
+        accuracy_m=accuracy_m,
+        mocked=mocked,
+    )
     # Gives the connection back: the upload is slow and the pool is small.
     session.commit()
 
@@ -230,7 +324,13 @@ def check_in(
 
 
 def check_out(
-    session: Session, *, employee_id: int, latitude: float, longitude: float, accuracy_m: float
+    session: Session,
+    *,
+    employee_id: int,
+    latitude: float,
+    longitude: float,
+    accuracy_m: float,
+    mocked: bool = False,
 ) -> AttendanceSession:
     now = clock.now()
     close_stale_sessions(session, employee_id, now)
@@ -248,7 +348,16 @@ def check_out(
         raise AppError("NO_OPEN_SESSION", "You are not checked in.", 409)
     # Measured against the outlet the session started at.
     outlet = session.get_one(Outlet, record.outlet_id)
-    record.check_out_distance_m = check_position(outlet, latitude, longitude, accuracy_m)
+    record.check_out_distance_m = _position_or_note(
+        session,
+        employee_id,
+        outlet,
+        now,
+        latitude=latitude,
+        longitude=longitude,
+        accuracy_m=accuracy_m,
+        mocked=mocked,
+    )
     record.check_out_lat = round(latitude, 6)
     record.check_out_lng = round(longitude, 6)
     record.check_out_at = now

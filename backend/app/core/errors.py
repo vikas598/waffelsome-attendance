@@ -18,7 +18,7 @@ class AppError(Exception):
         self.extra = extra
 
 
-def _response(
+def error_response(
     status_code: int,
     code: str,
     message: str,
@@ -31,7 +31,7 @@ def _response(
 
 
 async def _handle_app_error(request: Request, exc: AppError) -> JSONResponse:
-    return _response(exc.status_code, exc.code, exc.message, **exc.extra)
+    return error_response(exc.status_code, exc.code, exc.message, **exc.extra)
 
 
 async def _handle_validation_error(request: Request, exc: RequestValidationError) -> JSONResponse:
@@ -43,17 +43,18 @@ async def _handle_validation_error(request: Request, exc: RequestValidationError
         }
         for error in exc.errors()
     ]
-    return _response(422, "VALIDATION_ERROR", "Some fields are missing or invalid.", fields=fields)
+    return error_response(422, "VALIDATION_ERROR", "Some fields are missing or invalid.", fields=fields)
 
 
 async def _handle_http_error(request: Request, exc: HTTPException) -> JSONResponse:
-    code = HTTPStatus(exc.status_code).name
-    return _response(exc.status_code, code, str(exc.detail), headers=exc.headers)
+    too_large = exc.status_code == HTTPStatus.REQUEST_ENTITY_TOO_LARGE
+    code = "BODY_TOO_LARGE" if too_large else HTTPStatus(exc.status_code).name
+    return error_response(exc.status_code, code, str(exc.detail), headers=exc.headers)
 
 
 async def _handle_unexpected_error(request: Request, exc: Exception) -> JSONResponse:
     # The server still logs the traceback; the caller learns nothing about internals.
-    return _response(500, "INTERNAL_SERVER_ERROR", "Something went wrong.")
+    return error_response(500, "INTERNAL_SERVER_ERROR", "Something went wrong.")
 
 
 def register_error_handlers(app: FastAPI) -> None:

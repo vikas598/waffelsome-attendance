@@ -3,6 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Cookie, Response
 
 from app.core.auth import CurrentUser, SessionDep, not_authenticated, user_from_token
+from app.core.errors import AppError
 from app.core.security import REFRESH_TOKEN_LIFETIME, create_token
 from app.models import User
 from app.schemas.auth import ChangePasswordIn, LoginIn, RegisterIn, TokenOut
@@ -54,7 +55,16 @@ def refresh(
 
 
 @router.post("/logout")
-def logout(response: Response) -> Message:
+def logout(
+    response: Response,
+    session: SessionDep,
+    refresh_token: Annotated[str | None, Cookie()] = None,
+) -> Message:
+    if refresh_token is not None:
+        try:
+            service.sign_out(session, user_from_token(session, refresh_token, "refresh"))
+        except AppError:
+            pass  # An old or false token has no session left to end.
     response.delete_cookie(
         REFRESH_COOKIE, path=COOKIE_PATH, httponly=True, secure=True, samesite="strict"
     )

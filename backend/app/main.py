@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 from fastapi import Depends, FastAPI
 
 from app.core.after_change import send_after_change
+from app.core.body_limit import BodyLimit
 from app.core.config import get_jwt_secret, get_settings
 from app.core.database import get_engine
 from app.core.errors import register_error_handlers
@@ -63,6 +64,7 @@ def create_app() -> FastAPI:
     )
     app = FastAPI(title="Wafflesome attendance", lifespan=lifespan, **hidden)
     register_error_handlers(app)
+    app.add_middleware(BodyLimit)
     for module in ROUTERS:
         after = [] if module in NEVER_SYNC else [Depends(send_after_change)]
         app.include_router(module.router, prefix=API_PREFIX, dependencies=after)

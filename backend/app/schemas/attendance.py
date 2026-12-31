@@ -14,6 +14,8 @@ class CheckOutIn(BaseModel):
     latitude: Latitude
     longitude: Longitude
     accuracy: Accuracy
+    # Set by the Android app when a fake GPS app supplied the location. A website cannot tell.
+    mocked: bool = False
 
 
 class DayOut(BaseModel):
