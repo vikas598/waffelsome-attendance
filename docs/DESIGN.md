@@ -125,7 +125,7 @@ All paths start with `/api/v1`. Employee routes take the employee from the token
 | POST | `/auth/register` | Name, phone, password; creates a pending account |
 | POST | `/auth/login` | Returns an access token and sets the refresh cookie |
 | POST | `/auth/refresh` | New access token |
-| POST | `/auth/logout` | Clears the refresh cookie |
+| POST | `/auth/logout` | Clears the refresh cookie and ends every session of the account |
 | POST | `/auth/change-password` | Needs the current password |
 | GET | `/me` | Profile, role and account status |
 
@@ -205,7 +205,8 @@ Every error returns `{"code": "...", "message": "..."}`, with extra fields where
 | Code | Status | When |
 | --- | --- | --- |
 | `ACCOUNT_NOT_ACTIVE` | 403 | Pending, rejected, suspended or deactivated |
-| `OUTSIDE_RADIUS` | 422 | Also returns distance and allowed radius |
+| `OUTSIDE_RADIUS` | 422 | Also returns distance and allowed radius. Admins are told at the third in an attendance day |
+| `FAKE_LOCATION` | 422 | The Android app says a fake GPS app supplied the location. Admins are told once an attendance day |
 | `ALREADY_CHECKED_IN` | 409 | Second check-in on the same attendance day, or a missed check-in for a day that has one or while another day is open |
 | `NO_OPEN_SESSION` | 409 | Checkout without a check-in, or after the cutoff; a missed checkout for a day with no check-in or already checked out |
 | `NO_ACTIVE_OUTLET` | 409 | Approval attempted before any outlet exists |
@@ -232,6 +233,8 @@ Every error returns `{"code": "...", "message": "..."}`, with extra fields where
 | `GPS_TOO_INACCURATE` | 422 | Reading rougher than 50 m. Returns `accuracy_m` and `max_accuracy_m` |
 | `NO_OUTLET_TODAY` | 409 | Before the joining date, no outlet for the day, or the outlet is not active |
 | `INVALID_PHOTO` | 422 | The check-in photo is not a JPEG, or is over 5 MB |
+| `BODY_TOO_LARGE` | 413 | Any request over 6 MB, refused before sign-in is checked |
+| `TOO_MANY_REGISTRATIONS` | 429 | 40 people have registered within the hour |
 | `PHOTO_UPLOAD_FAILED` | 503 | Photo storage is not set up or did not answer |
 | `SYNC_NOT_FAILED` | 409 | Retrying a Sheet row that has not failed |
 | `JOB_FAILED` | 500 | Part of the scheduled job did not finish. Returns the counts and the failed steps |

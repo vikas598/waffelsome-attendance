@@ -30,12 +30,18 @@ On `mobile-app`, not deployed. The owner reported "outside the radius" in the ap
 - Not confirmed: that this was the owner's cause. If a real phone still refuses, compare the distance in the message with the outlet's saved coordinates and radius. A distance in kilometres means wrong or swapped coordinates.
 - The live website has the same fault until this is deployed.
 
-Security review of the same day, waiting for the owner's decision:
-- Fake GPS apps are not detected, and the website cannot detect them. The SRS leaves advanced detection out of scope.
-- Nobody is alerted when someone is refused outside the radius again and again.
-- A signed-out caller can make the server read a large upload (40 MB tried) before the 401.
-- Signing out clears the cookie, but a copied refresh token works until its 7 days end.
-- The site sends no Content-Security-Policy. Registration has no attempt limit.
+## Security fixes (2027-01-01)
+On `mobile-app`, not pushed or deployed. The owner asked for all five. No migration and no new package.
+- **Fake GPS:** the Android app reads location through its own `DeviceLocationPlugin.java`, which reports fake readings, and sends `mocked`. The server refuses with `FAKE_LOCATION` and alerts admins.
+- **Repeated refusals:** the third refusal outside the radius in an attendance day alerts admins. Up to three a day of each kind go to the audit log, with the distance and never coordinates.
+- **Uploads:** `core/body_limit.py` refuses anything over 6 MB before sign-in is checked.
+- **Sign-out** ends every session of the account. **Registration** stops at 40 an hour for everyone together.
+- **Website:** `render.yaml` sends a Content-Security-Policy and a Permissions-Policy. Render applies this file by itself once it reaches `main`.
+- All 295 backend tests pass (all 30 files, in six groups at once: 10 minutes instead of 45). `main` has the same backend apart from these fixes, so this also covers step 0 below. Both frontend builds pass.
+- Checked on the emulator, in the app: a normal and a fake location are told apart, permission refused and allowed, location off, GPS released afterwards, and no coordinates in the log. The built site was opened with the new headers: fonts, map and photo preview load, and an injected script is blocked.
+- Not checked: a whole check-in in the app, a real phone or a real fake GPS app, the new alerts on screen, and a real Cloudinary photo under the new policy.
+- Not preventable without device attestation, which SRS section 8.2 leaves out: a false location sent from the website, a modified phone or a hand-made request.
+- Deploy the backend first. The new app also works with the old backend, which ignores `mocked`.
 
 ## Profile photos: held back (2026-12-28)
 Built and tested on the branch `profile-photos` (commit `3888964`). It was merged and pushed, then the project owner asked to merge it later, so `main` reverts it. It was never deployed; Render stayed on `ec14f8a`.
