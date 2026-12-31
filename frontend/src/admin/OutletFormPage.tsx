@@ -106,6 +106,12 @@ function OutletForm({ outlet, shifts }: { outlet?: Outlet; shifts: ShiftPolicy[]
           value={form.radius}
           onChange={change("radius")}
         />
+        {form.radius !== "" && Number(form.radius) < 50 && (
+          <p className="rounded-md bg-tint p-3">
+            A phone's location can be up to 50 m off, mostly indoors. With a smaller radius, people
+            who are at the outlet may be refused.
+          </p>
+        )}
         {showMap ? (
           <MapPreview latitude={latitude} longitude={longitude} radius={Number(form.radius)} />
         ) : (

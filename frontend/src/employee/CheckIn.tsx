@@ -7,12 +7,16 @@ import { Button, Notice } from "../components/ui";
 import CameraCapture from "./CameraCapture";
 import { readPosition, type Position } from "./location";
 
+/** Taking the photo should not take longer. Past this, the person may have left the outlet. */
+const POSITION_LASTS_MS = 2 * 60_000;
+
 type Step = "start" | "locating" | "camera" | "review";
 
 /** Location, then photo, then send. A failure goes back to the start for a fresh location. */
 export default function CheckIn({ onDone }: { onDone: () => Promise<void> }) {
   const [step, setStep] = useState<Step>("start");
   const [position, setPosition] = useState<Position | null>(null);
+  const [readAt, setReadAt] = useState(0);
   const [photo, setPhoto] = useState<Blob | null>(null);
   const [preview, setPreview] = useState("");
   const { busy, error, run } = useAction();
@@ -26,17 +30,24 @@ export default function CheckIn({ onDone }: { onDone: () => Promise<void> }) {
 
   const locate = async () => {
     setStep("locating");
-    const found = await run(async () => setPosition(await readPosition()));
+    const found = await run(async () => {
+      setPosition(await readPosition());
+      setReadAt(Date.now());
+    });
     setStep(found ? "camera" : "start");
   };
 
   const send = async () => {
     if (!position || !photo) return;
     const sent = await run(async () => {
+      const age = Date.now() - readAt;
+      // A clock set back gives a negative age, which proves nothing either.
+      const fresh = age >= 0 && age <= POSITION_LASTS_MS;
+      const here = fresh ? position : await readPosition();
       const form = new FormData();
-      form.set("latitude", String(position.latitude));
-      form.set("longitude", String(position.longitude));
-      form.set("accuracy", String(position.accuracy));
+      form.set("latitude", String(here.latitude));
+      form.set("longitude", String(here.longitude));
+      form.set("accuracy", String(here.accuracy));
       form.set("photo", photo, "check-in.jpg");
       await api("/me/attendance/check-in", { method: "POST", body: form });
       await onDone();

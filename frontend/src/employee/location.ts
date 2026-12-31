@@ -2,11 +2,16 @@ export type Position = { latitude: number; longitude: number; accuracy: number }
 
 /** The server refuses anything rougher. Checking here too saves taking a photo for nothing. */
 export const MAX_ACCURACY_M = 50;
-const WAIT_MS = 15_000;
+/** Good enough to stop at once. The first readings often come from Wi-Fi and can be far off. */
+const GOOD_ACCURACY_M = 10;
+/** How long to wait for a better reading after the first one the server would accept. */
+const SETTLE_MS = 10_000;
+/** A phone can need 10 seconds for its first reading, and the permission question uses this too. */
+const WAIT_MS = 25_000;
 
 /**
- * The best reading the phone gives within 15 seconds. The first one is often rough, so this
- * keeps listening and stops as soon as a reading is good enough.
+ * The best reading the phone gives. It stops at a good one, 10 seconds after the first acceptable
+ * one, or after 25 seconds.
  */
 function bestPosition(): Promise<Position> {
   return new Promise((resolve, reject) => {
@@ -16,11 +21,13 @@ function bestPosition(): Promise<Position> {
     }
     let best: Position | null = null;
     let finished = false;
+    let settle: number | undefined;
 
     const finish = (problem?: string) => {
       if (finished) return;
       finished = true;
       clearTimeout(timer);
+      clearTimeout(settle);
       navigator.geolocation.clearWatch(watch);
       if (best && !problem) resolve(best);
       else reject(new Error(problem ?? "Your location could not be read. Turn on GPS and try again."));
@@ -35,7 +42,10 @@ function bestPosition(): Promise<Position> {
             accuracy: coords.accuracy,
           };
         }
-        if (best.accuracy <= MAX_ACCURACY_M) finish();
+        if (best.accuracy <= GOOD_ACCURACY_M) finish();
+        else if (best.accuracy <= MAX_ACCURACY_M) {
+          settle ??= window.setTimeout(() => finish(), SETTLE_MS);
+        }
       },
       (failure) => {
         // Other failures can pass; a refusal will not.
