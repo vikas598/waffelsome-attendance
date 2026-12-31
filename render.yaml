@@ -49,6 +49,20 @@ services:
       - path: /*
         name: X-Frame-Options
         value: DENY
+      # Only this site's own scripts run. Outside it: Google's fonts, the outlet map's pictures and
+      # check-in photos.
+      - path: /*
+        name: Content-Security-Policy
+        value: >-
+          default-src 'self';
+          style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
+          font-src 'self' https://fonts.gstatic.com;
+          img-src 'self' data: blob: https://tile.openstreetmap.org https://api.cloudinary.com https://res.cloudinary.com;
+          media-src 'self' blob:;
+          object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+      - path: /*
+        name: Permissions-Policy
+        value: camera=(self), geolocation=(self), microphone=()
     routes:
       # Keep this first: the site and /api share one address, so the sign-in cookie works.
       - type: rewrite
