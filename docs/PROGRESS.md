@@ -1,6 +1,6 @@
 # Progress
 
-**Current phase:** 8 (checked; one acceptance item fails). Everything on `main` is deployed, including the restyle, attendance calendar, new template and dashboard charts (commit `ec14f8a`, 2026-12-28).
+**Current phase:** 8 (checked; one acceptance item fails). The security, location and Android work of 2027-01-01 is on `main` but not deployed. Deployed before it: the restyle, attendance calendar, new template and dashboard charts (commit `ec14f8a`, 2026-12-28).
 
 | Phase | Status | Notes |
 | --- | --- | --- |
@@ -14,7 +14,7 @@
 | 8. Final check | One item fails | README and `docs/ACCEPTANCE.md` written: 16 of 17 items pass, item 15 fails because of the scheduler |
 
 ## Android app: started (2026-12-31)
-On the branch `mobile-app`, not pushed or deployed. Capacitor 9 wraps the built site; the same React code serves both. The owner chose Android first, iPhone later.
+Merged into `main` on 2027-01-01. Capacitor 9 wraps the built site; the same React code serves both. The owner chose Android first, iPhone later.
 - Done: packages, `frontend/capacitor.config.json`, a separate app build (`npm run build:app`, into `dist-app`) that calls the live site's address from `.env.app`, the Back button and sharing the payroll CSV (`src/native.ts`), and location messages without the words "site" and "browser". Both builds pass, and the website's bundle holds none of the app code. No backend file changed, so backend tests were not run.
 - Done: `frontend/android`, with camera and location permissions and with backups off. The debug app builds with Node 24 and Android Studio's own Java 25; `android/build.gradle` makes the filesystem plugin use that Java instead of asking for Java 21.
 - Checked on an Android 17 emulator without signing in: the sign-in screen shows, so the live server was reached; Back goes back a screen, then leaves the app; the app opens without internet. Nothing has run on a real phone, and no signed-in screen has been tried in the app.
@@ -24,14 +24,14 @@ On the branch `mobile-app`, not pushed or deployed. Capacitor 9 wraps the built 
 - Ask the owner: SRS section 8.2 lists a native app as out of scope. It has not been edited.
 
 ## Location refused at the outlet (2026-12-31)
-On `mobile-app`, not deployed. The owner reported "outside the radius" in the app while standing at the outlet's coordinates.
+Merged into `main` on 2027-01-01, not yet deployed. The owner reported "outside the radius" in the app while standing at the outlet's coordinates.
 - Found by simulation: the first reading within 50 m was sent even when a much better one followed. Fixed in `employee/location.ts`. Both builds pass; no backend file changed, so backend tests were not run.
 - Checked: six reading patterns against the real file; the real check-in screen with a stand-in camera, GPS and server (a new reading after 2 minutes); and on the emulator, the app reads a set point exactly.
 - Not confirmed: that this was the owner's cause. If a real phone still refuses, compare the distance in the message with the outlet's saved coordinates and radius. A distance in kilometres means wrong or swapped coordinates.
 - The live website has the same fault until this is deployed.
 
 ## Security fixes (2027-01-01)
-On `mobile-app`, not pushed or deployed. The owner asked for all five. No migration and no new package.
+Merged into `main` and pushed on 2027-01-01 (commit `6af6b8a`), not yet deployed. The owner asked for all five. No migration and no new package.
 - **Fake GPS:** the Android app reads location through its own `DeviceLocationPlugin.java`, which reports fake readings, and sends `mocked`. The server refuses with `FAKE_LOCATION` and alerts admins.
 - **Repeated refusals:** the third refusal outside the radius in an attendance day alerts admins. Up to three a day of each kind go to the audit log, with the distance and never coordinates.
 - **Uploads:** `core/body_limit.py` refuses anything over 6 MB before sign-in is checked.
