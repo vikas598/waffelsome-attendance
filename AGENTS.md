@@ -74,7 +74,8 @@ Created in Phase 1. Correct this list if any command changes.
 | Run frontend | `cd frontend && npm run dev` |
 | Check frontend | `cd frontend && npm run build` |
 | Build the phone app's web files | `cd frontend && npm run build:app` |
-| Copy them into the Android project (Node 24, once `frontend/android` exists) | `cd frontend && npm run sync:app` |
+| Copy them into the Android project (Node 24) | `cd frontend && npm run sync:app` |
+| Build the test Android app (`JAVA_HOME` = Android Studio's `jbr` folder, `ANDROID_HOME` = the SDK folder) | `cd frontend/android && ./gradlew assembleDebug` |
 
 ## Definition of done for a phase
 Tests pass, the app runs, and you have reported what was built, what was tested and anything left out. Never claim something works without running it.

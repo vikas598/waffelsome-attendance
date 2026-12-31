@@ -15,9 +15,10 @@
 
 ## Android app: started (2026-12-31)
 On the branch `mobile-app`, not pushed or deployed. Capacitor 9 wraps the built site; the same React code serves both. The owner chose Android first, iPhone later.
-- Done: packages, `frontend/capacitor.config.json`, a separate app build (`npm run build:app`, into `dist-app`) that calls the live site's address from `.env.app`, the Back button and sharing the payroll CSV (`src/native.ts`), and location messages without the words "site" and "browser". Both builds pass, and the website's bundle holds none of the app code. No backend file changed, so backend tests were not run. Nothing has run on a phone yet.
-- Blocked: the `frontend/android` project. The Capacitor CLI refuses Node 22; it needs Node 24, and building needs Android Studio 2026.1.4 or newer.
-- Next: `npx cap add android`; add the camera, location and internet permissions; keep the CSV cache out of backups; build on a phone.
+- Done: packages, `frontend/capacitor.config.json`, a separate app build (`npm run build:app`, into `dist-app`) that calls the live site's address from `.env.app`, the Back button and sharing the payroll CSV (`src/native.ts`), and location messages without the words "site" and "browser". Both builds pass, and the website's bundle holds none of the app code. No backend file changed, so backend tests were not run.
+- Done: `frontend/android`, with camera and location permissions and with backups off. The debug app builds with Node 24 and Android Studio's own Java 25; `android/build.gradle` makes the filesystem plugin use that Java instead of asking for Java 21.
+- Checked on an Android 17 emulator without signing in: the sign-in screen shows, so the live server was reached; Back goes back a screen, then leaves the app; the app opens without internet. Nothing has run on a real phone, and no signed-in screen has been tried in the app.
+- Next: the owner installs `frontend/android/app/build/outputs/apk/debug/app-debug.apk` on a phone.
 - Prove first on a phone: still signed in after closing the app fully (the refresh cookie is `SameSite=Strict`, sent through `CapacitorHttp`), and a check-in photo upload. If either fails, stop and agree a backend change with the owner.
 - Then: icon, splash screen, safe areas, denied or approximate location, no internet, the outlet map, signing and release notes.
 - Ask the owner: SRS section 8.2 lists a native app as out of scope. It has not been edited.

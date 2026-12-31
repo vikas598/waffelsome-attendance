@@ -106,3 +106,4 @@ Business decisions are in SRS section 10. This file records technical choices. A
 | 2026-12-31 | An Android app wraps the website with Capacitor 9; iPhone comes later. The built site is copied into the app, not opened from the live address | The project owner chose Android first. Capacitor advises against loading a live address in production, and the app can open without internet |
 | 2026-12-31 | The app sends its requests through Android itself (`CapacitorHttp`), with Capacitor's logging off. To be proved on a phone | Meant to keep the same-site sign-in cookie working with no backend change; logs could hold passwords and coordinates |
 | 2026-12-31 | The app's id is `com.wafflesome.attendance` | It cannot change once staff have installed the app |
+| 2026-12-31 | The Android app is not included in phone backups | A backup could copy the sign-in cookie or a shared payroll file |
