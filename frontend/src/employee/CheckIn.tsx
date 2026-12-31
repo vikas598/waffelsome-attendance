@@ -48,6 +48,7 @@ export default function CheckIn({ onDone }: { onDone: () => Promise<void> }) {
       form.set("latitude", String(here.latitude));
       form.set("longitude", String(here.longitude));
       form.set("accuracy", String(here.accuracy));
+      form.set("mocked", String(here.mocked));
       form.set("photo", photo, "check-in.jpg");
       await api("/me/attendance/check-in", { method: "POST", body: form });
       await onDone();
