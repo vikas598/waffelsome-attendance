@@ -3,6 +3,7 @@
   "appName": "Wafflesome",
   "webDir": "dist-app",
   "loggingBehavior": "none",
+  "backgroundColor": "#FAF7F2",
   "plugins": {
     "SystemBars": { "style": "LIGHT", "initialViewportFitValueHint": "cover" },
     "CapacitorHttp": { "enabled": true },

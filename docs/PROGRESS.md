@@ -22,7 +22,8 @@ Merged into `main` on 2027-01-01. Capacitor 9 wraps the built site; the same Rea
 - Prove first on a phone: still signed in after closing the app fully (the refresh cookie is `SameSite=Strict`, sent through `CapacitorHttp`), and a check-in photo upload. If either fails, stop and agree a backend change with the owner.
 - Done: the top bar clears the phone's status bar with 0.5rem to spare (`--top-space` in `index.css`), and the status bar icons are always dark, because the app is light even when the phone is in dark mode. Checked on the owner's phone. The website's spacing is unchanged where there is no such inset.
 - Seen on the owner's phone: a photo check-in went through, and the sign-in survived closing and reopening the app.
-- Then: icon, splash screen, no internet, the outlet map, signing and release notes.
+- Done: the Wafflesome icon (waffle mark on brand red, with a one-colour version for tinted icons) and splash screen (the same mark on cream), and no dark flash on phones in dark mode. Checked on the emulator, opened twice in dark mode; not yet installed on the owner's phone.
+- Then: the outlet map in the app, signing and release notes.
 - Ask the owner: SRS section 8.2 lists a native app as out of scope. It has not been edited.
 
 ## Location refused at the outlet (2026-12-31)
