@@ -6,6 +6,7 @@ import android.content.Context;
 import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
+import android.location.LocationRequest;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Looper;
@@ -73,15 +74,18 @@ public class DeviceLocationPlugin extends Plugin {
     @PluginMethod
     public void start(PluginCall call) {
         wanted = true;
-        if (allowed()) begin(call);
+        if (precise()) begin(call);
+        // With only approximate location allowed, Android offers to change it to precise.
         else requestPermissionForAlias("location", call, "answered");
     }
 
     @PermissionCallback
     private void answered(PluginCall call) {
         if (!wanted) call.resolve();
-        else if (allowed()) begin(call);
-        else call.reject("Location permission was refused.", "DENIED");
+        else if (precise()) begin(call);
+        else if (getPermissionState("coarse") == PermissionState.GRANTED) {
+            call.reject("Only approximate location is allowed.", "APPROXIMATE");
+        } else call.reject("Location permission was refused.", "DENIED");
     }
 
     @PluginMethod
@@ -96,12 +100,9 @@ public class DeviceLocationPlugin extends Plugin {
         manager().removeUpdates(listener);
     }
 
-    /** Approximate location is enough to start: the reading is then refused as too rough. */
-    private boolean allowed() {
-        return (
-            getPermissionState("location") == PermissionState.GRANTED ||
-            getPermissionState("coarse") == PermissionState.GRANTED
-        );
+    /** Approximate location can never be exact enough to check in. */
+    private boolean precise() {
+        return getPermissionState("location") == PermissionState.GRANTED;
     }
 
     private LocationManager manager() {
@@ -116,10 +117,18 @@ public class DeviceLocationPlugin extends Plugin {
         for (String provider : new String[] { "fused", LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER }) {
             try {
                 if (!manager.isProviderEnabled(provider)) continue;
-                manager.requestLocationUpdates(provider, 500, 0, listener, Looper.getMainLooper());
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    // Otherwise "fused" balances accuracy against battery and may leave GPS off.
+                    LocationRequest exact = new LocationRequest.Builder(500)
+                        .setQuality(LocationRequest.QUALITY_HIGH_ACCURACY)
+                        .build();
+                    manager.requestLocationUpdates(provider, exact, getContext().getMainExecutor(), listener);
+                } else {
+                    manager.requestLocationUpdates(provider, 500, 0, listener, Looper.getMainLooper());
+                }
                 listening = true;
             } catch (IllegalArgumentException | SecurityException missing) {
-                // This phone has no such provider, or only approximate location was allowed.
+                // This phone has no such provider.
             }
         }
         if (listening) call.resolve();

@@ -20,7 +20,7 @@ Merged into `main` on 2027-01-01. Capacitor 9 wraps the built site; the same Rea
 - Checked on an Android 17 emulator without signing in: the sign-in screen shows, so the live server was reached; Back goes back a screen, then leaves the app; the app opens without internet. Nothing has run on a real phone, and no signed-in screen has been tried in the app.
 - Next: the owner installs `frontend/android/app/build/outputs/apk/debug/app-debug.apk` on a phone.
 - Prove first on a phone: still signed in after closing the app fully (the refresh cookie is `SameSite=Strict`, sent through `CapacitorHttp`), and a check-in photo upload. If either fails, stop and agree a backend change with the owner.
-- Then: icon, splash screen, safe areas, denied or approximate location, no internet, the outlet map, signing and release notes.
+- Then: icon, splash screen, safe areas, no internet, the outlet map, signing and release notes.
 - Ask the owner: SRS section 8.2 lists a native app as out of scope. It has not been edited.
 
 ## Location refused at the outlet (2026-12-31)
@@ -28,6 +28,13 @@ Merged into `main` and deployed on 2027-01-01. The owner reported "outside the r
 - Found by simulation: the first reading within 50 m was sent even when a much better one followed. Fixed in `employee/location.ts`. Both builds pass; no backend file changed, so backend tests were not run.
 - Checked: six reading patterns against the real file; the real check-in screen with a stand-in camera, GPS and server (a new reading after 2 minutes); and on the emulator, the app reads a set point exactly.
 - Not confirmed: that this was the owner's cause. If a real phone still refuses, compare the distance in the message with the outlet's saved coordinates and radius. A distance in kilometres means wrong or swapped coordinates.
+
+## Location only accurate to 200 m (2027-01-01)
+On a real phone at the outlet, the app said the location was only accurate to about 200 m. Committed locally, not pushed or deployed.
+- Found in `DeviceLocationPlugin.java`: the "fused" request used Android's balanced setting, and approximate permission was accepted silently. Now every source is asked for high accuracy (Android 12 and newer; GPS already had it), and the app needs precise location and says how to turn it on. The wait went from 25 to 45 seconds.
+- Checked on the emulator: Android lists the requests as HIGH_ACCURACY, the "change to precise" question works for both answers, and no coordinates reach the log. Both builds pass. No backend file changed, so backend tests were not run.
+- Not confirmed: that this was the cause on the owner's phone. The website also gets the longer wait and new wording at its next deploy.
+- The owner wants to install over USB: turn on USB debugging, then `adb install -r` the debug APK.
 
 ## Security fixes (2027-01-01)
 Merged into `main` and pushed on 2027-01-01 (commit `6af6b8a`). The owner deployed both services the same day. The owner asked for all five. No migration and no new package.
