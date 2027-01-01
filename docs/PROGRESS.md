@@ -1,6 +1,6 @@
 # Progress
 
-**Current phase:** 8 (checked; one acceptance item fails). Everything on `main` is deployed (commit `6af6b8a`, 2027-01-01). Deployed before that: the restyle, attendance calendar, new template and dashboard charts (commit `ec14f8a`, 2026-12-28).
+**Current phase:** 8 (checked; one acceptance item fails). Everything on `main` is deployed (commit `3573f95`, 2027-01-01). Deployed before that: the restyle, attendance calendar, new template and dashboard charts (commit `ec14f8a`, 2026-12-28).
 
 | Phase | Status | Notes |
 | --- | --- | --- |
@@ -27,11 +27,12 @@ Merged into `main` on 2027-01-01. Capacitor 9 wraps the built site; the same Rea
 - Ask the owner: SRS section 8.2 lists a native app as out of scope. It has not been edited.
 
 ## Any outlet, if an admin allows it (2027-01-01)
-On branch `any-outlet`, not merged, pushed or deployed. An admin turns on "Can check in and out at any outlet" on an employee's page; it is off for everyone at first.
-- Migration `0005` adds `employee_profiles.any_outlet` and `attendance_sessions.check_out_outlet_id`. Not yet applied to `trial` or the main Neon database. Apply it before the backend deploy, or sign-in and attendance fail. The old backend works with it in place.
+Merged into `main` and deployed on 2027-01-01. An admin turns on "Can check in and out at any outlet" on an employee's page; it is off for everyone at first.
+- Migration `0005` adds `employee_profiles.any_outlet` and `attendance_sessions.check_out_outlet_id`. Applied to `trial`, not to the main Neon database: apply it there before the app is connected to it. The old backend works with it in place.
 - The Google Sheet still shows only the check-in outlet.
 - All 349 backend tests pass, 14 of them new.
 - Checked in a browser with a stand-in server: the switch on, and staying on after a failed change; the Today screen before, during and after a shift; both outlets in the admin's Attendance list. Both builds pass.
+- Seen on the live site: the switch on an approved employee's page, off; employee and attendance pages load without errors.
 - Not tried: a real check-in at a second outlet.
 
 ## Location refused at the outlet (2026-12-31)
