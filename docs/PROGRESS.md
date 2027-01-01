@@ -54,17 +54,20 @@ Merged into `main` and pushed on 2027-01-01 (commit `6af6b8a`). The owner deploy
 - The two new headers are live since the owner pressed **Manual sync** on the Render Blueprint; the push alone had not applied them. With them on, the live Dashboard loads with its fonts and pictures, and an injected script is blocked. Still to do: open a real check-in photo as admin.
 
 ## Profile page and photos (2027-01-01)
-Built on 2026-12-28, held back, and brought back at the owner's request. Merged into `main` and pushed on 2027-01-01. Not deployed: `trial` needs migration `0004` first.
+Built on 2026-12-28, held back, and brought back at the owner's request. Merged into `main` and deployed on 2027-01-01; the live backend and website both have it.
 - A round photo, or the first letter of the name, replaces Password and Sign out in the corner of a phone. It opens `/profile` (`/admin/profile` for admins) with details, photo, password and sign-out. On a computer it is at the foot of the side menu.
 - Changed from the first version: no photo at sign-up, only approved accounts can add one, one letter instead of two, a camera button in the Android app, a new link when the hour-long one has run out, and the old photo stays on screen if saving fails.
 - All 335 backend tests pass (all 32 files). Both frontend builds pass.
 - Tried in a browser against a stand-in server: no photo, adding one, a failed save, an expired link, and the admin's page on a phone and a computer.
-- Not checked: the camera and gallery in the Android app, and a real Cloudinary profile photo. Both need the new backend to be live.
-- To release: apply migration `0004` to `trial` (ask the owner first), deploy the backend and then the website, then install the new app. The app built from `main` needs the new backend for the profile page.
+- Not checked: the camera and gallery in the Android app, and a real Cloudinary profile photo. Both can be tried now.
 - The main database is already at migration `0004`.
 
+## No connection (2027-01-01)
+Committed locally, not pushed or deployed. `components/Connection.tsx` shows one centred box with a Try again button when the app cannot start or a screen cannot load, in place of a line of text in the corner. The website gets it too.
+- A failed refresh of something already on screen does not open the box. Sign-in, check-in and other actions keep their message beside the button and are not repeated automatically, since that could send them twice.
+- Checked against a stand-in server: lost, still down, back, closed with Escape, next screen, and a server fault. On the emulator: opened in aeroplane mode, then Try again once online. Both builds pass. No backend file changed.
+
 ## Next step
-0. Release the profile page; the steps are in its section above (`docs/DEPLOYMENT.md`, "Updating the deployed app", for the migration).
 1. Find why the scheduled run of 2026-12-28 05:35 IST failed: the "Wake the backend" step in GitHub **Actions** got an HTTP error (the code is in that run's log, which needs a sign-in). The backend logged nothing at that time, so the request seems not to have reached the app. Fix the cause, or use the Render cron job, then mark item 15 in `docs/ACCEPTANCE.md` again.
 2. Project owner: sign in on the live site and look at the Dashboard.
 3. Project owner: delete the five test tabs in the Sheet named in `.env`, if not done.

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 
-import { api } from "../api/client";
+import { api, ApiError } from "../api/client";
+import { connectionBack, connectionLost } from "./Connection";
 
 /** Loads a GET endpoint and lets the screen load it again after a change. */
 export function useLoad<T>(path: string) {
@@ -8,22 +9,38 @@ export function useLoad<T>(path: string) {
   const [error, setError] = useState("");
   // Only the newest request may answer: stepping through months quickly starts several.
   const latest = useRef(0);
+  const loaded = useRef(false);
 
   const reload = useCallback(async () => {
     const request = ++latest.current;
     try {
       const answer = await api<T>(path);
       if (request !== latest.current) return;
+      loaded.current = true;
       setData(answer);
       setError("");
+      connectionBack(reload);
     } catch (failure) {
-      if (request === latest.current) setError((failure as Error).message);
+      if (request !== latest.current) return;
+      setError((failure as Error).message);
+      // A failed refresh does not cover what is already on the screen.
+      if (!loaded.current && failure instanceof ApiError && failure.code === "OFFLINE") {
+        connectionLost(reload);
+      } else {
+        connectionBack(reload);
+      }
     }
   }, [path]);
 
   useEffect(() => {
+    loaded.current = false;
     setData(null);
     void reload();
+    return () => {
+      // An answer that comes after the screen has moved on counts for nothing.
+      latest.current++;
+      connectionBack(reload);
+    };
   }, [reload]);
 
   return { data, error, reload, setData };

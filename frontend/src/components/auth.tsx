@@ -1,8 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { Navigate } from "react-router-dom";
 
-import { api, refreshSession, setAccessToken, setSignedOutListener } from "../api/client";
+import { api, ApiError, refreshSession, setAccessToken, setSignedOutListener } from "../api/client";
 import type { Me, Role } from "../api/types";
+import { CONNECTION_CARD, ConnectionBox, ConnectionDialog } from "./Connection";
 import Loader, { PageWaffle } from "./Loader";
 
 type Token = { access_token: string };
@@ -35,7 +36,7 @@ export function homeFor(me: Me): string {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [me, setMe] = useState<Me | null>(null);
   const [starting, setStarting] = useState(true);
-  const [startError, setStartError] = useState("");
+  const [startError, setStartError] = useState<Error | null>(null);
 
   const loadedAt = useRef(0);
   const reload = useCallback(async () => {
@@ -45,11 +46,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const start = useCallback(async () => {
     setStarting(true);
-    setStartError("");
+    setStartError(null);
     try {
       if (await refreshSession()) await reload();
     } catch (error) {
-      setStartError((error as Error).message);
+      setStartError(error as Error);
     } finally {
       setStarting(false);
     }
@@ -94,11 +95,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   if (starting) screen = <Loader />;
   else if (startError) {
     screen = (
-      <div className="p-6">
-        <p role="alert">{startError}</p>
-        <button type="button" className="mt-4 underline" onClick={() => void start()}>
-          Try again
-        </button>
+      <div className="flex min-h-dvh items-center justify-center">
+        <div className={CONNECTION_CARD}>
+          <ConnectionBox
+            fault={!(startError instanceof ApiError && startError.code === "OFFLINE")}
+            onRetry={() => void start()}
+          />
+        </div>
       </div>
     );
   }
@@ -106,6 +109,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return (
     <>
       <PageWaffle />
+      <ConnectionDialog />
       {screen}
     </>
   );
