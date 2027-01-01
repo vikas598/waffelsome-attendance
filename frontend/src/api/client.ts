@@ -74,8 +74,17 @@ export function refreshSession(): Promise<boolean> {
       accessToken = null;
       return false;
     }
-    if (!response.ok) throw unreachable();
-    accessToken = ((await readBody(response)) as { access_token: string }).access_token;
+    const body = await readBody(response);
+    if (!response.ok) {
+      // The server answered, so the connection is not what is wrong.
+      const error = body as ErrorBody;
+      throw new ApiError(
+        error.code ?? "UNKNOWN",
+        error.message ?? "Something went wrong. Try again.",
+        response.status,
+      );
+    }
+    accessToken = (body as { access_token: string }).access_token;
     return true;
   })().finally(() => {
     refreshing = null;
