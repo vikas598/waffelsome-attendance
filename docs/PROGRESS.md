@@ -1,6 +1,6 @@
 # Progress
 
-**Current phase:** 8 (checked; one acceptance item fails). Everything on `main` is deployed (commit `6af6b8a`, 2027-01-01) except the new headers in `render.yaml`, which Render has not applied. Deployed before that: the restyle, attendance calendar, new template and dashboard charts (commit `ec14f8a`, 2026-12-28).
+**Current phase:** 8 (checked; one acceptance item fails). Everything on `main` is deployed (commit `6af6b8a`, 2027-01-01). Deployed before that: the restyle, attendance calendar, new template and dashboard charts (commit `ec14f8a`, 2026-12-28).
 
 | Phase | Status | Notes |
 | --- | --- | --- |
@@ -41,7 +41,7 @@ Merged into `main` and pushed on 2027-01-01 (commit `6af6b8a`). The owner deploy
 - Not checked: a whole check-in in the app, a real phone or a real fake GPS app, the new alerts on screen, and a real Cloudinary photo under the new policy.
 - Not preventable without device attestation, which SRS section 8.2 leaves out: a false location sent from the website, a modified phone or a hand-made request.
 - Checked on the live site: its script matches the local build, a body over 6 MB gets 413, admin and employee routes ask for a sign-in, and the admin Dashboard loads.
-- **Not live:** the Content-Security-Policy and Permissions-Policy headers. The pushed `render.yaml` is valid, so the owner needs to press **Manual sync** on the Render Blueprint and approve the change. Then open a real check-in photo as admin.
+- The two new headers are live since the owner pressed **Manual sync** on the Render Blueprint; the push alone had not applied them. With them on, the live Dashboard loads with its fonts and pictures, and an injected script is blocked. Still to do: open a real check-in photo as admin.
 
 ## Profile photos: held back (2026-12-28)
 Built and tested on the branch `profile-photos` (commit `3888964`). It was merged and pushed, then the project owner asked to merge it later, so `main` reverts it. It was never deployed; Render stayed on `ec14f8a`.
