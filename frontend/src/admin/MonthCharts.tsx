@@ -1,12 +1,9 @@
-/** The month on the dashboard: the staff days, the outlets, and the people who stand out. */
-import { useState } from "react";
-
+/** The month on the dashboard: the outlets, and the people who stand out. */
 import type { Dashboard, EmployeeMonth, Performance } from "../api/types";
-import { Bar, DAY_KINDS, monthSlices, Ring, squares, WaffleChart } from "../components/charts";
+import { Bar, Ring } from "../components/charts";
 import { useLoad, usePolling } from "../components/hooks";
 import Peek from "../components/Peek";
 import { CARD, Initials, Notice } from "../components/ui";
-import { useCountUp } from "../components/useCountUp";
 import { formatDuration, formatNet } from "../employee/format";
 import { OutletCard, PersonCard } from "./details";
 
@@ -14,94 +11,6 @@ const PICK =
   "rounded-lg border border-transparent transition-[background-color,border-color,transform] duration-200 hover:border-line hover:bg-cream active:scale-[0.99]";
 
 const days = (count: number) => (count === 1 ? "1 day" : `${count} days`);
-
-function Total({ value }: { value: number }) {
-  return <span className="text-2xl font-bold tabular-nums">{useCountUp(value)}</span>;
-}
-
-/** All the month's staff days as one waffle. Pointing at a kind lists who is in it. */
-function StaffDays({ people }: { people: EmployeeMonth[] }) {
-  const [hovered, setHovered] = useState("");
-  const [picked, setPicked] = useState("");
-  const active = hovered || picked;
-  const slices = monthSlices(people);
-  const total = slices.reduce((sum, slice) => sum + slice.value, 0);
-  const shares = squares(slices.map((slice) => slice.value));
-  const kind = DAY_KINDS.find((item) => item.key === active);
-  const inKind = kind
-    ? people.filter((person) => person[kind.field] > 0).sort((a, b) => b[kind.field] - a[kind.field])
-    : [];
-  const pick = (key: string) => setPicked((now) => (now === key ? "" : key));
-
-  return (
-    <section className={`${CARD} space-y-4 rounded-xl! sm:p-6!`}>
-      <div>
-        <h2 className="text-2xl font-bold">Staff days</h2>
-        <p className="text-muted">
-          {total === 0
-            ? "Nothing recorded this month yet. The waffle fills as days are worked."
-            : "Each square is 1 in 100 of the staff days recorded this month."}
-        </p>
-      </div>
-      <div className="grid items-start gap-6 md:grid-cols-[18rem_minmax(0,1fr)] xl:grid-cols-[18rem_16rem_minmax(0,1fr)]">
-        <div className="flex justify-center">
-          <WaffleChart slices={slices} active={active} onHover={setHovered} onPick={pick} />
-        </div>
-        <ul className="space-y-1" onPointerLeave={() => setHovered("")}>
-          {slices.map((slice, index) => (
-            <li key={slice.key}>
-              <button
-                type="button"
-                aria-pressed={picked === slice.key}
-                className={`flex min-h-14 w-full cursor-pointer items-center gap-3 px-3 text-left ${PICK} ${
-                  active === slice.key ? "border-line! bg-cream" : ""
-                }`}
-                onPointerEnter={(event) => event.pointerType === "mouse" && setHovered(slice.key)}
-                onClick={() => pick(slice.key)}
-              >
-                <span aria-hidden="true" className={`size-4 shrink-0 rounded ${slice.fill}`} />
-                <span className="flex-1">
-                  <span className="block font-semibold">{slice.label}</span>
-                  <span className="text-xs text-muted">{shares[index]}%</span>
-                </span>
-                <Total value={slice.value} />
-              </button>
-            </li>
-          ))}
-        </ul>
-        <div aria-live="polite" className="min-w-0 md:col-span-2 xl:col-span-1">
-          {!kind ? (
-            <p className="rounded-lg bg-cream p-4 text-sm text-muted">
-              Point at a colour, or tap it, to see who it is.
-            </p>
-          ) : (
-            <div className="rounded-lg bg-cream p-4">
-              <h3 className="font-bold">{kind.label}</h3>
-              {inKind.length === 0 ? (
-                <p className="text-sm">No one this month.</p>
-              ) : (
-                <ul className="max-h-52 overflow-y-auto">
-                  {inKind.map((person) => (
-                    <li key={person.employee_id}>
-                      <Peek
-                        label={person.employee_name}
-                        card={<PersonCard person={person} />}
-                        className={`flex min-h-11 w-full items-center justify-between gap-3 px-2 text-sm ${PICK} hover:bg-white!`}
-                      >
-                        <span>{person.employee_name}</span>
-                        <strong className="tabular-nums">{days(person[kind.field])}</strong>
-                      </Peek>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          )}
-        </div>
-      </div>
-    </section>
-  );
-}
 
 /** Short time to the left of a middle line, overtime to the right, outlet by outlet. */
 function Outlets({ data }: { data: Dashboard }) {
@@ -264,7 +173,6 @@ export default function MonthCharts({ data }: { data: Dashboard }) {
   return (
     <div className="space-y-6">
       <Notice error={figures.error} />
-      {figures.data && <StaffDays people={people} />}
       <div className="grid gap-6 lg:grid-cols-[22rem_minmax(0,1fr)]">
         <Best data={data} find={find} />
         <Overtime data={data} find={find} />

@@ -27,6 +27,9 @@ Merged into `main` on 2027-01-01. Capacitor 9 wraps the built site; the same Rea
 - Then: the outlet map in the app, signing and release notes.
 - Ask the owner: SRS section 8.2 lists a native app as out of scope. It has not been edited.
 
+## Dashboard without staff days (2027-01-01)
+The project owner found the "Staff days" waffle confusing, so it is gone from the admin Dashboard. On branch `fix-dropdown`, not merged or deployed. The same waffle for one person is unchanged. No backend file changed, so backend tests were not run.
+
 ## Any outlet, if an admin allows it (2027-01-01)
 Merged into `main` and deployed on 2027-01-01. An admin turns on "Can check in and out at any outlet" on an employee's page; it is off for everyone at first.
 - Migration `0005` adds `employee_profiles.any_outlet` and `attendance_sessions.check_out_outlet_id`. Applied to `trial`, not to the main Neon database: apply it there before the app is connected to it. The old backend works with it in place.
