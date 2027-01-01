@@ -1,5 +1,3 @@
-import { Link } from "react-router-dom";
-
 import { useAuth } from "../components/auth";
 import { useAction } from "../components/hooks";
 import { Shell } from "../components/Shell";
@@ -10,7 +8,6 @@ import {
   COLUMN,
   Notice,
   PageTitle,
-  SPLIT,
   StatusText,
 } from "../components/ui";
 import EmployeeShell from "./EmployeeShell";
@@ -32,19 +29,8 @@ export default function HomePage() {
     return (
       <EmployeeShell>
         <PageTitle>{me.full_name}</PageTitle>
-        <div className={SPLIT}>
-          <div className={COLUMN}>
-            <TodayPanel />
-          </div>
-          <aside className={`${CARD} flex items-center gap-3`}>
-            <Avatar name={me.full_name} src={me.photo_url} />
-            <p className="text-sm text-muted">
-              Employee code {me.employee_code}, phone {me.phone}.{" "}
-              <Link to="/profile" className="underline">
-                Your profile
-              </Link>
-            </p>
-          </aside>
+        <div className={`${COLUMN} max-w-3xl`}>
+          <TodayPanel />
         </div>
       </EmployeeShell>
     );

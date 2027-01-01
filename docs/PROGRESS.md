@@ -59,11 +59,13 @@ Built on 2026-12-28, held back, and brought back at the owner's request. Merged 
 - Changed from the first version: no photo at sign-up, only approved accounts can add one, one letter instead of two, a camera button in the Android app, a new link when the hour-long one has run out, and the old photo stays on screen if saving fails.
 - All 335 backend tests pass (all 32 files). Both frontend builds pass.
 - Tried in a browser against a stand-in server: no photo, adding one, a failed save, an expired link, and the admin's page on a phone and a computer.
-- Not checked: the camera and gallery in the Android app, and a real Cloudinary profile photo. Both can be tried now.
+- On 2027-01-01 the new backend answered 500 to every signed-in request until the owner had worked through the `trial` update; signing in works again. Apply a migration before deploying the code that needs it.
+- Seen on the owner's phone: a real profile photo in the corner. Not known: whether it came from the camera or the gallery button.
+- The card with employee code, phone and a profile link was removed from the Today screen at the owner's request; the profile page has all three.
 - The main database is already at migration `0004`.
 
 ## No connection (2027-01-01)
-Committed locally, not pushed or deployed. `components/Connection.tsx` shows one centred box with a Try again button when the app cannot start or a screen cannot load, in place of a line of text in the corner. The website gets it too.
+Pushed (`af54788`). A later fix, so that a server fault is not called a lost connection, is committed locally only. `components/Connection.tsx` shows one centred box with a Try again button when the app cannot start or a screen cannot load, in place of a line of text in the corner. The website gets it too.
 - A failed refresh of something already on screen does not open the box. Sign-in, check-in and other actions keep their message beside the button and are not repeated automatically, since that could send them twice.
 - Checked against a stand-in server: lost, still down, back, closed with Escape, next screen, and a server fault. On the emulator: opened in aeroplane mode, then Try again once online. Both builds pass. No backend file changed.
 
