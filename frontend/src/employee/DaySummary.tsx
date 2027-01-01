@@ -30,6 +30,7 @@ export default function DaySummary({ day, timeZone }: { day: DayRecord; timeZone
       <p>
         In {formatTime(day.check_in_at, timeZone)}
         {day.check_out_at && `, out ${formatTime(day.check_out_at, timeZone)}`}
+        {day.check_out_outlet_name && ` at ${day.check_out_outlet_name}`}
       </p>
       {day.status === "completed" && (
         <p>

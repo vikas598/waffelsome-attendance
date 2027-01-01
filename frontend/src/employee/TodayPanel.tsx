@@ -54,6 +54,9 @@ export default function TodayPanel() {
           <p>You are on approved leave today. If you check in, that leave day is not used up.</p>
         )}
         {today.blocked_reason && <p>{today.blocked_reason}</p>}
+        {today.any_outlet && today.action !== "none" && (
+          <p>You can {today.action === "check_in" ? "check in" : "check out"} at any outlet.</p>
+        )}
         {today.action === "check_in" && <CheckIn onDone={reload} />}
         {today.action === "check_out" && <CheckOut onDone={reload} />}
       </div>

@@ -127,6 +127,8 @@ The application is a centralized workforce system for multiple outlets. It will 
 
 - Admin can temporarily assign an employee to another outlet for specific dates. On those dates check-in is validated against the temporary outlet; the home outlet stays the same.
 
+- Admin can allow an individual employee to check in and check out at any active outlet, and can withdraw it. It is off for everyone until an admin turns it on. The employee's shift, leave limit and salary still follow their assigned outlet.
+
 - Deactivating an outlet must not delete its historical attendance or payroll records.
 
 ## 4.3 Employee Management (Admin)
@@ -149,7 +151,7 @@ The application is a centralized workforce system for multiple outlets. It will 
 
 3.  The app opens the device camera for a live check-in photo; gallery uploads should not be accepted for this live-photo requirement unless company policy explicitly allows them.
 
-4.  The backend validates the employee's account status, outlet for that date (home or temporary), current attendance state, GPS distance, and required photo.
+4.  The backend validates the employee's account status, outlet for that date (home or temporary, or any active outlet if an admin has allowed it for that employee), current attendance state, GPS distance, and required photo.
 
 5.  If location is within that outlet's configured radius, the check-in is accepted and timestamped by the server.
 
@@ -165,7 +167,7 @@ The application is a centralized workforce system for multiple outlets. It will 
 
 - Employee can check out only when a valid open check-in session exists.
 
-- Checkout requires the employee's current GPS location to be within the outlet's allowed radius. A checkout photo is not required.
+- Checkout requires the employee's current GPS location to be within the allowed radius of the outlet where they checked in, or of any active outlet if an admin has allowed it for that employee. A checkout photo is not required.
 
 - Before checkout is completed, the app shows the hours worked so far and asks the employee to confirm, because only one checkout is allowed per attendance day.
 
@@ -494,9 +496,9 @@ For an 8-hour shift, red is under 6 hours, orange is 6 to under 8 hours, and gre
 
 - Admin can add an outlet by entering its name, address, latitude, longitude, and radius without developer help, and can then approve an employee and assign outlet, shift duration, and salary.
 
-- An employee can check in only when their GPS is within the configured radius of their outlet for that date and a live photo is supplied.
+- An employee can check in only when their GPS is within the configured radius of their outlet for that date, or of any active outlet if an admin has allowed it for them, and a live photo is supplied.
 
-- An employee can check out only within the outlet radius, and cannot check in twice in one attendance day.
+- An employee can check out only within the radius of the outlet where they checked in, or of any active outlet if allowed, and cannot check in twice in one attendance day.
 
 - A shift from 6:00 PM to 2:00 AM is recorded entirely on the day it started.
 

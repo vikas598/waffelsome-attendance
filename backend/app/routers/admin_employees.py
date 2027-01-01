@@ -3,6 +3,7 @@ from fastapi import APIRouter, Depends
 from app.core.auth import AdminUser, SessionDep, require_admin
 from app.models.enums import AccountStatus
 from app.schemas.employees import (
+    AnyOutletIn,
     ApproveIn,
     EmployeeDetail,
     EmployeeItem,
@@ -76,6 +77,14 @@ def set_status(
         reason=body.reason,
         last_working_day=body.last_working_day,
     )
+    return service.detail(session, employee_id, photos)
+
+
+@router.post("/{employee_id}/any-outlet")
+def set_any_outlet(
+    employee_id: int, body: AnyOutletIn, admin: AdminUser, session: SessionDep, photos: OptionalPhotoStoreDep
+) -> EmployeeDetail:
+    service.set_any_outlet(session, actor_id=admin.id, user_id=employee_id, allowed=body.allowed)
     return service.detail(session, employee_id, photos)
 
 

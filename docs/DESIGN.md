@@ -46,7 +46,7 @@ Google Sheets · One-way reporting copy · No photos or coordinates
 
 1. The app opens the camera inside the page, takes the photo, and reads GPS. There is no gallery picker.
 2. It sends the photo and coordinates to the backend in one request.
-3. The backend finds the outlet for that date and measures the distance to it.
+3. The backend finds the outlet for that date and measures the distance to it. For staff an admin allows at any outlet, it takes the nearest active outlet whose radius they are inside.
 4. If the distance is within the radius, it uploads the photo and saves the session with the server’s time.
 5. If saving fails, it deletes the uploaded photo.
 
@@ -102,6 +102,7 @@ Rules that two people could break at the same moment are enforced by the databas
 | Location | Reading accurate to 50 m or better, and no farther from the outlet than its radius | Service |
 | Missed checkout | An open session older than 14 hours becomes `incomplete`. This runs in the job and again at check-in, so a late job never blocks anyone | Service |
 | Outlet for the day | Temporary assignment first, then home outlet | Service |
+| Any outlet | With `employee_profiles.any_outlet`, check-in and checkout count at any active outlet. The session keeps both outlets; shift and leave follow the outlet for the day | Service |
 | Shift for the day | Employee setting, then outlet, then default. Copied onto the session at check-in | Service |
 | Daily colour | Red under 75% of required minutes, orange under 100%, green from 100% | Service |
 | Absent | A finished day from the joining date onwards with no session and no approved leave | Service |
@@ -165,6 +166,7 @@ All paths start with `/api/v1`. Employee routes take the employee from the token
 | POST | `/admin/employees/{id}/transfer` | New home outlet from a date |
 | POST | `/admin/employees/{id}/temporary-assignments` | Cover another outlet for given dates |
 | DELETE | `/admin/temporary-assignments/{id}` | Remove an assignment that has not started |
+| POST | `/admin/employees/{id}/any-outlet` | Allow check-in and checkout at any active outlet, or stop it |
 | POST | `/admin/employees/{id}/shift-policy` | Change shift from a date |
 | POST | `/admin/employees/{id}/salary` | Change salary from a date, with a reason |
 | GET, POST | `/admin/admins` | List or add admins |

@@ -25,6 +25,8 @@ class EmployeeProfile(Base):
     left_on: Mapped[date | None]
     approved_by: Mapped[int] = mapped_column(BigInteger, ForeignKey("users.id"))
     approved_at: Mapped[datetime] = now_column()
+    # May check in and out at any active outlet, not only the assigned one.
+    any_outlet: Mapped[bool] = mapped_column(server_default=text("false"))
 
 
 class OutletAssignment(Base):

@@ -60,6 +60,22 @@ def work_details(session: Session, user_id: int) -> dict[str, Any]:
     }
 
 
+def nearest_outlet(outlets: list[Outlet], latitude: float, longitude: float) -> Outlet:
+    """The nearest outlet whose radius holds the point, else simply the nearest."""
+
+    def order(outlet: Outlet) -> tuple[bool, int]:
+        distance = round(
+            geo.distance_m(latitude, longitude, float(outlet.latitude), float(outlet.longitude))
+        )
+        return distance > outlet.radius_m, distance
+
+    return min(outlets, key=order)
+
+
+def _active_outlets(session: Session) -> list[Outlet]:
+    return list(session.scalars(select(Outlet).where(Outlet.is_active).order_by(Outlet.id)))
+
+
 def check_position(outlet: Outlet, latitude: float, longitude: float, accuracy_m: float) -> int:
     """The distance to the outlet in whole metres, or an error saying why it is refused."""
     if accuracy_m > MAX_ACCURACY_M:
@@ -244,25 +260,27 @@ def _session_on(session: Session, employee_id: int, day: date) -> AttendanceSess
 
 def _check_in_target(
     session: Session, employee_id: int, day: date, now: datetime
-) -> tuple[Outlet, ShiftPolicy]:
-    """The outlet and shift for a check-in, or the reason there cannot be one."""
+) -> tuple[Outlet, ShiftPolicy, list[Outlet]]:
+    """The assigned outlet, the shift and the outlets that accept a check-in, or why none does."""
     if _open_session(session, employee_id, now) is not None:
         raise AppError("ALREADY_CHECKED_IN", "Check out before you check in again.", 409)
     if _session_on(session, employee_id, day) is not None:
         raise AppError("ALREADY_CHECKED_IN", "You have already checked in today.", 409)
 
-    joined = session.get_one(EmployeeProfile, employee_id).joining_date
+    profile = session.get_one(EmployeeProfile, employee_id)
+    joined = profile.joining_date
     if day < joined:
         raise AppError("NO_OUTLET_TODAY", f"You can check in from {joined:%d %b %Y}.", 409)
     outlet = outlet_for(session, employee_id, day)
     if outlet is None:
         raise AppError("NO_OUTLET_TODAY", "You have no outlet today. Ask your admin.", 409)
-    if not outlet.is_active:
+    accepted = _active_outlets(session) if profile.any_outlet else [outlet]
+    if not accepted or not (profile.any_outlet or outlet.is_active):
         raise AppError("NO_OUTLET_TODAY", f"{outlet.name} is not active. Ask your admin.", 409)
     shift = shift_for(session, employee_id, day, outlet)
     if shift is None:
         raise AppError("NO_SHIFT_POLICY", "No shift is set for you. Ask your admin.", 409)
-    return outlet, shift
+    return outlet, shift, accepted
 
 
 def check_in(
@@ -286,11 +304,11 @@ def check_in(
 
     # Refuse before uploading anything.
     day = _day_of(session, now)
-    outlet, _ = _check_in_target(session, employee_id, day, now)
+    _, _, accepted = _check_in_target(session, employee_id, day, now)
     _position_or_note(
         session,
         employee_id,
-        outlet,
+        nearest_outlet(accepted, latitude, longitude),
         now,
         latitude=latitude,
         longitude=longitude,
@@ -308,7 +326,8 @@ def check_in(
         user = session.scalar(select(User).where(User.id == employee_id).with_for_update())
         if user.status != AccountStatus.ACTIVE:
             raise AppError("ACCOUNT_NOT_ACTIVE", "Your account is not active.", 403)
-        outlet, shift = _check_in_target(session, employee_id, day, now)
+        _, shift, accepted = _check_in_target(session, employee_id, day, now)
+        outlet = nearest_outlet(accepted, latitude, longitude)
         record = AttendanceSession(
             employee_id=employee_id,
             outlet_id=outlet.id,
@@ -357,8 +376,11 @@ def check_out(
     )
     if record is None:
         raise AppError("NO_OPEN_SESSION", "You are not checked in.", 409)
-    # Measured against the outlet the session started at.
-    outlet = session.get_one(Outlet, record.outlet_id)
+    # Measured against the outlet the session started at, or any active one if an admin allows it.
+    accepted = [session.get_one(Outlet, record.outlet_id)]
+    if session.get_one(EmployeeProfile, employee_id).any_outlet:
+        accepted += _active_outlets(session)
+    outlet = nearest_outlet(accepted, latitude, longitude)
     record.check_out_distance_m = _position_or_note(
         session,
         employee_id,
@@ -369,6 +391,7 @@ def check_out(
         accuracy_m=accuracy_m,
         mocked=mocked,
     )
+    record.check_out_outlet_id = outlet.id
     record.check_out_lat = round(latitude, 6)
     record.check_out_lng = round(longitude, 6)
     record.check_out_at = now
@@ -395,7 +418,7 @@ def today(session: Session, employee_id: int) -> dict[str, Any]:
         required_minutes = record.required_minutes
     else:
         try:
-            outlet, shift = _check_in_target(session, employee_id, day, now)
+            outlet, shift, _ = _check_in_target(session, employee_id, day, now)
             action, required_minutes = "check_in", shift.required_minutes
         except AppError as refused:
             blocked_reason = refused.message
@@ -407,6 +430,7 @@ def today(session: Session, employee_id: int) -> dict[str, Any]:
         "action": action,
         "blocked_reason": blocked_reason,
         "outlet": outlet,
+        "any_outlet": session.get_one(EmployeeProfile, employee_id).any_outlet,
         "required_minutes": required_minutes,
         "on_leave": session.get(LeaveDay, (employee_id, day)) is not None,
         "session": None if record is None else day_view(session, record, now),
@@ -458,9 +482,15 @@ def day_view(session: Session, record: AttendanceSession, now: datetime) -> dict
         # No hours, and no short time until a correction is approved.
         worked = short = overtime = 0
 
+    left_from = record.check_out_outlet_id
     return {
         "attendance_date": record.attendance_date,
         "outlet_name": session.get_one(Outlet, record.outlet_id).name,
+        "check_out_outlet_name": (
+            None
+            if left_from in (None, record.outlet_id)
+            else session.get_one(Outlet, left_from).name
+        ),
         "status": status,
         "check_in_at": record.check_in_at,
         "check_out_at": record.check_out_at,

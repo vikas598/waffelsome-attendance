@@ -26,6 +26,7 @@ from app.services import (
     audit,
     clock,
     month_lock,
+    notifications,
     outlets,
     placement,
     profile_photos,
@@ -137,6 +138,7 @@ def detail(session: Session, user_id: int, photos: PhotoStore | None) -> dict[st
     )
     return {
         **_item(user, profile, placement.home_outlets(session, today).get(user_id), photos),
+        "any_outlet": profile.any_outlet if profile else False,
         "left_on": profile.left_on if profile else None,
         "today": today,
         "assignments": [
@@ -355,6 +357,38 @@ def set_status(
         reason=reason,
     )
     sync.enqueue(session, sync.EMPLOYEES_TAB, user.id)
+    session.commit()
+
+
+def set_any_outlet(session: Session, *, actor_id: int, user_id: int, allowed: bool) -> None:
+    """Let an employee check in and out at any active outlet, or only at their own."""
+    # The lock makes this and a check-in take turns.
+    user = lock_employee(session, user_id)
+    profile = session.get(EmployeeProfile, user_id)
+    if profile is None or user.status not in (AccountStatus.ACTIVE, AccountStatus.SUSPENDED):
+        raise wrong_status(f"A {user.status} account cannot be changed that way.")
+    if profile.any_outlet == allowed:
+        session.commit()  # gives the lock back
+        return
+    profile.any_outlet = allowed
+    audit.record(
+        session,
+        actor_id=actor_id,
+        action="any_outlet_changed",
+        entity="employee",
+        entity_id=user.id,
+        before={"any_outlet": not allowed},
+        after={"any_outlet": allowed},
+    )
+    notifications.notify_user(
+        session,
+        user.id,
+        "any_outlet_changed",
+        "You can now check in and check out at any outlet."
+        if allowed
+        else "You can now check in only at your assigned outlet.",
+        {"any_outlet": allowed},
+    )
     session.commit()
 
 

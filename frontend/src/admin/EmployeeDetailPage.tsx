@@ -263,6 +263,7 @@ function OutletSection({ employee, outlets, change }: Props) {
   const transfer = useAction();
   const cover = useAction();
   const removal = useAction();
+  const anywhere = useAction();
   const [to, setTo] = useState("");
   const [from, setFrom] = useState(employee.today);
   const [at, setAt] = useState("");
@@ -296,6 +297,26 @@ function OutletSection({ employee, outlets, change }: Props) {
         ))}
       </ul>
       <Notice error={removal.error} />
+      <div>
+        <label className="flex min-h-11 items-center gap-3 font-semibold">
+          <input
+            type="checkbox"
+            className="size-5"
+            checked={employee.any_outlet}
+            disabled={anywhere.busy}
+            onChange={(event) => {
+              const allowed = event.target.checked;
+              void anywhere.run(() => change(`${base}/any-outlet`, { allowed }), "Saved.");
+            }}
+          />
+          Can check in and out at any outlet
+        </label>
+        <p className="text-sm">
+          When this is off, they can only use their own outlet, or the one they are covering. Their
+          shift and leave always follow that outlet.
+        </p>
+        <Notice error={anywhere.error} done={anywhere.done} />
+      </div>
       <Fold summary="Transfer to another outlet">
         <form
           className="space-y-3"

@@ -34,6 +34,10 @@ class ResetPasswordIn(BaseModel):
     temporary_password: NewPassword
 
 
+class AnyOutletIn(BaseModel):
+    allowed: bool
+
+
 class EmployeePatch(BaseModel):
     full_name: FullName | None = None
     phone: Phone | None = None
@@ -74,6 +78,7 @@ class SalaryOut(BaseModel):
 
 
 class EmployeeDetail(EmployeeItem):
+    any_outlet: bool
     left_on: date | None
     today: date
     assignments: list[AssignmentOut]

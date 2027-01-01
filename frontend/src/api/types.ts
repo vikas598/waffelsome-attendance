@@ -61,6 +61,8 @@ export type Assignment = {
 };
 
 export type EmployeeDetail = EmployeeItem & {
+  /** May check in and out at any active outlet. */
+  any_outlet: boolean;
   left_on: string | null;
   /** The server's current attendance day. */
   today: string;
@@ -87,6 +89,8 @@ export type Admin = {
 export type DayRecord = {
   attendance_date: string;
   outlet_name: string;
+  /** Only when they checked out at another outlet. */
+  check_out_outlet_name: string | null;
   status: "open" | "completed" | "incomplete";
   check_in_at: string;
   check_out_at: string | null;
@@ -111,6 +115,7 @@ export type Today = {
   action: "check_in" | "check_out" | "none";
   blocked_reason: string | null;
   outlet: { name: string; radius_m: number } | null;
+  any_outlet: boolean;
   required_minutes: number | null;
   on_leave: boolean;
   session: DayRecord | null;

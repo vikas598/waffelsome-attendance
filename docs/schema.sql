@@ -79,7 +79,8 @@ CREATE TABLE employee_profiles (
     joining_date    DATE        NOT NULL,
     left_on         DATE        CHECK (left_on >= joining_date),
     approved_by     BIGINT      NOT NULL REFERENCES users(id),
-    approved_at     TIMESTAMPTZ NOT NULL DEFAULT now()
+    approved_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
+    any_outlet      BOOLEAN     NOT NULL DEFAULT FALSE  -- may check in and out at any active outlet
 );
 
 -- Dated histories, so old months keep the outlet, shift and salary used at the time.
@@ -144,6 +145,7 @@ CREATE TABLE attendance_sessions (
         (floor(extract(epoch FROM (check_out_at - check_in_at)) / 60)::int) STORED,
     media_purged_at       TIMESTAMPTZ,
     created_at            TIMESTAMPTZ    NOT NULL DEFAULT now(),
+    check_out_outlet_id   BIGINT         REFERENCES outlets(id),  -- where the app checkout happened
     UNIQUE (employee_id, attendance_date),
     CHECK (check_out_at > check_in_at),
     CHECK ((status = 'completed') = (check_out_at IS NOT NULL))

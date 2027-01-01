@@ -82,7 +82,12 @@ def records(
     ).all()
     shown = found[:PAGE_SIZE]
     outlets = session.scalars(
-        select(Outlet).where(Outlet.id.in_({record.outlet_id for record, _, _ in shown}))
+        select(Outlet).where(
+            Outlet.id.in_(
+                {record.outlet_id for record, _, _ in shown}
+                | {record.check_out_outlet_id for record, _, _ in shown if record.check_out_outlet_id}
+            )
+        )
     ).all()
     corrections = _approved_corrections(session, [record.id for record, _, _ in shown])
 

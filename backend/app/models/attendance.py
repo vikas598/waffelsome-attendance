@@ -68,6 +68,8 @@ class AttendanceSession(Base):
     )
     media_purged_at: Mapped[datetime | None]
     created_at: Mapped[datetime] = now_column()
+    # Set by a checkout in the app. Differs from outlet_id only for staff allowed at any outlet.
+    check_out_outlet_id: Mapped[int | None] = mapped_column(BigInteger, ForeignKey("outlets.id"))
 
 
 class AttendanceCorrection(Base):

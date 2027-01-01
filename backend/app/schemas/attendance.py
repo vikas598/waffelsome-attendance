@@ -21,6 +21,8 @@ class CheckOutIn(BaseModel):
 class DayOut(BaseModel):
     attendance_date: date
     outlet_name: str
+    # Only when they checked out at another outlet.
+    check_out_outlet_name: str | None
     status: SessionStatus
     check_in_at: datetime
     check_out_at: datetime | None
@@ -63,6 +65,8 @@ class TodayOut(BaseModel):
     action: Literal["check_in", "check_out", "none"]
     blocked_reason: str | None
     outlet: OutletBrief | None
+    # An admin lets them check in and out at any active outlet.
+    any_outlet: bool
     required_minutes: int | None
     on_leave: bool
     session: DayOut | None

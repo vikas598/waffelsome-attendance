@@ -26,6 +26,14 @@ Merged into `main` on 2027-01-01. Capacitor 9 wraps the built site; the same Rea
 - Then: the outlet map in the app, signing and release notes.
 - Ask the owner: SRS section 8.2 lists a native app as out of scope. It has not been edited.
 
+## Any outlet, if an admin allows it (2027-01-01)
+On branch `any-outlet`, not merged, pushed or deployed. An admin turns on "Can check in and out at any outlet" on an employee's page; it is off for everyone at first.
+- Migration `0005` adds `employee_profiles.any_outlet` and `attendance_sessions.check_out_outlet_id`. Not yet applied to `trial` or the main Neon database. Apply it before the backend deploy, or sign-in and attendance fail. The old backend works with it in place.
+- The Google Sheet still shows only the check-in outlet.
+- All 349 backend tests pass, 14 of them new.
+- Checked in a browser with a stand-in server: the switch on, and staying on after a failed change; the Today screen before, during and after a shift; both outlets in the admin's Attendance list. Both builds pass.
+- Not tried: a real check-in at a second outlet.
+
 ## Location refused at the outlet (2026-12-31)
 Merged into `main` and deployed on 2027-01-01. The owner reported "outside the radius" in the app while standing at the outlet's coordinates.
 - Found by simulation: the first reading within 50 m was sent even when a much better one followed. Fixed in `employee/location.ts`. Both builds pass; no backend file changed, so backend tests were not run.
