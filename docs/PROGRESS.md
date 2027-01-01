@@ -23,6 +23,7 @@ Merged into `main` on 2027-01-01. Capacitor 9 wraps the built site; the same Rea
 - Done: the top bar clears the phone's status bar with 0.5rem to spare (`--top-space` in `index.css`), and the status bar icons are always dark, because the app is light even when the phone is in dark mode. Checked on the owner's phone. The website's spacing is unchanged where there is no such inset.
 - Seen on the owner's phone: a photo check-in went through, and the sign-in survived closing and reopening the app.
 - Done: the Wafflesome icon (the name with its heart, without the tagline, on white, with a one-colour version for tinted icons) and splash screen (the round waffle mark on cream), and no dark flash on phones in dark mode. The splash was checked on the emulator in dark mode. Both are installed on the owner's phone, and the owner chose this icon after trying it there.
+- Done: "What was missed?" on the Fix page opens as a list under its box (`components/Dropdown.tsx`), because Android shows a plain select as a pop-up. The Back button closes it. Checked in a browser at phone size. Admin pages still use plain selects.
 - Then: the outlet map in the app, signing and release notes.
 - Ask the owner: SRS section 8.2 lists a native app as out of scope. It has not been edited.
 
