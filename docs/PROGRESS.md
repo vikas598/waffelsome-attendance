@@ -1,6 +1,6 @@
 # Progress
 
-**Current phase:** 8 (checked; one acceptance item fails). The security, location and Android work of 2027-01-01 is on `main` but not deployed. Deployed before it: the restyle, attendance calendar, new template and dashboard charts (commit `ec14f8a`, 2026-12-28).
+**Current phase:** 8 (checked; one acceptance item fails). Everything on `main` is deployed (commit `6af6b8a`, 2027-01-01) except the new headers in `render.yaml`, which Render has not applied. Deployed before that: the restyle, attendance calendar, new template and dashboard charts (commit `ec14f8a`, 2026-12-28).
 
 | Phase | Status | Notes |
 | --- | --- | --- |
@@ -24,14 +24,13 @@ Merged into `main` on 2027-01-01. Capacitor 9 wraps the built site; the same Rea
 - Ask the owner: SRS section 8.2 lists a native app as out of scope. It has not been edited.
 
 ## Location refused at the outlet (2026-12-31)
-Merged into `main` on 2027-01-01, not yet deployed. The owner reported "outside the radius" in the app while standing at the outlet's coordinates.
+Merged into `main` and deployed on 2027-01-01. The owner reported "outside the radius" in the app while standing at the outlet's coordinates.
 - Found by simulation: the first reading within 50 m was sent even when a much better one followed. Fixed in `employee/location.ts`. Both builds pass; no backend file changed, so backend tests were not run.
 - Checked: six reading patterns against the real file; the real check-in screen with a stand-in camera, GPS and server (a new reading after 2 minutes); and on the emulator, the app reads a set point exactly.
 - Not confirmed: that this was the owner's cause. If a real phone still refuses, compare the distance in the message with the outlet's saved coordinates and radius. A distance in kilometres means wrong or swapped coordinates.
-- The live website has the same fault until this is deployed.
 
 ## Security fixes (2027-01-01)
-Merged into `main` and pushed on 2027-01-01 (commit `6af6b8a`), not yet deployed. The owner asked for all five. No migration and no new package.
+Merged into `main` and pushed on 2027-01-01 (commit `6af6b8a`). The owner deployed both services the same day. The owner asked for all five. No migration and no new package.
 - **Fake GPS:** the Android app reads location through its own `DeviceLocationPlugin.java`, which reports fake readings, and sends `mocked`. The server refuses with `FAKE_LOCATION` and alerts admins.
 - **Repeated refusals:** the third refusal outside the radius in an attendance day alerts admins. Up to three a day of each kind go to the audit log, with the distance and never coordinates.
 - **Uploads:** `core/body_limit.py` refuses anything over 6 MB before sign-in is checked.
@@ -41,7 +40,8 @@ Merged into `main` and pushed on 2027-01-01 (commit `6af6b8a`), not yet deployed
 - Checked on the emulator, in the app: a normal and a fake location are told apart, permission refused and allowed, location off, GPS released afterwards, and no coordinates in the log. The built site was opened with the new headers: fonts, map and photo preview load, and an injected script is blocked.
 - Not checked: a whole check-in in the app, a real phone or a real fake GPS app, the new alerts on screen, and a real Cloudinary photo under the new policy.
 - Not preventable without device attestation, which SRS section 8.2 leaves out: a false location sent from the website, a modified phone or a hand-made request.
-- Deploy the backend first. The new app also works with the old backend, which ignores `mocked`.
+- Checked on the live site: its script matches the local build, a body over 6 MB gets 413, admin and employee routes ask for a sign-in, and the admin Dashboard loads.
+- **Not live:** the Content-Security-Policy and Permissions-Policy headers. The pushed `render.yaml` is valid, so the owner needs to press **Manual sync** on the Render Blueprint and approve the change. Then open a real check-in photo as admin.
 
 ## Profile photos: held back (2026-12-28)
 Built and tested on the branch `profile-photos` (commit `3888964`). It was merged and pushed, then the project owner asked to merge it later, so `main` reverts it. It was never deployed; Render stayed on `ec14f8a`.
