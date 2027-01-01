@@ -33,7 +33,8 @@ Merged into `main` and deployed on 2027-01-01. The owner reported "outside the r
 On a real phone at the outlet, the app said the location was only accurate to about 200 m. Committed locally, not pushed or deployed.
 - Found in `DeviceLocationPlugin.java`: the "fused" request used Android's balanced setting, and approximate permission was accepted silently. Now every source is asked for high accuracy (Android 12 and newer; GPS already had it), and the app needs precise location and says how to turn it on. The wait went from 25 to 45 seconds.
 - Checked on the emulator: Android lists the requests as HIGH_ACCURACY, the "change to precise" question works for both answers, and no coordinates reach the log. Both builds pass. No backend file changed, so backend tests were not run.
-- Not confirmed: that this was the cause on the owner's phone. The website also gets the longer wait and new wording at its next deploy.
+- Measured on the owner's phone (Moto G34, Android 15) through the new app: 15 m after 3 seconds and 11 m at best, with some 100 m readings in between that the app ignores. Precise location was already allowed there, so the permission was not the cause. Still to do on it: a full check-in at the outlet.
+- The website also gets the longer wait and new wording at its next deploy.
 - The owner wants to install over USB: turn on USB debugging, then `adb install -r` the debug APK.
 
 ## Security fixes (2027-01-01)
