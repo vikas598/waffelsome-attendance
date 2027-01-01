@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The brand red and the cream page colour of src/index.css -->
-    <color name="ic_launcher_background">#C43531</color>
+    <!-- The icon's white, and the cream page colour of src/index.css -->
+    <color name="ic_launcher_background">#FFFFFF</color>
     <color name="page">#FAF7F2</color>
 </resources>
