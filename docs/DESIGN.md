@@ -81,6 +81,7 @@ Support tables · app\_settings, notifications, audit\_logs, sheet\_sync\_jobs
 | `salaries` | employee\_id, monthly\_amount, effective\_from, reason | Salary history |
 | `attendance_sessions` | employee\_id, outlet\_id, attendance\_date, status, check\_in\_at, check\_out\_at, worked\_minutes, required\_minutes | One row per employee per attendance day |
 | `attendance_corrections` | type, session\_id, requested\_in\_at, requested\_out\_at, reason, status, decided\_by | Missed check-in and checkout requests |
+| `face_photos` | employee\_id, photo\_id, status, consent\_version, consented\_at, decided\_by | The photo check-ins are to be compared with. One waiting or approved per employee |
 | `leave_requests` | start\_date, end\_date, status, override\_reason, decided\_by | What the employee asked for |
 | `leave_days` | employee\_id, leave\_date, outlet\_id, is\_paid | One row per approved leave day |
 | `monthly_summaries` | month, version, day counts, minutes, deduction, payable, reopen\_reason | Finalized months, with every version kept |
@@ -137,6 +138,7 @@ All paths start with `/api/v1`. Employee routes take the employee from the token
 | GET | `/me/today` | Outlet, shift, current session, allowed action |
 | POST | `/me/attendance/check-in` | Photo, latitude, longitude, accuracy (multipart) |
 | PUT | `/me/photo` | Add or replace your own profile photo (multipart) |
+| GET, PUT | `/me/face-photo` | Your face photo and its status, or send one with `consent_version` (multipart) |
 | GET | `/me/profile` | Your outlet, shift and joining date |
 | POST | `/me/attendance/check-out` | Latitude, longitude, accuracy |
 | GET | `/me/attendance?month=2026-12` | Daily history with colours |
@@ -178,6 +180,9 @@ All paths start with `/api/v1`. Employee routes take the employee from the token
 | GET | `/admin/attendance?from=&to=` | Filter by outlet, employee, date and status. Today unless dates are given, up to 31 days, 100 rows a `page`. Never returns coordinates |
 | GET | `/admin/attendance/calendar?employee_id=&month=2026-12` | The same for one employee |
 | GET | `/admin/attendance/{id}/photo` | A link to the check-in photo that expires after 5 minutes |
+| GET | `/admin/face-photos?show=pending` | Face photos `pending` or `approved`, or the active employees with none (`missing`) |
+| POST | `/admin/face-photos/{id}/approve` | Use this photo for face checks |
+| POST | `/admin/face-photos/{id}/reject` | Delete it and ask for a new one, with a reason. Works on an approved one too |
 | GET | `/admin/corrections?status=pending` | Requests with reasons. With `employee_id`, that person's requests whatever their status |
 | POST | `/admin/corrections/{id}/approve` | Approve with an optional note |
 | POST | `/admin/corrections/{id}/reject` | Reject with an optional note |
@@ -236,7 +241,9 @@ Every error returns `{"code": "...", "message": "..."}`, with extra fields where
 | `ASSIGNMENT_OVERLAP` | 409 | Temporary cover already exists on some of those dates |
 | `GPS_TOO_INACCURATE` | 422 | Reading rougher than 50 m. Returns `accuracy_m` and `max_accuracy_m` |
 | `NO_OUTLET_TODAY` | 409 | Before the joining date, no outlet for the day, or the outlet is not active |
-| `INVALID_PHOTO` | 422 | A check-in or profile photo is not a JPEG, or is over 5 MB |
+| `CONSENT_REQUIRED` | 422 | A face photo sent with an older notice than the current one |
+| `FACE_PHOTO_APPROVED` | 409 | An employee sending a face photo when theirs is already approved |
+| `INVALID_PHOTO` | 422 | A check-in, profile or face photo is not a JPEG, or is over 5 MB |
 | `BODY_TOO_LARGE` | 413 | Any request over 6 MB, refused before sign-in is checked |
 | `TOO_MANY_REGISTRATIONS` | 429 | 40 people have registered within the hour |
 | `PHOTO_UPLOAD_FAILED` | 503 | Photo storage is not set up or did not answer |

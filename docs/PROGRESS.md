@@ -26,6 +26,15 @@ Merged into `main` on 2027-01-01. Capacitor 9 wraps the built site; the same Rea
 - Then: the outlet map in the app, signing and release notes.
 - Ask the owner: SRS section 8.2 lists a native app as out of scope. It has not been edited.
 
+## Face check, stages 1 and 2 (2027-01-01)
+On branch `face-check`, not merged, pushed or deployed. The owner approved the plan: Amazon Rekognition (`boto3`), two more tries, then accept and alert. They asked to stop after stage 2 to try it.
+- Done: migration `0006` (`face_photos`), notice, live selfie and waiting state at Profile > Face photo (`employee/FacePhotoPage.tsx`), admin approval at People and places > Face photos (`admin/FacePhotosPage.tsx`), alerts, audit entries, and deletion on refusal, replacement and deactivation. The scheduled job retries a deletion that failed. Nothing is compared yet and nothing is sent to Amazon.
+- Migration `0006` has been applied only to temporary test databases. Apply it to `trial` before the backend deploy, or employee deactivation, the job and these screens fail. The old backend works with it in place.
+- All 369 backend tests pass (all 34 files), 20 of them new. Both builds pass.
+- Checked in a browser with the real backend on a temporary database, since dropped, with a stand-in camera and photo store: agree, take, send, approve, ask again, the alert, the old photo gone. Phone width for the employee, computer width for the admin.
+- Not tried: a real phone's camera, and a real upload to Cloudinary's `wafflesome/face` folder.
+- Next, when the owner agrees: stage 3 (compare at check-in), stage 4 (results and review), stage 5 (switch per outlet, record-only trial). Before real photos go to Amazon: the owner's AWS account, a key that allows only `rekognition:CompareFaces`, the AI services opt-out in AWS Organizations, and a legal read of the notice.
+
 ## Any outlet, if an admin allows it (2027-01-01)
 Merged into `main` and deployed on 2027-01-01. An admin turns on "Can check in and out at any outlet" on an employee's page; it is off for everyone at first.
 - Migration `0005` adds `employee_profiles.any_outlet` and `attendance_sessions.check_out_outlet_id`. Applied to `trial`, not to the main Neon database: apply it there before the app is connected to it. The old backend works with it in place.

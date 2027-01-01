@@ -25,6 +25,7 @@ from app.models.enums import AccountStatus, UserRole
 from app.services import (
     audit,
     clock,
+    face_photos,
     month_lock,
     notifications,
     outlets,
@@ -327,6 +328,7 @@ def set_status(
     action: str,
     reason: str | None,
     last_working_day: date | None = None,
+    photos: PhotoStore | None = None,
 ) -> None:
     user = lock_employee(session, user_id)
     allowed_from, new_status, audit_action = STATUS_CHANGES[action]
@@ -341,8 +343,10 @@ def set_status(
             # Finalized months after they left were worked out without them.
             month_lock.ensure_open_from(session, profile.left_on + timedelta(days=1))
         profile.left_on = None
+    face = None
     if action == "deactivate":
         profile.left_on = _last_working_day(session, profile, last_working_day)
+        face = face_photos.end(session, user_id)
 
     user.status = new_status
     user.updated_at = datetime.now(UTC)
@@ -358,6 +362,7 @@ def set_status(
     )
     sync.enqueue(session, sync.EMPLOYEES_TAB, user.id)
     session.commit()
+    face_photos.delete_stored(session, photos, face)
 
 
 def set_any_outlet(session: Session, *, actor_id: int, user_id: int, allowed: bool) -> None:

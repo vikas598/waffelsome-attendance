@@ -19,6 +19,24 @@ export type Profile = {
   joining_date: string | null;
 };
 
+/** The photo check-ins are to be compared with. */
+export type FacePhoto = {
+  status: "pending" | "approved" | "rejected" | null;
+  photo_url: string | null;
+  admin_note: string | null;
+};
+
+export type AdminFacePhoto = {
+  /** Null for an employee who has not sent one. */
+  id: number | null;
+  employee_id: number;
+  employee_name: string;
+  employee_code: string;
+  photo_url: string | null;
+  sent_at: string | null;
+  decided_at: string | null;
+};
+
 export type Outlet = {
   id: number;
   name: string;

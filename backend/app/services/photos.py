@@ -16,6 +16,8 @@ from app.core.errors import AppError
 FOLDER = "wafflesome/attendance"
 # Kept until replaced: the 45-day clean-up only looks at attendance.
 PROFILE_FOLDER = "wafflesome/profile"
+# Kept while the employee is checked against it: see services/face_photos.py.
+FACE_FOLDER = "wafflesome/face"
 # "authenticated" files can only be opened through a signed link.
 DELIVERY_TYPE = "authenticated"
 TIMEOUT_SECONDS = 20

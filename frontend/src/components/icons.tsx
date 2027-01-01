@@ -13,6 +13,8 @@ const PATHS = {
   wallet: "M3 6h15v3M3 6v14h18V9H5a2 2 0 0 1-2-3zM16 14h2",
   people:
     "M9 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M19 15a7 7 0 0 1 3 6",
+  face:
+    "M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M9 9.5v.5M15 9.5v.5M9 14.5a4 4 0 0 0 6 0",
   store: "M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-5h4v5",
   clock: "M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM12 7v5l3 2",
   shield: "M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z",

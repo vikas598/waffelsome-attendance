@@ -163,6 +163,22 @@ The application is a centralized workforce system for multiple outlets. It will 
 
 9.  Only one check-in is allowed per attendance day. A duplicate check-in, or a check-in while a session is still open before its cutoff, must be prevented.
 
+### Face check (added 2027-01-01)
+
+1.  Each employee agrees to a notice and takes a live selfie, called the face photo. Gallery pictures are not accepted. It is separate from the profile photo.
+
+2.  An admin approves it, or asks for a new one with a reason. Only an admin can have an approved one replaced. It is deleted when it is replaced or refused, or when the employee is deactivated.
+
+3.  At check-in, after the location is accepted, the check-in photo is compared with the approved face photo by Amazon Rekognition.
+
+4.  If they do not match, or there is not exactly one face, the employee may try two more times that day. After the third try the check-in is accepted, marked "Not matched", and all admins are alerted. The check-in time is that of the first try.
+
+5.  If there is no approved face photo, or the service does not answer, the check-in is accepted and marked "Not checked".
+
+6.  An admin compares the two photos and records "Same person" or "Different person". The result never changes attendance or salary by itself.
+
+7.  Face checking can be switched on per outlet, and can record results without showing them to staff. Checkout is not checked.
+
 ## 4.5 Check-Out
 
 - Employee can check out only when a valid open check-in session exists.
@@ -370,6 +386,7 @@ For an 8-hour shift, red is under 6 hours, orange is 6 to under 8 hours, and gre
 | Attendance Correction  | ID, employee, attendance date, type (missed check-in/checkout), attendance session (if one exists), requested time, reason, admin decision, decision timestamp, audit data |
 | Leave Request          | ID, employee, outlet, date(s), paid/unpaid days, reason, status, approver, limit-override reason, decision timestamp                                                       |
 | Monthly Summary        | Employee, month, required time, worked time, short time, overtime, net balance, leave and absent days, salary estimate, finalized status, version                          |
+| Face Photo             | ID, employee, photo reference, status, notice version and time agreed, admin decision, reason, decision timestamp |
 | Notification           | Recipient, type, message/data, read status, created timestamp                                                                                                              |
 | Audit Log              | Actor, action, entity, entity ID, before/after data, reason, timestamp                                                                                                     |
 | Google Sheets Sync Log | Record/type, status, attempt count, last attempt, error details, synced timestamp                                                                                          |
@@ -468,13 +485,15 @@ For an 8-hour shift, red is under 6 hours, orange is 6 to under 8 hours, and gre
 
 - Google Sheets synchronization and deployment.
 
+- Face check at check-in against a photo an admin approved (Section 4.4).
+
 ## 8.2 Out of Scope for Initial MVP
 
 - Native Android/iOS app and dependable background GPS tracking while the app is closed.
 
 - Automated salary disbursement, bank integration, or legally finalized payroll processing.
 
-- Facial recognition or biometric identity matching.
+- Checking that the face is a live person, and face checking at checkout.
 
 - Advanced GPS spoofing detection or device attestation.
 

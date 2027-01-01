@@ -3,6 +3,7 @@
 from app.models.attendance import AttendanceCorrection, AttendanceSession
 from app.models.base import Base
 from app.models.employees import EmployeeProfile, EmployeeShiftPolicy, OutletAssignment, Salary
+from app.models.faces import FacePhoto
 from app.models.leave import LeaveDay, LeaveRequest
 from app.models.outlets import Outlet, ShiftPolicy
 from app.models.payroll import MonthlySummary
@@ -18,6 +19,7 @@ __all__ = [
     "Base",
     "EmployeeProfile",
     "EmployeeShiftPolicy",
+    "FacePhoto",
     "LeaveDay",
     "LeaveRequest",
     "MonthlySummary",

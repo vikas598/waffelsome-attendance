@@ -76,6 +76,7 @@ def set_status(
         action=body.action,
         reason=body.reason,
         last_working_day=body.last_working_day,
+        photos=photos,
     )
     return service.detail(session, employee_id, photos)
 

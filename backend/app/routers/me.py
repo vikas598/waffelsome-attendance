@@ -17,6 +17,7 @@ from app.schemas.attendance import (
 )
 from app.schemas.auth import MeOut, ProfileOut
 from app.schemas.corrections import CorrectionIn, CorrectionOut
+from app.schemas.faces import FacePhotoOut
 from app.schemas.leave import LeaveIn, LeaveOut, LeaveOverview, LeavePreview, RequestDate
 from app.schemas.payroll import Month, SummaryOut
 from app.services import (
@@ -24,6 +25,7 @@ from app.services import (
     attendance_calendar,
     clock,
     corrections,
+    face_photos,
     leave,
     payroll,
     profile_photos,
@@ -69,6 +71,32 @@ def change_photo(
 @router.get("/me/profile")
 def profile(user: CurrentUser, session: SessionDep) -> ProfileOut:
     return attendance.work_details(session, user.id)
+
+
+@router.get("/me/face-photo")
+def my_face_photo(
+    user: ActiveEmployee, session: SessionDep, photos: OptionalPhotoStoreDep
+) -> FacePhotoOut:
+    return face_photos.mine(session, photos, user.id)
+
+
+@router.put("/me/face-photo")
+def send_face_photo(
+    user: ActiveEmployee,
+    session: SessionDep,
+    photos: PhotoStoreDep,
+    photo: UploadFile,
+    consent_version: Annotated[int, Form()],
+) -> FacePhotoOut:
+    face_photos.send(
+        session,
+        photos,
+        user,
+        # One byte over the limit is enough to refuse it.
+        photo.file.read(attendance.MAX_PHOTO_BYTES + 1),
+        consent_version,
+    )
+    return face_photos.mine(session, photos, user.id)
 
 
 @router.post("/me/attendance/check-in", status_code=201)

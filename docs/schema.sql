@@ -175,6 +175,23 @@ CREATE TABLE attendance_corrections (
 CREATE UNIQUE INDEX uq_one_pending_correction
     ON attendance_corrections (employee_id, attendance_date, type) WHERE status = 'pending';
 
+-- A selfie the employee agreed to, for comparing with check-in photos. The row outlives its photo.
+CREATE TABLE face_photos (
+    id               BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    employee_id      BIGINT         NOT NULL REFERENCES employee_profiles(user_id),
+    photo_id         TEXT,          -- private storage; cleared once the photo is deleted
+    status           request_status NOT NULL DEFAULT 'pending',
+    consent_version  SMALLINT       NOT NULL,  -- the wording they agreed to
+    consented_at     TIMESTAMPTZ    NOT NULL,
+    decided_by       BIGINT         REFERENCES users(id),
+    decided_at       TIMESTAMPTZ,
+    admin_note       TEXT,
+    created_at       TIMESTAMPTZ    NOT NULL DEFAULT now(),
+    CHECK (photo_id IS NOT NULL OR status IN ('rejected', 'cancelled'))
+);
+CREATE UNIQUE INDEX uq_live_face_photo
+    ON face_photos (employee_id) WHERE status IN ('pending', 'approved');
+
 CREATE TABLE leave_requests (
     id               BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     employee_id      BIGINT         NOT NULL REFERENCES employee_profiles(user_id),
