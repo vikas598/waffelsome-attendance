@@ -14,7 +14,7 @@ export function Shell({ children, menu }: { children: ReactNode; menu?: MenuGrou
   if (!me) {
     return (
       <div className="min-h-dvh lg:grid lg:grid-cols-2">
-        <header className="flex items-center justify-center bg-brand px-4 py-10 lg:sticky lg:top-0 lg:h-dvh">
+        <header className="flex items-center justify-center bg-brand px-4 pt-[calc(2.5rem+var(--top-space))] pb-10 lg:sticky lg:top-0 lg:h-dvh">
           <img
             src="/secondary-logo.png"
             alt="Wafflesome"
@@ -47,7 +47,7 @@ export function Shell({ children, menu }: { children: ReactNode; menu?: MenuGrou
 
   return (
     <>
-      <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-line bg-white px-4">
+      <header className="sticky top-0 z-20 flex h-[calc(4rem+var(--top-space))] items-center justify-between gap-3 border-b border-line bg-white px-4 pt-[var(--top-space)]">
         <img
           src="/secondary-logo.png"
           alt="Wafflesome"

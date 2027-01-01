@@ -11,6 +11,7 @@ if (!root) {
 }
 
 if (import.meta.env.MODE === "app") {
+  document.documentElement.classList.add("app");
   void import("./native").then(({ handleBackButton }) => handleBackButton());
 }
 

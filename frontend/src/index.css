@@ -31,7 +31,16 @@
 @layer base {
   /* Keeps a focused control clear of the top bar and, on phones, the bottom bar. */
   html {
-    scroll-padding-block: 5rem 6rem;
+    scroll-padding-block: calc(5rem + var(--top-space)) 6rem;
+  }
+
+  /* Room for the phone's status bar. The Android app adds a little more below it. */
+  :root {
+    --top-space: env(safe-area-inset-top, 0px);
+  }
+
+  :root.app {
+    --top-space: calc(env(safe-area-inset-top, 0px) + 0.5rem);
   }
 
   body {

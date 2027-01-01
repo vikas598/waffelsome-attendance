@@ -69,7 +69,7 @@ export function SideMenu({ groups }: { groups: MenuGroup[] }) {
   return (
     <nav
       aria-label="Menu"
-      className="sticky top-16 hidden h-[calc(100dvh-4rem)] w-60 shrink-0 overflow-y-auto border-r border-line bg-white py-2 lg:block"
+      className="sticky top-[calc(4rem+var(--top-space))] hidden h-[calc(100dvh-4rem-var(--top-space))] w-60 shrink-0 overflow-y-auto border-r border-line bg-white py-2 lg:block"
     >
       <Groups groups={groups} />
     </nav>

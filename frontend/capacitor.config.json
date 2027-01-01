@@ -4,6 +4,7 @@
   "webDir": "dist-app",
   "loggingBehavior": "none",
   "plugins": {
+    "SystemBars": { "style": "LIGHT", "initialViewportFitValueHint": "cover" },
     "CapacitorHttp": { "enabled": true },
     "CapacitorCookies": { "enabled": true }
   }
