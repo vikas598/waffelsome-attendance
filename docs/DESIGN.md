@@ -135,6 +135,8 @@ All paths start with `/api/v1`. Employee routes take the employee from the token
 | --- | --- | --- |
 | GET | `/me/today` | Outlet, shift, current session, allowed action |
 | POST | `/me/attendance/check-in` | Photo, latitude, longitude, accuracy (multipart) |
+| PUT | `/me/photo` | Add or replace your own profile photo (multipart) |
+| GET | `/me/profile` | Your outlet, shift and joining date |
 | POST | `/me/attendance/check-out` | Latitude, longitude, accuracy |
 | GET | `/me/attendance?month=2026-12` | Daily history with colours |
 | GET | `/me/attendance/calendar?month=2026-12` | The month's paid leave, unpaid leave and absent dates, and today's date |
@@ -232,7 +234,7 @@ Every error returns `{"code": "...", "message": "..."}`, with extra fields where
 | `ASSIGNMENT_OVERLAP` | 409 | Temporary cover already exists on some of those dates |
 | `GPS_TOO_INACCURATE` | 422 | Reading rougher than 50 m. Returns `accuracy_m` and `max_accuracy_m` |
 | `NO_OUTLET_TODAY` | 409 | Before the joining date, no outlet for the day, or the outlet is not active |
-| `INVALID_PHOTO` | 422 | The check-in photo is not a JPEG, or is over 5 MB |
+| `INVALID_PHOTO` | 422 | A check-in or profile photo is not a JPEG, or is over 5 MB |
 | `BODY_TOO_LARGE` | 413 | Any request over 6 MB, refused before sign-in is checked |
 | `TOO_MANY_REGISTRATIONS` | 429 | 40 people have registered within the hour |
 | `PHOTO_UPLOAD_FAILED` | 503 | Photo storage is not set up or did not answer |

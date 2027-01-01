@@ -25,15 +25,13 @@ from app.models import (
 from app.models.enums import AccountStatus, SessionStatus
 from app.services import audit, clock, geo, leave, notifications, shift_policies, sync
 from app.services.placement import in_force, outlet_for
-from app.services.photos import PhotoStore
+from app.services.photos import JPEG_START, MAX_PHOTO_BYTES, PhotoStore
 
 # A rougher GPS reading than this proves too little (docs/DECISIONS.md).
 # app_settings has no column for it, so it lives here.
 MAX_ACCURACY_M = 50
 # Refused this often outside the radius in one attendance day, the admins are told.
 REFUSALS_BEFORE_ALERT = 3
-MAX_PHOTO_BYTES = 5 * 1024 * 1024
-JPEG_START = b"\xff\xd8\xff"
 
 
 def shift_for(session: Session, employee_id: int, day: date, outlet: Outlet) -> ShiftPolicy | None:
@@ -47,6 +45,19 @@ def shift_for(session: Session, employee_id: int, day: date, outlet: Outlet) -> 
     if policy_id is not None:
         return session.get_one(ShiftPolicy, policy_id)
     return shift_policies.default_policy(session)
+
+
+def work_details(session: Session, user_id: int) -> dict[str, Any]:
+    """Where and how someone works today, for their own profile page."""
+    profile = session.get(EmployeeProfile, user_id)
+    today = clock.today(session)
+    outlet = outlet_for(session, user_id, today) if profile else None
+    shift = shift_for(session, user_id, today, outlet) if outlet else None
+    return {
+        "outlet_name": outlet.name if outlet else None,
+        "shift_name": shift.name if shift else None,
+        "joining_date": profile.joining_date if profile else None,
+    }
 
 
 def check_position(outlet: Outlet, latitude: float, longitude: float, accuracy_m: float) -> int:

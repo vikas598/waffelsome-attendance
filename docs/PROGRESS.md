@@ -53,19 +53,26 @@ Merged into `main` and pushed on 2027-01-01 (commit `6af6b8a`). The owner deploy
 - Checked on the live site: its script matches the local build, a body over 6 MB gets 413, admin and employee routes ask for a sign-in, and the admin Dashboard loads.
 - The two new headers are live since the owner pressed **Manual sync** on the Render Blueprint; the push alone had not applied them. With them on, the live Dashboard loads with its fonts and pictures, and an injected script is blocked. Still to do: open a real check-in photo as admin.
 
-## Profile photos: held back (2026-12-28)
-Built and tested on the branch `profile-photos` (commit `3888964`). It was merged and pushed, then the project owner asked to merge it later, so `main` reverts it. It was never deployed; Render stayed on `ec14f8a`.
-- To bring it back: on `main`, revert the commit titled `revert: hold back profile photos`. Merging the branch again does nothing, because `main` already has that commit. Then apply migration `0004` to `trial` and deploy both services.
-- The main database is already at migration `0004` (`users.photo_id`, a nullable column the code on `main` ignores). Until the feature is back, `alembic` commands run from `main` against it cannot find that revision.
-- A new migration written before then must not reuse the revision `0004`.
+## Profile page and photos (2027-01-01)
+Built on 2026-12-28, held back, and brought back at the owner's request. Merged into `main` and pushed on 2027-01-01. Not deployed: `trial` needs migration `0004` first.
+- A round photo, or the first letter of the name, replaces Password and Sign out in the corner of a phone. It opens `/profile` (`/admin/profile` for admins) with details, photo, password and sign-out. On a computer it is at the foot of the side menu.
+- Changed from the first version: no photo at sign-up, only approved accounts can add one, one letter instead of two, a camera button in the Android app, a new link when the hour-long one has run out, and the old photo stays on screen if saving fails.
+- All 335 backend tests pass (all 32 files). Both frontend builds pass.
+- Tried in a browser against a stand-in server: no photo, adding one, a failed save, an expired link, and the admin's page on a phone and a computer.
+- Not checked: the camera and gallery in the Android app, and a real Cloudinary profile photo. Both need the new backend to be live.
+- To release: apply migration `0004` to `trial` (ask the owner first), deploy the backend and then the website, then install the new app. The app built from `main` needs the new backend for the profile page.
+- The main database is already at migration `0004`.
 
 ## Next step
-0. Run the whole backend test suite on `main`. The project owner asked to deploy on 2026-12-28 without it: a full run was started and stopped before it finished.
+0. Release the profile page; the steps are in its section above (`docs/DEPLOYMENT.md`, "Updating the deployed app", for the migration).
 1. Find why the scheduled run of 2026-12-28 05:35 IST failed: the "Wake the backend" step in GitHub **Actions** got an HTTP error (the code is in that run's log, which needs a sign-in). The backend logged nothing at that time, so the request seems not to have reached the app. Fix the cause, or use the Render cron job, then mark item 15 in `docs/ACCEPTANCE.md` again.
 2. Project owner: sign in on the live site and look at the Dashboard.
 3. Project owner: delete the five test tabs in the Sheet named in `.env`, if not done.
 4. Project owner: try leave, a missed entry and alerts on a real phone, and open a real check-in photo from the Attendance tab.
 5. Before staff use: follow "Before staff use it" in `docs/DEPLOYMENT.md`.
+
+## Profile photos, first version (2026-12-28, since changed; see above)
+On `profile-photos`. Migration `0004` adds `users.photo_id`; applied to the main Neon database, not to `trial`. Sign-up is now a form with a photo; `PUT /me/photo`, `GET /me/profile`; a profile page for staff and admins, a photo block at the foot of the side menu, a photo circle on phones, and photos on the admin's Employees, employee and Admins screens. `tests/test_imports.py` was added after a circle of imports stopped `app.cli` from starting while the other tests passed. In a browser against a temporary database with a stand-in photo store, since dropped: sign up with a photo, approve, change the photo as staff and admin, at phone and computer width. One made-up picture was uploaded to the real Cloudinary, opened by its link, refused after expiry and deleted. Not tried: a real phone's camera or gallery.
 
 ## Deployed: new look, calendar and charts (2026-12-28)
 `interactive-charts` was fast-forwarded into `main`, pushed, and both services were deployed by hand, backend first. No migration. On the live site without signing in: the pages and logos load, the health check answers, the calendar and performance routes ask for a sign-in, and the served script and styles match the local build. The Dashboard showed in a signed-in browser; no other signed-in screen was checked. The full backend suite was skipped at the project owner's request; the calendar, payroll, history and permission tests had passed earlier. The notes below that name other branches as not deployed are history.

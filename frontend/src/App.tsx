@@ -4,8 +4,10 @@ import AdminHomePage from "./admin/HomePage";
 import { AuthProvider, RequireUser } from "./components/auth";
 import ChangePasswordPage from "./components/ChangePasswordPage";
 import LoginPage from "./components/LoginPage";
+import ProfilePage from "./components/ProfilePage";
 import RegisterPage from "./components/RegisterPage";
 import AlertsPage from "./employee/AlertsPage";
+import EmployeeShell from "./employee/EmployeeShell";
 import FixPage from "./employee/FixPage";
 import HistoryPage from "./employee/HistoryPage";
 import EmployeeHomePage from "./employee/HomePage";
@@ -55,6 +57,16 @@ export default function App() {
           element={
             <RequireUser role="employee">
               <AlertsPage />
+            </RequireUser>
+          }
+        />
+        <Route
+          path="/profile"
+          element={
+            <RequireUser role="employee">
+              <EmployeeShell>
+                <ProfilePage />
+              </EmployeeShell>
             </RequireUser>
           }
         />

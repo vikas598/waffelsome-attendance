@@ -12,6 +12,7 @@ from app.cli import create_admin
 from app.models import AttendanceSession, User
 from app.models.enums import SessionStatus
 from app.services import attendance, clock
+from app.services.photos import FOLDER, PROFILE_FOLDER
 from app.services.sheets import SheetsError
 
 PASSWORD = "waffle123"
@@ -39,12 +40,17 @@ class FakePhotos:
 
     def __init__(self) -> None:
         self.stored: dict[str, bytes] = {}
+        # Kept apart from check-in photos, which other tests count.
+        self.profiles: dict[str, bytes] = {}
         self.deleted: list[str] = []
         self.refuse_delete = False
 
-    def upload(self, data: bytes) -> str:
-        photo_id = f"test-photo-{len(self.stored) + 1}"
-        self.stored[photo_id] = data
+    def upload(self, data: bytes, folder: str = FOLDER) -> str:
+        store, kind = self.stored, "photo"
+        if folder == PROFILE_FOLDER:
+            store, kind = self.profiles, "profile"
+        photo_id = f"test-{kind}-{len(store) + 1}"
+        store[photo_id] = data
         return photo_id
 
     def delete(self, photo_id: str) -> bool:

@@ -10,7 +10,7 @@ import {
   CARD,
   COLUMN,
   Field,
-  Initials,
+  Avatar,
   Notice,
   PageTitle,
   Select,
@@ -68,7 +68,7 @@ export default function EmployeeDetailPage() {
       <div className={SPLIT}>
         <div className={COLUMN}>
           <section className={`${CARD} flex items-start gap-3`}>
-            <Initials name={data.full_name} />
+            <Avatar name={data.full_name} src={data.photo_url} size="size-24 text-2xl" />
             <div className="min-w-0 space-y-2">
               <p>
                 <StatusText status={data.status} />

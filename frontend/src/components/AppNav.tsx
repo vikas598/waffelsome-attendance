@@ -64,14 +64,17 @@ function Groups({ groups, onClick }: { groups: MenuGroup[]; onClick?: () => void
   ));
 }
 
-/** The menu down the left side of a computer screen. */
-export function SideMenu({ groups }: { groups: MenuGroup[] }) {
+/** The menu down the left side of a computer screen, with the person at the bottom. */
+export function SideMenu({ groups, footer }: { groups: MenuGroup[]; footer: ReactNode }) {
   return (
     <nav
       aria-label="Menu"
-      className="sticky top-[calc(4rem+var(--top-space))] hidden h-[calc(100dvh-4rem-var(--top-space))] w-60 shrink-0 overflow-y-auto border-r border-line bg-white py-2 lg:block"
+      className="sticky top-[calc(4rem+var(--top-space))] hidden h-[calc(100dvh-4rem-var(--top-space))] w-60 shrink-0 flex-col border-r border-line bg-white lg:flex"
     >
-      <Groups groups={groups} />
+      <div className="min-h-0 flex-1 overflow-y-auto py-2">
+        <Groups groups={groups} />
+      </div>
+      {footer}
     </nav>
   );
 }
@@ -82,7 +85,7 @@ const tabColour = (active: boolean) =>
   active ? "border-brand text-brand" : "border-transparent text-ink";
 
 /** The tab bar along the bottom of a phone screen, with a sheet for what does not fit. */
-export function BottomBar({ groups, account }: { groups: MenuGroup[]; account: ReactNode }) {
+export function BottomBar({ groups }: { groups: MenuGroup[] }) {
   const sheet = useRef<HTMLDialogElement>(null);
   const { pathname } = useLocation();
   const items = groups.flatMap((group) => group.items);
@@ -137,8 +140,7 @@ export function BottomBar({ groups, account }: { groups: MenuGroup[]; account: R
         >
           <div className="pb-[env(safe-area-inset-bottom)]">
             <Groups groups={rest} onClick={close} />
-            <div className="flex items-center justify-between gap-3 border-t border-line px-5 py-3">
-              {account}
+            <div className="flex justify-end border-t border-line px-5 py-3">
               <button type="button" className="min-h-11 cursor-pointer underline" onClick={close}>
                 Close
               </button>

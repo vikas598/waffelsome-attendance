@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { Navigate } from "react-router-dom";
 
 import { api, refreshSession, setAccessToken, setSignedOutListener } from "../api/client";
@@ -7,9 +7,14 @@ import Loader, { PageWaffle } from "./Loader";
 
 type Token = { access_token: string };
 
+/** The link to a person's photo works for an hour. */
+const PHOTO_LINK_MS = 55 * 60_000;
+
 type Auth = {
   me: Me | null;
   reload: () => Promise<void>;
+  /** Asks for a new link to the photo, if the last one has run out. */
+  renewPhoto: () => void;
   signIn: (phone: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
   changePassword: (current: string, next: string) => Promise<void>;
@@ -32,7 +37,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [starting, setStarting] = useState(true);
   const [startError, setStartError] = useState("");
 
-  const reload = useCallback(async () => setMe(await api<Me>("/me")), []);
+  const loadedAt = useRef(0);
+  const reload = useCallback(async () => {
+    loadedAt.current = Date.now();
+    setMe(await api<Me>("/me"));
+  }, []);
 
   const start = useCallback(async () => {
     setStarting(true);
@@ -59,6 +68,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const auth: Auth = {
     me,
     reload,
+    renewPhoto: () => {
+      // A photo that fails sooner is not going to work with another link either.
+      if (Date.now() - loadedAt.current < PHOTO_LINK_MS) return;
+      // Without a connection the first letter of the name stays, which is good enough.
+      reload().catch(() => undefined);
+    },
     signIn: async (phone, password) =>
       applyToken(await api<Token>("/auth/login", { method: "POST", body: { phone, password } })),
     signOut: async () => {

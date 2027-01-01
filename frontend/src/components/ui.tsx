@@ -192,20 +192,38 @@ export function PageTitle({ children, action }: { children: ReactNode; action?: 
   );
 }
 
+/** A person's photo in a circle, or the first letter of their name. */
+export function Avatar({ name, src, size = "size-11 text-base", onFail }: {
+  name: string;
+  src?: string | null;
+  size?: string;
+  onFail?: () => void;
+}) {
+  // The link that failed to load, so that a new one is tried again.
+  const [failed, setFailed] = useState<string | null>(null);
+  if (!src || failed === src) return <Initials name={name} size={size} />;
+  return (
+    <img
+      src={src}
+      alt=""
+      loading="lazy"
+      onError={() => {
+        setFailed(src);
+        onFail?.();
+      }}
+      className={`${size} shrink-0 rounded-full bg-tint object-cover`}
+    />
+  );
+}
+
 /** The first letters of a name, in a circle. The name itself is always beside it. */
-export function Initials({ name }: { name: string }) {
-  const letters = name
-    .split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((word) => word[0])
-    .join("");
+export function Initials({ name, size = "size-11 text-base" }: { name: string; size?: string }) {
   return (
     <span
       aria-hidden="true"
-      className="flex size-11 shrink-0 items-center justify-center rounded-full bg-tint text-sm font-bold uppercase text-brand"
+      className={`${size} flex shrink-0 items-center justify-center rounded-full bg-tint font-bold uppercase text-brand`}
     >
-      {letters}
+      {[...name.trim()][0]}
     </span>
   );
 }

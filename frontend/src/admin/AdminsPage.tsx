@@ -9,7 +9,7 @@ import {
   CARD,
   COLUMN,
   Field,
-  Initials,
+  Avatar,
   LIST,
   Notice,
   PageTitle,
@@ -43,7 +43,7 @@ export default function AdminsPage() {
           <ul className={LIST}>
             {admins?.map((admin) => (
               <li key={admin.id} className={`${ROW} flex items-center gap-3`}>
-                <Initials name={admin.full_name} />
+                <Avatar name={admin.full_name} src={admin.photo_url} />
                 <p className="min-w-0">
                   <span className="font-semibold">{admin.full_name}</span>, {admin.phone}
                 </p>
