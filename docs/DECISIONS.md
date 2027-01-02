@@ -139,3 +139,4 @@ Business decisions are in SRS section 10. This file records technical choices. A
 | 2027-01-02 | The match level can be set from 50 to 100 | Below 50 almost anyone would match |
 | 2027-01-02 | The Leave page no longer shows the month as a waffle; the paid days left stay | The project owner found it unnecessary, as History shows the same days |
 | 2027-01-02 | A tapped alert leaves the list but stays in the database as read. "Clear all" replaces "Mark all read" | The project owner asked for tapped alerts to go. Keeping the row needs no schema change and loses no record |
+| 2027-01-02 | The app asks for the face photo on opening, at every outlet, but it can be put off with "Not now" | The owner wants it at the first sign-in. Forcing it would stop someone with a broken camera from checking in or out, and the notice asks for free agreement |

@@ -27,6 +27,12 @@ Merged into `main` on 2027-01-01. Capacitor 9 wraps the built site; the same Rea
 - Then: the outlet map in the app, signing and release notes.
 - Ask the owner: SRS section 8.2 lists a native app as out of scope. It has not been edited.
 
+## The app asks for the face photo (2027-01-02)
+Frontend only, not pushed or deployed. Until now it was only behind Profile > Face photo.
+- An active employee without a face photo, or whose photo was refused, is taken to the Face photo page when the app opens (`employee/useFacePhotoNeeded.ts`). "Not now" lasts until the app is next opened. If the check fails, Today opens as usual.
+- Checked in a browser at phone width with made-up data: not sent, put off, sent, refused, approved, the check failing, and an admin. Backend tests not run, as no backend code changed.
+- This asks every active employee, whatever the outlet's face check is set to. Once deployed, all of them see the notice.
+
 ## Paid backend plan (2027-01-02)
 `render.yaml` now has `plan: starter` for `wafflesome-api`, as the owner is moving it to the $7 plan. The static site stays free. Once on `main`, Blueprint Auto Sync applies it. Not yet confirmed: the plan shown in Render. The backend still uses the `trial` database; the other steps under "Before staff use it" in docs/DEPLOYMENT.md are still to do.
 

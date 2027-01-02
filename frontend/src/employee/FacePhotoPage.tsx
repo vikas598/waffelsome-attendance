@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 
 import { api } from "../api/client";
 import type { FacePhoto } from "../api/types";
 import FullScreen from "../components/FullScreen";
 import { useAction, useLoad } from "../components/hooks";
 import Loader, { Waffle } from "../components/Loader";
-import { Button, CARD, Notice, PageTitle } from "../components/ui";
+import { Button, buttonClass, CARD, Notice, PageTitle } from "../components/ui";
 import CameraCapture from "./CameraCapture";
 import EmployeeShell from "./EmployeeShell";
 
@@ -60,6 +61,9 @@ function FaceCard() {
               </Button>
             </>
           )}
+          <Link to="/" className={`${buttonClass()} w-full`}>
+            Go to Today
+          </Link>
         </>
       ) : (
         <TakeFacePhoto
@@ -139,7 +143,8 @@ function TakeFacePhoto({ onSent }: { onSent: () => Promise<void> }) {
 
   return (
     <>
-      <h2 className="text-lg font-bold">Before you take it</h2>
+      <h2 className="text-lg font-bold">Your admin needs a photo of your face</h2>
+      <p>It is used to check that it is you when you check in. Please read this first:</p>
       <ul className="list-disc space-y-2 pl-5">
         {NOTICE.map((line) => (
           <li key={line}>{line}</li>
@@ -157,6 +162,9 @@ function TakeFacePhoto({ onSent }: { onSent: () => Promise<void> }) {
       <Button className="w-full" disabled={!agreed} onClick={() => setStep("camera")}>
         Open camera
       </Button>
+      <Link to="/" className={`${buttonClass("plain")} w-full`}>
+        Not now
+      </Link>
     </>
   );
 }
