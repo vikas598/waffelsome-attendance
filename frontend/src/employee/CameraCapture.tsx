@@ -4,7 +4,7 @@ import { Button, Notice } from "../components/ui";
 
 const MAX_WIDTH = 1280;
 
-/** A live camera inside the page. There is deliberately no file picker. */
+/** A live camera. Inside FullScreen it takes the room that is left. There is deliberately no file picker. */
 export default function CameraCapture({ onTake, onCancel }: {
   onTake: (photo: Blob) => void;
   onCancel: () => void;
@@ -58,7 +58,7 @@ export default function CameraCapture({ onTake, onCancel }: {
   };
 
   return (
-    <div className="space-y-3">
+    <div className="flex min-h-0 flex-1 flex-col gap-3">
       <Notice error={error} />
       {!error && (
         // Mirrored, like a phone's own front camera. The saved photo is not.
@@ -67,12 +67,12 @@ export default function CameraCapture({ onTake, onCancel }: {
           playsInline
           muted
           onLoadedMetadata={() => setReady(true)}
-          className="w-full -scale-x-100 rounded-md bg-ink"
+          className="min-h-0 w-full flex-1 -scale-x-100 rounded-md bg-ink object-contain"
         />
       )}
       <div className="flex gap-3">
         {!error && (
-          <Button className="flex-1" disabled={!ready} onClick={take}>
+          <Button className="min-h-14 flex-1" disabled={!ready} onClick={take}>
             Take photo
           </Button>
         )}

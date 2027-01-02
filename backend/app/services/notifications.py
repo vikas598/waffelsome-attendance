@@ -28,11 +28,11 @@ def notify_user(
 
 
 def inbox(session: Session, recipient_id: int) -> list[Notification]:
-    """One person's latest alerts, newest first."""
+    """One person's latest unread alerts, newest first. Reading one takes it off the list."""
     return list(
         session.scalars(
             select(Notification)
-            .where(Notification.recipient_id == recipient_id)
+            .where(Notification.recipient_id == recipient_id, Notification.read_at.is_(None))
             .order_by(Notification.created_at.desc(), Notification.id.desc())
             .limit(50)
         )

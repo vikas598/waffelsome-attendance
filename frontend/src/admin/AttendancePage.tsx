@@ -140,11 +140,14 @@ type Change = (changes: Record<string, string>) => void;
 function EmployeeMonth({
   employeeId,
   month,
+  day,
   current,
   onChange,
 }: {
   employeeId: string;
   month: string;
+  /** The date to open first, if any. */
+  day: string;
   current: string;
   onChange: (month: string) => void;
 }) {
@@ -167,6 +170,7 @@ function EmployeeMonth({
           key={month}
           month={month}
           calendar={calendar}
+          startOn={day}
           days={list.rows}
           showDay={(day) => (
             <ul className={LIST}>
@@ -183,12 +187,15 @@ function OneEmployee({
   employeeId,
   picker,
   chosen,
+  day,
   onChange,
 }: {
   employeeId: string;
   picker: ReactNode;
   /** The month in the address bar, if any. */
   chosen: string;
+  /** The day in the address bar, if any. */
+  day: string;
   onChange: Change;
 }) {
   // The server says which day it is, whatever the computer's clock says.
@@ -203,8 +210,9 @@ function OneEmployee({
         <EmployeeMonth
           employeeId={employeeId}
           month={/^\d{4}-(0[1-9]|1[0-2])$/.test(chosen) ? chosen : current}
+          day={day}
           current={current}
-          onChange={(month) => onChange({ month })}
+          onChange={(month) => onChange({ month, day: "" })}
         />
       )}
       <Requests employeeId={employeeId} />
@@ -323,6 +331,7 @@ export default function AttendancePage() {
       onChange={(event) =>
         change({
           employee_id: event.target.value,
+          day: "",
           ...(event.target.value ? {} : { month: "" }),
         })
       }
@@ -348,6 +357,7 @@ export default function AttendancePage() {
           employeeId={employeeId}
           picker={picker}
           chosen={search.get("month") ?? ""}
+          day={search.get("day") ?? ""}
           onChange={change}
         />
       ) : (

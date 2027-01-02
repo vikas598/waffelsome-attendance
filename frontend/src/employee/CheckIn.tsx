@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { api } from "../api/client";
+import FullScreen from "../components/FullScreen";
 import { useAction } from "../components/hooks";
 import { Waffle } from "../components/Loader";
 import { Button, Notice } from "../components/ui";
@@ -56,43 +57,51 @@ export default function CheckIn({ onDone }: { onDone: () => Promise<void> }) {
     if (!sent) setStep("start");
   };
 
+  // The photo steps cover the screen, so the buttons are always in view.
+  if (step === "camera" || step === "review") {
+    return (
+      <FullScreen label="Check-in photo" locked={busy} onClose={() => setStep("start")}>
+        <Notice error={error} />
+        {step === "camera" ? (
+          <CameraCapture
+            onTake={(taken) => {
+              setPhoto(taken);
+              setStep("review");
+            }}
+            onCancel={() => setStep("start")}
+          />
+        ) : (
+          <>
+            <img
+              src={preview}
+              alt="Your check-in photo"
+              className="min-h-0 w-full flex-1 rounded-md bg-ink object-contain"
+            />
+            <div className="flex gap-3">
+              <Button className="min-h-14 flex-1" disabled={busy} onClick={send}>
+                {busy && <Waffle className="mr-2 inline-block size-6 bg-white align-middle" />}
+                {busy ? "Checking in…" : "Send and check in"}
+              </Button>
+              <Button variant="plain" disabled={busy} onClick={() => setStep("camera")}>
+                Retake
+              </Button>
+            </div>
+          </>
+        )}
+      </FullScreen>
+    );
+  }
+
   return (
     <div className="space-y-3">
       <Notice error={error} />
-      {(step === "start" || step === "locating") && (
-        <>
-          <Button className="min-h-14 w-full text-base!" disabled={step === "locating"} onClick={locate}>
-            {step === "locating" && <Waffle className="mr-2 inline-block size-6 bg-white align-middle" />}
-            {step === "locating" ? "Reading your location…" : "Check in"}
-          </Button>
-          <p className="text-sm text-muted">
-            Your photo and location are recorded for attendance and deleted after 45 days.
-          </p>
-        </>
-      )}
-      {step === "camera" && (
-        <CameraCapture
-          onTake={(taken) => {
-            setPhoto(taken);
-            setStep("review");
-          }}
-          onCancel={() => setStep("start")}
-        />
-      )}
-      {step === "review" && (
-        <>
-          <img src={preview} alt="Your check-in photo" className="w-full rounded-md" />
-          <div className="flex gap-3">
-            <Button className="flex-1" disabled={busy} onClick={send}>
-              {busy && <Waffle className="mr-2 inline-block size-6 bg-white align-middle" />}
-              {busy ? "Checking in…" : "Send and check in"}
-            </Button>
-            <Button variant="plain" disabled={busy} onClick={() => setStep("camera")}>
-              Retake
-            </Button>
-          </div>
-        </>
-      )}
+      <Button className="min-h-14 w-full text-base!" disabled={step === "locating"} onClick={locate}>
+        {step === "locating" && <Waffle className="mr-2 inline-block size-6 bg-white align-middle" />}
+        {step === "locating" ? "Reading your location…" : "Check in"}
+      </Button>
+      <p className="text-sm text-muted">
+        Your photo and location are recorded for attendance and deleted after 45 days.
+      </p>
     </div>
   );
 }

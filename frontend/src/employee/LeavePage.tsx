@@ -15,6 +15,7 @@ import {
   SIDE_FIRST,
   TextArea,
 } from "../components/ui";
+import { useSpotlight } from "../components/useSpotlight";
 import EmployeeShell from "./EmployeeShell";
 import { addDays, formatDay, formatRange, monthDates, monthName, shiftMonth } from "./format";
 import { REQUEST_STATUS } from "./requestStatus";
@@ -204,7 +205,7 @@ function Request({ leave, onChange }: { leave: Leave; onChange: () => Promise<vo
     });
 
   return (
-    <li className={`${ROW} space-y-2`}>
+    <li id={`leave-${leave.id}`} className={`${ROW} space-y-2`}>
       <h3 className="font-bold">{formatRange(leave.start_date, leave.end_date)}</h3>
       <p>
         <Badge tone={REQUEST_STATUS[leave.status].tone}>{REQUEST_STATUS[leave.status].label}</Badge>
@@ -266,6 +267,8 @@ function PaidDays({ left, allowance }: { left: number; allowance: number }) {
 export default function LeavePage() {
   const today = useLoad<Today>("/me/today");
   const { data, error, reload } = useLoad<LeaveOverview>("/me/leaves");
+  // The calendar above the list has to be there first, or it would push the request away again.
+  useSpotlight(Boolean(data && today.data));
 
   return (
     <EmployeeShell>

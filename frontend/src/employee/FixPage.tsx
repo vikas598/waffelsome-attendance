@@ -15,6 +15,7 @@ import {
   ROW,
   SIDE_FIRST,
 } from "../components/ui";
+import { useSpotlight } from "../components/useSpotlight";
 import EmployeeShell from "./EmployeeShell";
 import { addDays, formatDateTime, formatDay } from "./format";
 import { REQUEST_STATUS } from "./requestStatus";
@@ -107,6 +108,7 @@ export default function FixPage() {
   const today = useLoad<Today>("/me/today");
   const { data: requests, error, reload } = useLoad<Correction[]>("/me/corrections");
   const zone = today.data?.timezone;
+  useSpotlight(Boolean(requests && today.data));
 
   return (
     <EmployeeShell>
@@ -123,7 +125,11 @@ export default function FixPage() {
           <ul className={LIST}>
             {zone &&
               requests?.map((request) => (
-                <li key={request.id} className={`${ROW} space-y-2`}>
+                <li
+                  key={request.id}
+                  id={`correction-${request.id}`}
+                  className={`${ROW} space-y-2`}
+                >
                   <h3 className="font-bold">
                     {TYPE_LABEL[request.type]}, {formatDay(request.attendance_date)}
                   </h3>

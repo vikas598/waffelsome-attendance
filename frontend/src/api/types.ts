@@ -189,6 +189,8 @@ export type Alert = {
   id: number;
   type: string;
   message: string;
+  /** The ids and dates it is about. */
+  data?: Record<string, unknown>;
   created_at: string;
   read_at: string | null;
 };

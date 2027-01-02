@@ -27,6 +27,13 @@ Merged into `main` on 2027-01-01. Capacitor 9 wraps the built site; the same Rea
 - Then: the outlet map in the app, signing and release notes.
 - Ask the owner: SRS section 8.2 lists a native app as out of scope. It has not been edited.
 
+## Alerts that open their page, and a full-screen check-in camera (2027-01-02)
+Not pushed or deployed. No migration.
+- Tapping an alert opens what it is about (`alertPage` in `components/alerts.ts`), marks the request on Requests, Leave or Fix for a moment, and takes the alert off the list. A new kind of alert needs a line in `alertPage`, or tapping it only clears it: the `face-check` branch adds some.
+- The backend lists only unread alerts and sends each one's `data`. Missed checkout, location and returned leave day alerts now carry the `date`; older ones open the employee's current month. Deploy the backend first.
+- The check-in camera and photo review cover the screen (`components/FullScreen.tsx`), so their buttons need no scrolling. Back closes it, except while sending.
+- All 358 backend tests pass. Checked in a browser at 360 x 640 with a simulated camera and made-up alerts.
+
 ## Leave page without the month waffle (2027-01-02)
 The owner asked to remove the "January 2027 so far" waffle from the Leave page, as History shows the same days. It was the last month waffle, so its chart code is gone from `components/charts.tsx`. Frontend only, not pushed or deployed. Backend tests were not run.
 
