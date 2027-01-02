@@ -9,6 +9,7 @@ import Loader, { Waffle } from "../components/Loader";
 import { Button, buttonClass, CARD, Notice, PageTitle } from "../components/ui";
 import CameraCapture from "./CameraCapture";
 import EmployeeShell from "./EmployeeShell";
+import { FACE_PHOTO_SENT } from "./useFacePhotoNeeded";
 
 /** Raise this, and CONSENT_VERSION in the backend's face_photos.py, when the notice's meaning changes. */
 const CONSENT_VERSION = 1;
@@ -70,6 +71,7 @@ function FaceCard() {
           onSent={async () => {
             await reload();
             setReplacing(false);
+            window.dispatchEvent(new Event(FACE_PHOTO_SENT));
           }}
         />
       )}
@@ -144,7 +146,10 @@ function TakeFacePhoto({ onSent }: { onSent: () => Promise<void> }) {
   return (
     <>
       <h2 className="text-lg font-bold">Your admin needs a photo of your face</h2>
-      <p>It is used to check that it is you when you check in. Please read this first:</p>
+      <p>
+        It is used to check that it is you when you check in. You need to send it before you can use
+        the app. If you do not agree, speak to your admin. Please read this first:
+      </p>
       <ul className="list-disc space-y-2 pl-5">
         {NOTICE.map((line) => (
           <li key={line}>{line}</li>
@@ -162,9 +167,6 @@ function TakeFacePhoto({ onSent }: { onSent: () => Promise<void> }) {
       <Button className="w-full" disabled={!agreed} onClick={() => setStep("camera")}>
         Open camera
       </Button>
-      <Link to="/" className={`${buttonClass("plain")} w-full`}>
-        Not now
-      </Link>
     </>
   );
 }

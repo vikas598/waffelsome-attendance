@@ -1,8 +1,5 @@
-import { Navigate } from "react-router-dom";
-
 import { useAuth } from "../components/auth";
 import { useAction } from "../components/hooks";
-import Loader from "../components/Loader";
 import { Shell } from "../components/Shell";
 import {
   Avatar,
@@ -15,7 +12,6 @@ import {
 } from "../components/ui";
 import EmployeeShell from "./EmployeeShell";
 import TodayPanel from "./TodayPanel";
-import { useFacePhotoNeeded } from "./useFacePhotoNeeded";
 
 const EXPLANATION = {
   pending: "An admin will check your phone number and approve your account.",
@@ -27,16 +23,14 @@ const EXPLANATION = {
 export default function HomePage() {
   const { me, reload } = useAuth();
   const { busy, error, run } = useAction();
-  const askForFace = useFacePhotoNeeded(me);
   if (!me) return null;
 
   if (me.status === "active") {
-    if (askForFace) return <Navigate to="/face-photo" replace />;
     return (
       <EmployeeShell>
         <PageTitle>{me.full_name}</PageTitle>
         <div className={`${COLUMN} max-w-3xl`}>
-          {askForFace === null ? <Loader /> : <TodayPanel />}
+          <TodayPanel />
         </div>
       </EmployeeShell>
     );

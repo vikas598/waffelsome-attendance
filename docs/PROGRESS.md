@@ -29,8 +29,9 @@ Merged into `main` on 2027-01-01. Capacitor 9 wraps the built site; the same Rea
 
 ## The app asks for the face photo (2027-01-02)
 Frontend only, not pushed or deployed. Until now it was only behind Profile > Face photo.
-- An active employee without a face photo, or whose photo was refused, is taken to the Face photo page when the app opens (`employee/useFacePhotoNeeded.ts`). "Not now" lasts until the app is next opened. If the check fails, Today opens as usual.
-- Checked in a browser at phone width with made-up data: not sent, put off, sent, refused, approved, the check failing, and an admin. Backend tests not run, as no backend code changed.
+- An active employee without a face photo, or whose photo was refused, sees only the Face photo page and their profile until they send one (`employee/useFacePhotoNeeded.ts`, used by `EmployeeShell.tsx`). They do not wait for approval. If the app cannot find out, it opens as usual.
+- This also holds back checkout for someone already at work. Only the app and website enforce it: the backend does not, and older app versions do not ask.
+- Checked in a browser at phone width with made-up data. Backend tests not run, as no backend code changed.
 - This asks every active employee, whatever the outlet's face check is set to. Once deployed, all of them see the notice.
 
 ## Paid backend plan (2027-01-02)

@@ -165,7 +165,7 @@ The application is a centralized workforce system for multiple outlets. It will 
 
 ### Face check (added 2027-01-01)
 
-1.  Each employee agrees to a notice and takes a live selfie, called the face photo. Gallery pictures are not accepted. It is separate from the profile photo. The app asks for it when an approved employee opens it and has not sent one, or was asked for a new one. They can choose "Not now" and are asked again the next time they open the app.
+1.  Each employee agrees to a notice and takes a live selfie, called the face photo. Gallery pictures are not accepted. It is separate from the profile photo. An approved employee who has not sent one, or was asked for a new one, must send it before using the app. They need not wait for its approval. Until then only their profile, password and sign-out are open.
 
 2.  An admin approves it, or asks for a new one with a reason. Only an admin can have an approved one replaced. It is deleted when it is replaced or refused, or when the employee is deactivated.
 

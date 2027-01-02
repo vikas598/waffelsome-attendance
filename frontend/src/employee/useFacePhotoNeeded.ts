@@ -3,32 +3,40 @@ import { useEffect, useState } from "react";
 import { api } from "../api/client";
 import type { FacePhoto, Me } from "../api/types";
 
-/** Who has been asked since the app was opened, so that "Not now" lasts until the next time. */
-let askedId: number | null = null;
+export const FACE_PHOTO_SENT = "face-photo-sent";
+
+/** Who is known to have sent one since the app was opened, so that each screen need not ask. */
+let sentId: number | null = null;
 
 /**
- * Whether to ask this person for a face photo now: they have not sent one, or an admin wants
- * another. Null until it is known. If it cannot be found out, nobody is held up.
+ * Whether this person must send a face photo before using the app: they have not sent one, or an
+ * admin wants another. Null until it is known. If it cannot be found out, nobody is held up.
  */
 export function useFacePhotoNeeded(me: Me | null): boolean | null {
   const id = me?.status === "active" ? me.id : null;
-  const [needed, setNeeded] = useState<boolean | null>(id === null || askedId === id ? false : null);
+  const [needed, setNeeded] = useState<boolean | null>(id === null || sentId === id ? false : null);
 
   useEffect(() => {
-    if (id === null || askedId === id) return setNeeded(false);
+    if (id === null || sentId === id) return setNeeded(false);
     let gone = false;
+    const sent = () => {
+      sentId = id;
+      setNeeded(false);
+    };
+    window.addEventListener(FACE_PHOTO_SENT, sent);
     setNeeded(null);
     api<FacePhoto>("/me/face-photo")
       .then(({ status }) => {
         if (gone) return;
-        askedId = id;
-        setNeeded(status === null || status === "rejected");
+        if (status === null || status === "rejected") setNeeded(true);
+        else sent();
       })
       .catch(() => {
         if (!gone) setNeeded(false);
       });
     return () => {
       gone = true;
+      window.removeEventListener(FACE_PHOTO_SENT, sent);
     };
   }, [id]);
 
