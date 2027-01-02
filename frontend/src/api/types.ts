@@ -220,6 +220,16 @@ export type AdminDay = DayRecord & {
   check_in_distance_m: number | null;
   check_out_distance_m: number | null;
   has_photo: boolean;
+  /** Null when face checking was off. */
+  face: {
+    result: "matched" | "not_matched" | "not_checked";
+    similarity: number | null;
+    /** False when there was no approved photo to compare with. */
+    compared_with_photo: boolean;
+    same_person: boolean | null;
+    reviewed_by: string | null;
+    reviewed_at: string | null;
+  } | null;
   corrections: {
     type: Correction["type"];
     reason: string;

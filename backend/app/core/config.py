@@ -21,6 +21,10 @@ class Settings(BaseSettings):
     google_service_account_json: SecretStr | None = None
     google_sheet_id: str | None = None
     jobs_secret: SecretStr | None = None
+    # Both are needed before check-in photos are compared with face photos.
+    aws_access_key_id: SecretStr | None = None
+    aws_secret_access_key: SecretStr | None = None
+    aws_region: str = "ap-south-1"
     # "production" on the deployed server.
     app_env: str = "development"
 

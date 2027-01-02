@@ -200,6 +200,7 @@ def test_a_photo_opens_through_a_link_that_lasts_five_minutes(
     # It is 6 PM in India, which is 12:30 UTC.
     assert response.json() == {
         "url": "https://photos.test/test-photo-1",
+        "face_photo_url": None,  # nothing was compared
         "expires_at": "2026-03-10T12:35:00Z",
     }
     assert client.get(f"{LIST}/{session_id}/photo", headers=staff.headers).status_code == 403

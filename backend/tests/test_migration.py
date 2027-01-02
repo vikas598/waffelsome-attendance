@@ -88,7 +88,7 @@ def test_migration_matches_schema_file(section: str, expected: dict, migrated: d
 
 def test_schema_has_what_the_design_expects(migrated: dict) -> None:
     # Guards against both databases being equally empty.
-    assert len({row[0] for row in migrated["columns"]}) == 17
+    assert len({row[0] for row in migrated["columns"]}) == 18
     assert [row[0] for row in migrated["extensions"] if row[0] == "btree_gist"]
     assert [row[0] for row in migrated["triggers"]] == ["trg_audit_append_only"]
     assert len(migrated["settings_row"]) == 1

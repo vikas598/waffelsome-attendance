@@ -19,3 +19,5 @@ class AppSettings(Base):
     max_leaves_per_outlet: Mapped[int] = mapped_column(SmallInteger, server_default=text("2"))
     payroll_divisor: Mapped[int] = mapped_column(SmallInteger, server_default=text("26"))
     media_retention_days: Mapped[int] = mapped_column(SmallInteger, server_default=text("45"))
+    # How alike two faces must be, as Amazon scores them, to count as the same person.
+    face_match_pct: Mapped[int] = mapped_column(SmallInteger, server_default=text("80"))

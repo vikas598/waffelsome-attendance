@@ -31,6 +31,7 @@ from app.services import (
     profile_photos,
 )
 from app.services import auth as service
+from app.services.face_match import FaceMatcherDep
 from app.services.photos import OptionalPhotoStoreDep, PhotoStore, PhotoStoreDep
 
 router = APIRouter(tags=["account"])
@@ -104,6 +105,7 @@ def check_in(
     user: ActiveEmployee,
     session: SessionDep,
     photos: PhotoStoreDep,
+    matcher: FaceMatcherDep,
     latitude: Annotated[Latitude, Form()],
     longitude: Annotated[Longitude, Form()],
     accuracy: Annotated[Accuracy, Form()],
@@ -113,6 +115,7 @@ def check_in(
     record = attendance.check_in(
         session,
         photos,
+        matcher,
         employee_id=user.id,
         latitude=latitude,
         longitude=longitude,

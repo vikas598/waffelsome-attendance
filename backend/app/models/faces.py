@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 
 from sqlalchemy import BigInteger, ForeignKey, Index, SmallInteger, text
 from sqlalchemy.orm import Mapped, mapped_column
@@ -32,3 +32,16 @@ class FacePhoto(Base):
     decided_at: Mapped[datetime | None]
     admin_note: Mapped[str | None]
     created_at: Mapped[datetime] = now_column()
+
+
+class FaceTries(Base):
+    """How often an employee's check-in photo did not match on an attendance day."""
+
+    __tablename__ = "face_tries"
+
+    employee_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("employee_profiles.user_id"), primary_key=True
+    )
+    attendance_date: Mapped[date] = mapped_column(primary_key=True)
+    tries: Mapped[int] = mapped_column(SmallInteger)
+    first_at: Mapped[datetime]

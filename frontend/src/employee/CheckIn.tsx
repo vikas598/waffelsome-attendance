@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { api } from "../api/client";
+import { api, ApiError } from "../api/client";
 import { useAction } from "../components/hooks";
 import { Waffle } from "../components/Loader";
 import { Button, Notice } from "../components/ui";
@@ -12,7 +12,10 @@ const POSITION_LASTS_MS = 2 * 60_000;
 
 type Step = "start" | "locating" | "camera" | "review";
 
-/** Location, then photo, then send. A failure goes back to the start for a fresh location. */
+/**
+ * Location, then photo, then send. A failure goes back to the start for a fresh location, except
+ * a face that did not match, which only needs another photo.
+ */
 export default function CheckIn({ onDone }: { onDone: () => Promise<void> }) {
   const [step, setStep] = useState<Step>("start");
   const [position, setPosition] = useState<Position | null>(null);
@@ -39,6 +42,7 @@ export default function CheckIn({ onDone }: { onDone: () => Promise<void> }) {
 
   const send = async () => {
     if (!position || !photo) return;
+    let retake = false;
     const sent = await run(async () => {
       const age = Date.now() - readAt;
       // A clock set back gives a negative age, which proves nothing either.
@@ -50,10 +54,15 @@ export default function CheckIn({ onDone }: { onDone: () => Promise<void> }) {
       form.set("accuracy", String(here.accuracy));
       form.set("mocked", String(here.mocked));
       form.set("photo", photo, "check-in.jpg");
-      await api("/me/attendance/check-in", { method: "POST", body: form });
+      try {
+        await api("/me/attendance/check-in", { method: "POST", body: form });
+      } catch (failure) {
+        retake = failure instanceof ApiError && failure.code === "FACE_NOT_MATCHED";
+        throw failure;
+      }
       await onDone();
     });
-    if (!sent) setStep("start");
+    if (!sent) setStep(retake ? "camera" : "start");
   };
 
   return (

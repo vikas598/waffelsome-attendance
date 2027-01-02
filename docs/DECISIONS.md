@@ -127,3 +127,7 @@ Business decisions are in SRS section 10. This file records technical choices. A
 | 2027-01-01 | Face checking is in scope, with Amazon Rekognition and its `boto3` package. Two more tries after a mismatch, then the check-in is accepted and admins are alerted. This reverses the SRS's out-of-scope line | Chosen by the project owner. A wrong result should never stop someone starting work |
 | 2027-01-01 | The face photo is separate from the profile photo, and only an admin can have an approved one replaced | Its owner can change a profile photo at any time, so a friend's face could be put there |
 | 2027-01-01 | The version of the notice each employee agreed to is stored with the time. The row stays after the photo is deleted | Shows what was agreed to. A change of meaning raises the number and needs a new agreement |
+| 2027-01-02 | The first try sets the check-in time only if it was within 10 minutes | Otherwise a friend could fail once at opening time for someone who arrives hours later |
+| 2027-01-02 | A photo Amazon cannot open counts as a try, not as "not checked" | A broken file would otherwise be a way round the check |
+| 2027-01-02 | Faces alike by 80 or more match. This is Amazon's default, kept in `app_settings.face_match_pct` | A starting point. The trial is to set the real level |
+| 2027-01-02 | With no AWS keys nothing is compared and no result is shown | The code can go live before the account exists |

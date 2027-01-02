@@ -39,6 +39,12 @@ class RequestStatus(StrEnum):
     CANCELLED = "cancelled"
 
 
+class FaceResult(StrEnum):
+    MATCHED = "matched"
+    NOT_MATCHED = "not_matched"
+    NOT_CHECKED = "not_checked"
+
+
 class SyncStatus(StrEnum):
     PENDING = "pending"
     SYNCED = "synced"
@@ -56,4 +62,5 @@ session_status = _pg_enum(SessionStatus, "session_status")
 session_source = _pg_enum(SessionSource, "session_source")
 correction_type = _pg_enum(CorrectionType, "correction_type")
 request_status = _pg_enum(RequestStatus, "request_status")
+face_result = _pg_enum(FaceResult, "face_result")
 sync_status = _pg_enum(SyncStatus, "sync_status")

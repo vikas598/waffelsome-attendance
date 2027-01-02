@@ -56,6 +56,9 @@ class FakePhotos:
         store[photo_id] = data
         return photo_id
 
+    def read(self, photo_id: str) -> bytes | None:
+        return {**self.stored, **self.profiles, **self.faces}.get(photo_id)
+
     def delete(self, photo_id: str) -> bool:
         if self.refuse_delete:
             return False

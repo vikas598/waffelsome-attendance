@@ -171,7 +171,7 @@ The application is a centralized workforce system for multiple outlets. It will 
 
 3.  At check-in, after the location is accepted, the check-in photo is compared with the approved face photo by Amazon Rekognition.
 
-4.  If they do not match, or there is not exactly one face, the employee may try two more times that day. After the third try the check-in is accepted, marked "Not matched", and all admins are alerted. The check-in time is that of the first try.
+4.  If they do not match, or there is not exactly one face, the employee may try two more times that day. After the third try the check-in is accepted, marked "Not matched", and all admins are alerted. The check-in time is that of the first try if it was within 10 minutes, otherwise the time of the accepted one.
 
 5.  If there is no approved face photo, or the service does not answer, the check-in is accepted and marked "Not checked".
 

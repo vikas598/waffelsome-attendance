@@ -26,14 +26,23 @@ Merged into `main` on 2027-01-01. Capacitor 9 wraps the built site; the same Rea
 - Then: the outlet map in the app, signing and release notes.
 - Ask the owner: SRS section 8.2 lists a native app as out of scope. It has not been edited.
 
+## Face check, stages 3 and 4 (2027-01-02)
+Same branch, `face-check`. Not merged, pushed or deployed.
+- Done: migration `0007`, comparison at check-in (`services/face_checks.py`, `services/face_match.py`), two more tries, alerts, and the admin's side by side photos with Same person / Different person and a Face check filter in Attendance.
+- It is off until `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` are set, and then on for everyone. Stage 5 adds the switch per outlet and the record-only trial, so do not set the keys on the live service before that.
+- All 396 backend tests pass (all 35 files), 25 of them new. Both builds pass.
+- Checked in a browser with the real backend on a temporary database and a stand-in for Amazon: two refusals with advice, the third accepted, the alert, both photos, the decision. Phone and computer width.
+- Not tried: the real Amazon service, real faces, and reading a face photo back from Cloudinary.
+- Migrations `0006` and `0007` must be applied to `trial` before the backend deploy, or check-in itself fails.
+- Next: stage 5. Before real photos go to Amazon: docs/DEPLOYMENT.md part 6, and a legal read of the notice.
+
 ## Face check, stages 1 and 2 (2027-01-01)
-On branch `face-check`, not merged, pushed or deployed. The owner approved the plan: Amazon Rekognition (`boto3`), two more tries, then accept and alert. They asked to stop after stage 2 to try it.
-- Done: migration `0006` (`face_photos`), notice, live selfie and waiting state at Profile > Face photo (`employee/FacePhotoPage.tsx`), admin approval at People and places > Face photos (`admin/FacePhotosPage.tsx`), alerts, audit entries, and deletion on refusal, replacement and deactivation. The scheduled job retries a deletion that failed. Nothing is compared yet and nothing is sent to Amazon.
+On branch `face-check`, not merged, pushed or deployed. The owner approved the plan: Amazon Rekognition (`boto3`), two more tries, then accept and alert. 
+- Done: migration `0006` (`face_photos`), notice, live selfie and waiting state at Profile > Face photo (`employee/FacePhotoPage.tsx`), admin approval at People and places > Face photos (`admin/FacePhotosPage.tsx`), alerts, audit entries, and deletion on refusal, replacement and deactivation. The scheduled job retries a deletion that failed.
 - Migration `0006` has been applied only to temporary test databases. Apply it to `trial` before the backend deploy, or employee deactivation, the job and these screens fail. The old backend works with it in place.
 - All 369 backend tests pass (all 34 files), 20 of them new. Both builds pass.
 - Checked in a browser with the real backend on a temporary database, since dropped, with a stand-in camera and photo store: agree, take, send, approve, ask again, the alert, the old photo gone. Phone width for the employee, computer width for the admin.
 - Not tried: a real phone's camera, and a real upload to Cloudinary's `wafflesome/face` folder.
-- Next, when the owner agrees: stage 3 (compare at check-in), stage 4 (results and review), stage 5 (switch per outlet, record-only trial). Before real photos go to Amazon: the owner's AWS account, a key that allows only `rekognition:CompareFaces`, the AI services opt-out in AWS Organizations, and a legal read of the notice.
 
 ## Any outlet, if an admin allows it (2027-01-01)
 Merged into `main` and deployed on 2027-01-01. An admin turns on "Can check in and out at any outlet" on an employee's page; it is off for everyone at first.

@@ -2,12 +2,13 @@
 
 import io
 import logging
-from datetime import datetime
+from datetime import UTC, datetime, timedelta
 from typing import Annotated, Protocol
 from urllib.parse import unquote, urlsplit
 
 import cloudinary.uploader
 import cloudinary.utils
+import requests
 from fastapi import Depends
 
 from app.core.config import get_settings
@@ -21,6 +22,8 @@ FACE_FOLDER = "wafflesome/face"
 # "authenticated" files can only be opened through a signed link.
 DELIVERY_TYPE = "authenticated"
 TIMEOUT_SECONDS = 20
+# Someone is waiting to check in.
+READ_TIMEOUT_SECONDS = 8
 MAX_PHOTO_BYTES = 5 * 1024 * 1024
 JPEG_START = b"\xff\xd8\xff"
 
@@ -30,6 +33,9 @@ logger = logging.getLogger(__name__)
 class PhotoStore(Protocol):
     def upload(self, data: bytes, folder: str = FOLDER) -> str:
         """Save a JPEG and return the id to keep in the database."""
+
+    def read(self, photo_id: str) -> bytes | None:
+        """A saved photo, or None if it cannot be had. A failure is logged, not raised."""
 
     def delete(self, photo_id: str) -> bool:
         """Remove a saved photo. True once it is gone; a failure is logged, not raised."""
@@ -86,6 +92,17 @@ class CloudinaryPhotos:
             expires_at=int(expires_at.timestamp()),
             **self._account,
         )
+
+    def read(self, photo_id: str) -> bytes | None:
+        link = self.link(photo_id, datetime.now(UTC) + timedelta(minutes=1))
+        try:
+            response = requests.get(link, timeout=READ_TIMEOUT_SECONDS)
+            response.raise_for_status()
+        except requests.RequestException as error:
+            # The message holds the signed link, so only its type is logged.
+            logger.warning("Could not read a photo: %s", type(error).__name__)
+            return None
+        return response.content
 
     def delete(self, photo_id: str) -> bool:
         try:

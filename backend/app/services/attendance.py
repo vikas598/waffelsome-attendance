@@ -22,8 +22,9 @@ from app.models import (
     ShiftPolicy,
     User,
 )
-from app.models.enums import AccountStatus, SessionStatus
-from app.services import audit, clock, geo, leave, notifications, shift_policies, sync
+from app.models.enums import AccountStatus, FaceResult, SessionStatus
+from app.services import audit, clock, face_checks, geo, leave, notifications, shift_policies, sync
+from app.services.face_match import FaceMatcher
 from app.services.placement import in_force, outlet_for
 from app.services.photos import JPEG_START, MAX_PHOTO_BYTES, PhotoStore
 
@@ -286,6 +287,7 @@ def _check_in_target(
 def check_in(
     session: Session,
     photos: PhotoStore,
+    matcher: FaceMatcher | None,
     *,
     employee_id: int,
     latitude: float,
@@ -318,6 +320,10 @@ def check_in(
     # Gives the connection back: the upload is slow and the pool is small.
     session.commit()
 
+    face = face_checks.check(
+        session, photos, matcher, employee_id=employee_id, day=day, now=now, photo=photo
+    )
+    session.commit()
     photo_id = photos.upload(photo)
     try:
         # Anything read before the upload may be out of date by now.
@@ -333,16 +339,27 @@ def check_in(
             outlet_id=outlet.id,
             attendance_date=day,
             status=SessionStatus.OPEN,
-            check_in_at=now,
+            check_in_at=face.check_in_at,
             check_in_lat=round(latitude, 6),
             check_in_lng=round(longitude, 6),
             check_in_distance_m=check_position(outlet, latitude, longitude, accuracy_m),
             check_in_photo_id=photo_id,
             required_minutes=shift.required_minutes,
             red_below_pct=shift.red_below_pct,
+            face_result=face.result,
+            face_similarity=face.similarity,
+            face_photo_id=face.face_photo_id,
         )
         session.add(record)
         session.flush()
+        if face.result == FaceResult.NOT_MATCHED:
+            notifications.notify_admins(
+                session,
+                "face_not_matched",
+                f"{user.full_name}'s check-in photo at {outlet.name} did not match their face "
+                "photo. Compare them in Attendance.",
+                {"session_id": record.id, "employee_id": employee_id},
+            )
         leave.return_day(session, user, day, actor_id=user.id)
         sync.enqueue(session, sync.ATTENDANCE_TAB, record.id)
         session.commit()
