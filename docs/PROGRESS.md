@@ -1,6 +1,6 @@
 # Progress
 
-**Current phase:** 8 (checked; one acceptance item fails). Everything on `main` is deployed (commit `3573f95`, 2027-01-01). Deployed before that: the restyle, attendance calendar, new template and dashboard charts (commit `ec14f8a`, 2026-12-28).
+**Current phase:** 8 (checked; one acceptance item fails). Everything on `main` is deployed (commit `f7cf46e`, 2027-01-02). Deployed before that: the restyle, attendance calendar, new template and dashboard charts (commit `ec14f8a`, 2026-12-28).
 
 | Phase | Status | Notes |
 | --- | --- | --- |
@@ -28,9 +28,9 @@ Merged into `main` on 2027-01-01. Capacitor 9 wraps the built site; the same Rea
 - Ask the owner: SRS section 8.2 lists a native app as out of scope. It has not been edited.
 
 ## Short time deduction and Salary page (2027-01-02)
-On branch `short-time-pay`, not merged or deployed. Short days now cost their missed share of a day's pay (`services/payroll.py`), and employees have a Salary page. Admin Payroll and the CSV show the short time deduction apart. The Google Sheet is unchanged: its deduction column is the total.
-- Migration `0006` adds `monthly_summaries.short_deduction`. Apply it before deploying the backend: to the `trial` database first, and to the main one before it is used. The `face-check` branch also has a migration numbered `0006`; whichever merges second must be renumbered to follow the other.
-- Before deploying: finalize any past month that should keep the old rule. Phones with an older app keep the old wording until updated.
+Merged and deployed on 2027-01-02: the live website matches the local build, and the owner reported the `trial` database updated and both services deployed. The live Salary and Payroll figures have not been checked yet. Short days now cost their missed share of a day's pay (`services/payroll.py`), and employees have a Salary page. Admin Payroll and the CSV show the short time deduction apart. The Google Sheet is unchanged: its deduction column is the total.
+- Migration `0006` adds `monthly_summaries.short_deduction`. The owner applied it to the `trial` database. The main one still needs it before it is used. The `face-check` branch also has migrations `0006` and `0007`, which must become `0007` and `0008` before it is merged.
+- Past months not finalized follow the new rule. Phones with an older app keep the old wording until updated.
 - All 356 backend tests pass. Checked in a browser with made-up figures: the Salary page at phone width, a finalized month, a month not employed, History and admin Payroll. Not tried on a real phone.
 
 ## Dashboard without staff days (2027-01-01)
