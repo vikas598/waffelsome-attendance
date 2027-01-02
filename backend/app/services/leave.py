@@ -589,6 +589,10 @@ def return_day(session: Session, user: User, day: date, *, actor_id: int) -> Non
         session,
         "leave_day_returned",
         f"{user.full_name} worked on {day:%d %b %Y}, so that leave day was removed.",
-        {"leave_request_id": leave_day.leave_request_id, "employee_id": user.id},
+        {
+            "leave_request_id": leave_day.leave_request_id,
+            "employee_id": user.id,
+            "date": day.isoformat(),
+        },
     )
     sync.enqueue(session, sync.LEAVE_TAB, leave_day.leave_request_id)

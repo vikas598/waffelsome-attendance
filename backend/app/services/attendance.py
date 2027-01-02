@@ -140,7 +140,7 @@ def _note_refusal(
                 "distance_m": refused.extra.get("distance_m"),
             },
         )
-        data = {"employee_id": employee_id}
+        data = {"employee_id": employee_id, "date": day.isoformat()}
         if fake and earlier == 0:
             notifications.notify_admins(
                 session,
@@ -220,7 +220,11 @@ def close_stale_sessions(session: Session, employee_id: int, now: datetime) -> N
             session,
             "missed_checkout",
             f"{name} did not check out on {record.attendance_date:%d %b %Y}.",
-            {"session_id": record.id, "employee_id": employee_id},
+            {
+                "session_id": record.id,
+                "employee_id": employee_id,
+                "date": record.attendance_date.isoformat(),
+            },
         )
         sync.enqueue(session, sync.ATTENDANCE_TAB, record.id)
 
@@ -360,7 +364,11 @@ def check_in(
                 "face_not_matched",
                 f"{user.full_name}'s check-in photo at {outlet.name} did not match their face "
                 "photo. Compare them in Attendance.",
-                {"session_id": record.id, "employee_id": employee_id},
+                {
+                    "session_id": record.id,
+                    "employee_id": employee_id,
+                    "date": day.isoformat(),
+                },
             )
         leave.return_day(session, user, day, actor_id=user.id)
         sync.enqueue(session, sync.ATTENDANCE_TAB, record.id)

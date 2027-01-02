@@ -307,6 +307,8 @@ For an 8-hour shift, red is under 6 hours, orange is 6 to under 8 hours, and gre
 
 - Optional admin alerts for location validation failures, unusual attendance, or repeated missed checkouts.
 
+- Tapping an alert opens the page it is about and removes it from the list. Alerts can also be cleared all at once.
+
 - MVP notifications are in-app only; email, SMS, or WhatsApp delivery is an optional extension and requires provider configuration.
 
 ## 4.11 Admin Dashboard and Analytics

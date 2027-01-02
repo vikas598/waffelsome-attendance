@@ -123,6 +123,9 @@ def test_two_more_tries_then_it_is_accepted_and_the_admins_are_told(
     assert day.check_in_at == india(18)  # retakes cost no minutes
     assert len(alerts(db)) == 1
     assert "Test Employee" in alerts(db)[0]
+    told = db.scalar(select(Notification).where(Notification.type == "face_not_matched"))
+    # Tapping the alert opens this day.
+    assert (told.data["employee_id"], told.data["date"]) == (staff.id, "2026-03-10")
 
 
 def test_a_match_after_a_mismatch_counts_from_the_first_try(

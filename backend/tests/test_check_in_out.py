@@ -152,6 +152,8 @@ def test_after_14_hours_the_session_is_incomplete_and_a_new_check_in_works(
     old, new = sessions(db)
     assert (old.status, old.check_out_at, new.status) == ("incomplete", None, "open")
     assert count(db, Notification, Notification.type == "missed_checkout") == 1
+    alert = db.scalar(select(Notification).where(Notification.type == "missed_checkout"))
+    assert alert.data["date"] == "2026-03-10"
 
 
 def test_checkout_after_14_hours_is_refused_and_marks_the_day(
@@ -238,6 +240,8 @@ def test_checking_in_on_approved_leave_returns_that_day(
     assert list(db.scalars(select(LeaveDay.leave_date))) == [days[1]]
     assert count(db, AuditLog, AuditLog.action == "leave_day_returned") == 1
     assert count(db, Notification, Notification.type == "leave_day_returned") == 1
+    alert = db.scalar(select(Notification).where(Notification.type == "leave_day_returned"))
+    assert alert.data["date"] == "2026-03-10"
 
 
 @pytest.mark.parametrize("reason", ["not joined yet", "outlet closed"])

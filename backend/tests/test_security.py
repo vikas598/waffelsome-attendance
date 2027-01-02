@@ -56,6 +56,8 @@ def test_a_fake_location_cannot_check_in_and_admins_are_told_once_a_day(
     assert db.scalar(select(func.count()).select_from(AttendanceSession)) == 0
     assert photos.stored == {}
     (message,) = alerts(db, "fake_location")
+    data = db.scalar(select(Notification.data).where(Notification.type == "fake_location"))
+    assert data == {"employee_id": staff.id, "date": "2026-03-10"}
     assert "Test Employee" in message
     at(11, 18)
     fake()

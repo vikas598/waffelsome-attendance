@@ -5,6 +5,7 @@ import { api } from "../api/client";
 import type { AdminCorrection, AdminLeave, RequestStatus } from "../api/types";
 import { useAction, useLoad } from "../components/hooks";
 import { Button, Field, FilterChip, LIST, Notice, PageTitle, ROW } from "../components/ui";
+import { useSpotlight } from "../components/useSpotlight";
 import { formatDateTime, formatDay, formatRange } from "../employee/format";
 import Loader from "../components/Loader";
 
@@ -49,7 +50,7 @@ function LeaveCard({ leave, onDone }: { leave: AdminLeave; onDone: () => Promise
     });
 
   return (
-    <li className={`${ROW} space-y-2`}>
+    <li id={`leave-${leave.id}`} className={`${ROW} space-y-2`}>
       <h3 className="font-bold">
         <Who request={leave} />, {formatRange(leave.start_date, leave.end_date)}
       </h3>
@@ -129,7 +130,7 @@ function CorrectionCard({ request, onDone }: {
     });
 
   return (
-    <li className={`${ROW} space-y-2`}>
+    <li id={`correction-${request.id}`} className={`${ROW} space-y-2`}>
       <h3 className="font-bold">
         <Who request={request} />,{" "}
         {request.type === "missed_checkin" ? "missed check-in" : "missed checkout"},{" "}
@@ -184,9 +185,15 @@ function CorrectionCard({ request, onDone }: {
 function Lists({ status }: { status: RequestStatus }) {
   const leaves = useLoad<AdminLeave[]>(`/admin/leaves?status=${status}`);
   const corrections = useLoad<AdminCorrection[]>(`/admin/corrections?status=${status}`);
+  const missing = useSpotlight(Boolean(leaves.data && corrections.data));
 
   return (
     <>
+      {missing && (
+        <p className="rounded-md border border-line bg-tint px-3 py-2">
+          That request is no longer in this list. Look under the other buttons above.
+        </p>
+      )}
       <section className="space-y-3">
         <h2 className="text-lg font-bold">Leave</h2>
         <Notice error={leaves.error} />

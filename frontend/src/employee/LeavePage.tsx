@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { api } from "../api/client";
-import type { Leave, LeaveOverview, LeavePreview, MySummary, Today } from "../api/types";
-import { MonthWaffle } from "../components/charts";
+import type { Leave, LeaveOverview, LeavePreview, Today } from "../api/types";
 import { useAction, useLoad } from "../components/hooks";
 import {
   Badge,
@@ -16,6 +15,7 @@ import {
   SIDE_FIRST,
   TextArea,
 } from "../components/ui";
+import { useSpotlight } from "../components/useSpotlight";
 import EmployeeShell from "./EmployeeShell";
 import { addDays, formatDay, formatRange, monthDates, monthName, shiftMonth } from "./format";
 import { REQUEST_STATUS } from "./requestStatus";
@@ -205,7 +205,7 @@ function Request({ leave, onChange }: { leave: Leave; onChange: () => Promise<vo
     });
 
   return (
-    <li className={`${ROW} space-y-2`}>
+    <li id={`leave-${leave.id}`} className={`${ROW} space-y-2`}>
       <h3 className="font-bold">{formatRange(leave.start_date, leave.end_date)}</h3>
       <p>
         <Badge tone={REQUEST_STATUS[leave.status].tone}>{REQUEST_STATUS[leave.status].label}</Badge>
@@ -264,23 +264,11 @@ function PaidDays({ left, allowance }: { left: number; allowance: number }) {
   );
 }
 
-function ThisMonth({ month }: { month: string }) {
-  const { data, error } = useLoad<MySummary>(`/me/summary?month=${month}`);
-  if (error) return <Notice error={error} />;
-  if (!data) return <Loader />;
-  if (!data.figures) return null;
-
-  return (
-    <section className={`${CARD} space-y-3`}>
-      <h2 className="text-lg font-bold">{monthName(month)} so far</h2>
-      <MonthWaffle figures={data.figures} />
-    </section>
-  );
-}
-
 export default function LeavePage() {
   const today = useLoad<Today>("/me/today");
   const { data, error, reload } = useLoad<LeaveOverview>("/me/leaves");
+  // The calendar above the list has to be there first, or it would push the request away again.
+  useSpotlight(Boolean(data && today.data));
 
   return (
     <EmployeeShell>
@@ -301,13 +289,6 @@ export default function LeavePage() {
               <Request key={leave.id} leave={leave} onChange={reload} />
             ))}
           </ul>
-          {data && (
-            // Fetched again when a request changes, so a cancelled leave leaves the waffle.
-            <ThisMonth
-              key={data.requests.map((item) => item.status).join()}
-              month={data.balance.month.slice(0, 7)}
-            />
-          )}
         </section>
       </div>
     </EmployeeShell>

@@ -60,15 +60,20 @@ export default function AttendanceCalendar<T extends DayRecord>({
   calendar,
   days,
   showDay,
+  startOn = "",
 }: {
   month: string;
   calendar: Calendar;
   /** The days of this month with a check-in. */
   days: T[];
   showDay: (day: T) => ReactNode;
+  /** The date to open first. Otherwise today, if it is in this month. */
+  startOn?: string;
 }) {
   const { today } = calendar;
-  const [selected, setSelected] = useState(today.startsWith(month) ? today : "");
+  const [selected, setSelected] = useState(
+    [startOn, today].find((date) => date.startsWith(month)) ?? "",
+  );
   const worked = new Map(days.map((day) => [day.attendance_date, day]));
   const off = new Map(calendar.days.map((day) => [day.date, day.mark]));
   const dates = monthDates(month);

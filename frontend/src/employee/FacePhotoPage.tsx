@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 
 import { api } from "../api/client";
 import type { FacePhoto } from "../api/types";
+import FullScreen from "../components/FullScreen";
 import { useAction, useLoad } from "../components/hooks";
 import Loader, { Waffle } from "../components/Loader";
 import { Button, CARD, Notice, PageTitle } from "../components/ui";
@@ -97,37 +98,42 @@ function TakeFacePhoto({ onSent }: { onSent: () => Promise<void> }) {
       await onSent();
     });
 
-  if (step === "camera") {
+  // The photo steps cover the screen, so the buttons are always in view.
+  if (step !== "notice") {
     return (
-      <>
-        <p>Look straight at the camera in good light. Take off any cap, mask or dark glasses.</p>
-        <CameraCapture
-          onTake={(taken) => {
-            setPhoto(taken);
-            setStep("review");
-          }}
-          onCancel={() => setStep("notice")}
-        />
-      </>
-    );
-  }
-
-  if (step === "review") {
-    return (
-      <>
-        <img src={preview} alt="The face photo you just took" className="w-full rounded-md" />
-        <p>Is your whole face clear, with nobody else in the photo?</p>
-        <Notice error={error} />
-        <div className="flex gap-3">
-          <Button className="flex-1" disabled={busy} onClick={send}>
-            {busy && <Waffle className="mr-2 inline-block size-6 bg-white align-middle" />}
-            {busy ? "Sending…" : "Send to admin"}
-          </Button>
-          <Button variant="plain" disabled={busy} onClick={() => setStep("camera")}>
-            Retake
-          </Button>
-        </div>
-      </>
+      <FullScreen label="Face photo" locked={busy} onClose={() => setStep("notice")}>
+        {step === "camera" ? (
+          <>
+            <p>Look straight at the camera in good light. Take off any cap, mask or dark glasses.</p>
+            <CameraCapture
+              onTake={(taken) => {
+                setPhoto(taken);
+                setStep("review");
+              }}
+              onCancel={() => setStep("notice")}
+            />
+          </>
+        ) : (
+          <>
+            <p>Is your whole face clear, with nobody else in the photo?</p>
+            <Notice error={error} />
+            <img
+              src={preview}
+              alt="The face photo you just took"
+              className="min-h-0 w-full flex-1 rounded-md bg-ink object-contain"
+            />
+            <div className="flex gap-3">
+              <Button className="min-h-14 flex-1" disabled={busy} onClick={send}>
+                {busy && <Waffle className="mr-2 inline-block size-6 bg-white align-middle" />}
+                {busy ? "Sending…" : "Send to admin"}
+              </Button>
+              <Button variant="plain" disabled={busy} onClick={() => setStep("camera")}>
+                Retake
+              </Button>
+            </div>
+          </>
+        )}
+      </FullScreen>
     );
   }
 

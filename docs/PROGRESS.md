@@ -1,6 +1,6 @@
 # Progress
 
-**Current phase:** 8 (checked; one acceptance item fails). Everything on `main` is deployed (commit `3573f95`, 2027-01-01). Deployed before that: the restyle, attendance calendar, new template and dashboard charts (commit `ec14f8a`, 2026-12-28).
+**Current phase:** 8 (checked; one acceptance item fails). Everything on `main` is deployed (commit `f7cf46e`, 2027-01-02). Deployed before that: the restyle, attendance calendar, new template and dashboard charts (commit `ec14f8a`, 2026-12-28).
 
 | Phase | Status | Notes |
 | --- | --- | --- |
@@ -33,6 +33,7 @@ Branch `face-check`, not merged, pushed or deployed.
 - The 170 backend tests that this touches pass, 21 of them new. The owner asked not to run the whole suite; all 403 passed just before this stage. Both builds pass. A made-up picture was stored in, read from and deleted from the real Cloudinary account.
 - Checked in a browser on a temporary database with a stand-in for Amazon: the switch, the note while Amazon is not connected, record only, a review, the results, the level, and the retry once on. The employee screens that came from `main` open.
 - Not tried: the real Amazon service, real faces, and a real phone.
+- Took in the newest `main` (alerts that open their page, full-screen camera). The face photo camera is full screen too, and both face alerts open their page. After that the 143 tests it touches pass, both builds pass, and it was checked in a browser at 360 x 640.
 - To go live, in this order: migrations `0007` to `0009` on `trial`, merge and push, deploy the backend, then the website, then the new Android build. Check-in fails if the backend goes first.
 - Then the owner: the AWS account, its opt-out, the two keys on Render, a legal read of the notice, and the trial. Steps: docs/DEPLOYMENT.md part 6.
 
@@ -55,14 +56,24 @@ On branch `face-check`, not merged, pushed or deployed. The owner approved the p
 - Checked in a browser with the real backend on a temporary database, since dropped, with a stand-in camera and photo store: agree, take, send, approve, ask again, the alert, the old photo gone. Phone width for the employee, computer width for the admin.
 - Not tried: a real phone's camera, and a real upload to Cloudinary's `wafflesome/face` folder.
 
+## Alerts that open their page, and a full-screen check-in camera (2027-01-02)
+Not pushed or deployed. No migration.
+- Tapping an alert opens what it is about (`alertPage` in `components/alerts.ts`), marks the request on Requests, Leave or Fix for a moment, and takes the alert off the list. A new kind of alert needs a line in `alertPage`, or tapping it only clears it.
+- The backend lists only unread alerts and sends each one's `data`. Missed checkout, location and returned leave day alerts now carry the `date`; older ones open the employee's current month. Deploy the backend first.
+- The check-in camera and photo review cover the screen (`components/FullScreen.tsx`), so their buttons need no scrolling. Back closes it, except while sending.
+- All 358 backend tests pass. Checked in a browser at 360 x 640 with a simulated camera and made-up alerts.
+
+## Leave page without the month waffle (2027-01-02)
+The owner asked to remove the "January 2027 so far" waffle from the Leave page, as History shows the same days. It was the last month waffle, so its chart code is gone from `components/charts.tsx`. Frontend only, not pushed or deployed. Backend tests were not run.
+
 ## Short time deduction and Salary page (2027-01-02)
-On branch `short-time-pay`, not merged or deployed. Short days now cost their missed share of a day's pay (`services/payroll.py`), and employees have a Salary page. Admin Payroll and the CSV show the short time deduction apart. The Google Sheet is unchanged: its deduction column is the total.
-- Migration `0006` adds `monthly_summaries.short_deduction`. Apply it before deploying the backend: to the `trial` database first, and to the main one before it is used. The `face-check` branch's migrations follow it, as `0007` and `0008`.
-- Before deploying: finalize any past month that should keep the old rule. Phones with an older app keep the old wording until updated.
+Merged and deployed on 2027-01-02: the live website matches the local build, and the owner reported the `trial` database updated and both services deployed. The owner confirmed the Salary page is correct on their phone. Short days now cost their missed share of a day's pay (`services/payroll.py`), and employees have a Salary page. Admin Payroll and the CSV show the short time deduction apart. The Google Sheet is unchanged: its deduction column is the total.
+- Migration `0006` adds `monthly_summaries.short_deduction`. The owner applied it to the `trial` database. The main one still needs it before it is used.
+- Past months not finalized follow the new rule. Phones with an older app keep the old wording until updated.
 - All 356 backend tests pass. Checked in a browser with made-up figures: the Salary page at phone width, a finalized month, a month not employed, History and admin Payroll. Not tried on a real phone.
 
 ## Dashboard without staff days (2027-01-01)
-The project owner found the "Staff days" waffle confusing, so it is gone from the admin Dashboard. Live. The same waffle for one person is unchanged on the Leave page. No backend file changed, so backend tests were not run.
+The project owner found the "Staff days" waffle confusing, so it is gone from the admin Dashboard. Live. No backend file changed, so backend tests were not run.
 
 ## Any outlet, if an admin allows it (2027-01-01)
 Merged into `main` and deployed on 2027-01-01. An admin turns on "Can check in and out at any outlet" on an employee's page; it is off for everyone at first.

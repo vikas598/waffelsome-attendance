@@ -137,3 +137,5 @@ Business decisions are in SRS section 10. This file records technical choices. A
 | 2027-01-02 | Employees see pay on their own Salary page. The "Estimate so far" box with its waffle is gone from History | The project owner found the box confusing |
 | 2027-01-02 | Every outlet starts with face checking off, and has a record-only mode with one comparison, no retry and no alert | The owner can see how well it works before staff are affected |
 | 2027-01-02 | The match level can be set from 50 to 100 | Below 50 almost anyone would match |
+| 2027-01-02 | The Leave page no longer shows the month as a waffle; the paid days left stay | The project owner found it unnecessary, as History shows the same days |
+| 2027-01-02 | A tapped alert leaves the list but stays in the database as read. "Clear all" replaces "Mark all read" | The project owner asked for tapped alerts to go. Keeping the row needs no schema change and loses no record |

@@ -34,6 +34,26 @@ def test_marking_an_alert_read(client: TestClient, staff: Staff) -> None:
     assert again.json()["read_at"] == first_read
 
 
+def test_a_read_alert_leaves_the_list(client: TestClient, staff: Staff) -> None:
+    for day in ("2026-03-12", "2026-03-14"):
+        leave = request_leave(client, staff.headers, day, day).json()
+        approve_leave(client, staff.admin, leave["id"])
+    newest, oldest = client.get(ALERTS, headers=staff.headers).json()
+
+    client.post(f"{ALERTS}/{newest['id']}/read", headers=staff.headers)
+
+    assert client.get(ALERTS, headers=staff.headers).json() == [oldest]
+
+
+def test_an_alert_says_what_it_is_about(client: TestClient, staff: Staff) -> None:
+    leave = request_leave(client, staff.headers, "2026-03-12", "2026-03-12").json()
+
+    alert = client.get(ALERTS, headers=staff.admin).json()[0]
+
+    assert alert["type"] == "leave_requested"
+    assert alert["data"] == {"leave_request_id": leave["id"], "employee_id": staff.id}
+
+
 def test_nobody_can_read_someone_elses_alert(client: TestClient, staff: Staff) -> None:
     request_leave(client, staff.headers, "2026-03-12", "2026-03-12")
     admins = client.get(ALERTS, headers=staff.admin).json()[0]

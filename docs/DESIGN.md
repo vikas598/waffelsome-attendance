@@ -150,8 +150,8 @@ All paths start with `/api/v1`. Employee routes take the employee from the token
 | GET, POST | `/me/leaves` | List or submit leave requests |
 | GET | `/me/leaves/preview?start=&end=` | Paid and unpaid split before submitting |
 | POST | `/me/leaves/{id}/cancel` | Cancel own leave before it starts |
-| GET | `/notifications` | Own alerts, for both roles |
-| POST | `/notifications/{id}/read` | Mark as read |
+| GET | `/notifications` | Own unread alerts, for both roles, with the ids and dates each is about |
+| POST | `/notifications/{id}/read` | Mark as read, which takes it off the list |
 
 ### Admin: outlets and employees
 
