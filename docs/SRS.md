@@ -259,7 +259,7 @@ For an 8-hour shift, red is under 6 hours, orange is 6 to under 8 hours, and gre
 
 - Example: 5 hours short time and 8 hours overtime produces +3 hours net overtime; 10 hours short time and 4 hours overtime produces −6 hours net undertime.
 
-- Short time, overtime, and net balance are for display only and do not change the salary estimate.
+- Short time is deducted from the salary estimate day by day (section 4.12). Overtime and net balance are for display only and do not change it.
 
 - Every day is an expected working day; there is no weekly off. An expected working day with no check-in and no approved leave is marked Absent after the attendance day ends. Leave and absent days do not add short time.
 
@@ -331,13 +331,15 @@ For an 8-hour shift, red is under 6 hours, orange is 6 to under 8 hours, and gre
 
 - One day's salary = monthly salary ÷ 26. The divisor of 26 reflects 30 days less the four paid leave days and is fixed for every month.
 
-- Estimated deduction = (absent days + unpaid leave days) × one day's salary. The four paid leave days cause no deduction.
+- Estimated deduction = (absent days + unpaid leave days) × one day's salary + the short-time deduction. The four paid leave days cause no deduction.
+
+- Short-time deduction = for each completed day, one day's salary × minutes short ÷ that day's required minutes. Every minute counts. Each day stands alone: overtime on another day does not reduce it. Example: on a ₹15,000 salary, 2 hours 9 minutes short of an 8-hour shift deducts ₹155.05. An Incomplete day deducts nothing.
 
 - Estimated payable amount = monthly salary − estimated deduction, and never below zero. Example: on a ₹15,000 salary, one day is ₹576.92, so two absent days give an estimated payable amount of ₹13,846.15.
 
-- The system must not calculate overtime pay or short-time deductions. It displays each employee's total overtime and short-time hours for the month; any overtime reward is decided and given by the admin outside the system.
+- The system must not calculate overtime pay. It displays each employee's total overtime and short-time hours for the month; any overtime reward is decided and given by the admin outside the system.
 
-- The system displays base salary, absent days, unpaid leave days, estimated deduction, and estimated payable amount separately.
+- The system displays base salary, absent days, unpaid leave days, short-time deduction, estimated deduction, and estimated payable amount separately. Employees see their own on a Salary page.
 
 - Admin can review and approve/finalize payroll figures; the MVP does not automatically transfer salary or execute payroll payments.
 
@@ -479,7 +481,7 @@ For an 8-hour shift, red is under 6 hours, orange is 6 to under 8 hours, and gre
 
 - Daily red/orange/green status, separate monthly short time and overtime, and net balance.
 
-- Salary estimates with deductions for absence and unpaid leave, plus month finalization and reopening.
+- Salary estimates with deductions for absence, unpaid leave and short time, plus month finalization and reopening.
 
 - Admin dashboard, outlet/employee filters, performance view, and overtime leaderboard.
 
@@ -501,7 +503,7 @@ For an 8-hour shift, red is under 6 hours, orange is 6 to under 8 hours, and gre
 
 - OTP verification of phone numbers.
 
-- Overtime pay, short-time deductions, and late-arrival penalties.
+- Overtime pay and late-arrival penalties.
 
 - Complex roster scheduling, rotating shifts, break deductions, half-day leave, holiday calendars, and leave carry-forward unless explicitly prioritized.
 
@@ -533,7 +535,7 @@ For an 8-hour shift, red is under 6 hours, orange is 6 to under 8 hours, and gre
 
 - Admin dashboard displays company/outlet/employee summaries and an overtime leaderboard for a selected period.
 
-- Estimated payable amount deducts salary ÷ 26 for each absent or unpaid leave day, and is not changed by overtime or short time.
+- Estimated payable amount deducts salary ÷ 26 for each absent or unpaid leave day and the missed share of each short day, and is not changed by overtime.
 
 - Admin can reopen a finalized month with a reason, and both versions remain traceable.
 
@@ -562,8 +564,8 @@ These decisions replace the open questions in version 1.0. They remain subject t
 | Leave                     | Four paid days per calendar month, then unpaid leave on approval                |
 | Outlet leave limit        | Two approved employees per day; admin override with reason                      |
 | Payroll divisor           | 26                                                                              |
-| Salary deductions         | Absent and unpaid leave days only                                               |
-| Overtime and short time   | Total hours displayed; no pay calculation                                       |
+| Salary deductions         | Absent days, unpaid leave days and short time                                   |
+| Overtime and short time   | Short time is deducted day by day; overtime hours are displayed only            |
 | Working at another outlet | Temporary assignment by admin for specific dates                                |
 | Best performer            | Target-hours completion percentage                                              |
 | Photo and GPS retention   | 45 days                                                                         |
@@ -619,3 +621,4 @@ This SRS captures the requirements provided for the Wafflesome internship assign
 |------------------------|--------------------------------------------------------------------------------------------------------------|
 | 1.0 (26 December 2026) | Initial specification                                                                                        |
 | 1.1 (26 December 2026) | Open policy questions resolved; all outlets entered by admin; overtime pay and short-time deductions removed |
+| 1.2 (2 January 2027)   | Short time is deducted from pay, each day on its own; employees get a Salary page                            |

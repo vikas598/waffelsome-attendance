@@ -1,7 +1,8 @@
 """What a month adds up to for each employee: days, hours and the salary estimate.
 
 An ended day from the joining date to the last working day with no check-in and no approved
-leave is absent. Money is rounded once, at the end (docs/DECISIONS.md).
+leave is absent. A short day loses the share of its shift that was missed, and overtime never
+makes up for it. Money is rounded once, at the end (docs/DECISIONS.md).
 """
 
 from dataclasses import dataclass
@@ -44,6 +45,7 @@ STORED = (
     "monthly_salary",
     "salary_earned",
     "deduction",
+    "short_deduction",
     "payroll_divisor",
 )
 
@@ -59,7 +61,8 @@ class Figures:
     outlet_name: str
     monthly_salary: Decimal  # the salary at the end of the month
     salary_earned: Decimal
-    deduction: Decimal
+    deduction: Decimal  # everything, short time included
+    short_deduction: Decimal  # the part of it for short time
     payroll_divisor: int
     attendance_days: int = 0
     full_shift_days: int = 0
@@ -204,9 +207,10 @@ def calculate(session: Session, month: date, employee_id: int | None = None) -> 
             monthly_salary=salary_on(end),
             salary_earned=Decimal(0),
             deduction=Decimal(0),
+            short_deduction=Decimal(0),
             payroll_divisor=settings.payroll_divisor,
         )
-        earned = lost = Decimal(0)  # in whole salaries per day, divided at the end
+        earned = lost = lost_short = Decimal(0)  # in whole salaries per day, divided at the end
         day = start
         while day <= end:
             rate = salary_on(day)
@@ -226,6 +230,7 @@ def calculate(session: Session, month: date, employee_id: int | None = None) -> 
                     figures.worked_minutes += worked
                     figures.required_minutes += record.required_minutes
                     figures.short_minutes += short
+                    lost_short += rate * short / record.required_minutes
                     figures.overtime_minutes += overtime
                     figures.full_shift_days += full
                     figures.ended_full_shift_days += full and ended
@@ -241,7 +246,11 @@ def calculate(session: Session, month: date, employee_id: int | None = None) -> 
             day += timedelta(days=1)
 
         figures.salary_earned = _paise(earned / ((last - first).days + 1))
-        figures.deduction = min(_paise(lost / settings.payroll_divisor), figures.salary_earned)
+        divisor = settings.payroll_divisor
+        figures.deduction = min(_paise((lost + lost_short) / divisor), figures.salary_earned)
+        # What is left after the days lost, so that the two parts always add up to the total.
+        days_lost = min(_paise(lost / divisor), figures.deduction)
+        figures.short_deduction = figures.deduction - days_lost
         result.append(figures)
     return result
 

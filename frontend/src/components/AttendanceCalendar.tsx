@@ -60,15 +60,12 @@ export default function AttendanceCalendar<T extends DayRecord>({
   calendar,
   days,
   showDay,
-  aside,
 }: {
   month: string;
   calendar: Calendar;
   /** The days of this month with a check-in. */
   days: T[];
   showDay: (day: T) => ReactNode;
-  /** Goes in the side column, after the chosen day. */
-  aside?: ReactNode;
 }) {
   const { today } = calendar;
   const [selected, setSelected] = useState(today.startsWith(month) ? today : "");
@@ -142,7 +139,6 @@ export default function AttendanceCalendar<T extends DayRecord>({
           ) : (
             <DayOff date={selected} today={today} mark={off.get(selected)} />
           ))}
-        {aside}
       </div>
     </div>
   );

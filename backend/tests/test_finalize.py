@@ -89,6 +89,17 @@ def test_finalizing_stores_the_figures_and_they_stay(db: Session, march: Staff) 
     assert figures.employee_code == "WF001" and figures.expected_days == 28
 
 
+def test_finalizing_keeps_the_short_time_deduction(db: Session, march: Staff) -> None:
+    work(db, march, [date(2026, 2, n) for n in range(1, 27)])
+    work(db, march, [date(2026, 2, n) for n in (27, 28)], hours=4)
+
+    assert run(db) == "finalized"
+    (row,) = stored(db)
+    assert (row.short_deduction, row.deduction) == (Decimal("576.92"), Decimal("576.92"))
+    _, (figures,) = payroll.month_figures(db, FEBRUARY)
+    assert figures.short_deduction == Decimal("576.92")
+
+
 def test_only_an_ended_month_can_be_finalized(db: Session, march: Staff) -> None:
     assert run(db, date(2026, 3, 1)) == "INVALID_DATE"
     assert run(db, date(2025, 12, 1)) == "INVALID_DATE"  # nobody was employed yet

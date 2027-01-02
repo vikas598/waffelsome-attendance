@@ -11,8 +11,8 @@ import {
 import type { Status } from "../api/types";
 import Icon from "./icons";
 
-const LABEL = "text-xs font-bold uppercase tracking-widest text-brand";
-const CONTROL =
+export const LABEL = "text-xs font-bold uppercase tracking-widest text-brand";
+export const CONTROL =
   "mt-1 block min-h-11 w-full rounded-sm border border-field bg-cream px-3 py-2 text-base font-normal text-ink";
 
 export const CARD = "card rounded-md border border-line bg-white p-4 shadow-sm";

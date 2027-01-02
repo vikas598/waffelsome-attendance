@@ -63,17 +63,80 @@ def test_a_fully_absent_month_pays_nothing_and_never_less(db: Session, staff: St
     assert money(figures) == ("15000.00", "15000.00", "0.00")
 
 
-def test_overtime_and_short_time_do_not_change_salary(db: Session, staff: Staff) -> None:
-    work(db, staff, days(FEBRUARY, 1, 14), hours=10)
+def test_a_short_day_is_deducted_by_the_share_of_the_shift_missed(
+    db: Session, staff: Staff
+) -> None:
+    work(db, staff, days(FEBRUARY, 1, 27))
+    work(db, staff, days(FEBRUARY, 28, 28), hours=351 / 60)  # 2 h 9 min short of 8 h
+
+    figures = one(db, staff.id, FEBRUARY)
+
+    assert figures.short_minutes == 129
+    assert str(figures.short_deduction) == "155.05"  # 15000 / 26 x 129 / 480
+    assert money(figures) == ("15000.00", "155.05", "14844.95")
+
+
+def test_overtime_on_other_days_does_not_make_up_for_short_time(
+    db: Session, staff: Staff
+) -> None:
+    work(db, staff, days(FEBRUARY, 1, 14), hours=11)
     work(db, staff, days(FEBRUARY, 15, 28), hours=5)
 
     figures = one(db, staff.id, FEBRUARY)
 
-    assert (figures.overtime_minutes, figures.short_minutes) == (14 * 120, 14 * 180)
-    assert figures.net_minutes == 14 * 120 - 14 * 180
+    assert (figures.overtime_minutes, figures.short_minutes) == (14 * 180, 14 * 180)
+    assert figures.net_minutes == 0
     assert figures.full_shift_days == 14
     assert figures.required_minutes == 28 * 480
-    assert money(figures) == ("15000.00", "0.00", "15000.00")
+    assert str(figures.short_deduction) == "3028.85"  # 14 x 3/8 of a day
+    assert money(figures) == ("15000.00", "3028.85", "11971.15")
+
+
+def test_overtime_alone_never_changes_salary(db: Session, staff: Staff) -> None:
+    work(db, staff, days(FEBRUARY, 1, 28), hours=10)
+
+    assert money(one(db, staff.id, FEBRUARY)) == ("15000.00", "0.00", "15000.00")
+
+
+def test_short_time_is_a_share_of_that_days_own_shift(db: Session, staff: Staff) -> None:
+    work(db, staff, days(FEBRUARY, 1, 28))
+    record = db.query(AttendanceSession).filter_by(
+        employee_id=staff.id, attendance_date=date(2026, 2, 10)
+    ).one()
+    record.required_minutes = 600  # 8 of 10 hours worked
+    db.commit()
+
+    assert str(one(db, staff.id, FEBRUARY).short_deduction) == "115.38"
+
+
+def test_short_time_and_absence_together_never_pass_the_salary(
+    db: Session, staff: Staff
+) -> None:
+    work(db, staff, days(FEBRUARY, 1, 3), hours=1)
+
+    figures = one(db, staff.id, FEBRUARY)
+
+    assert figures.absent_days == 25  # 14423.08 of the 15000
+    assert str(figures.short_deduction) == "576.92"  # only what is left
+    assert money(figures) == ("15000.00", "15000.00", "0.00")
+
+
+def test_short_time_costs_the_salary_in_force_that_day(
+    client: TestClient, db: Session, staff: Staff, at: SetTime
+) -> None:
+    at(16, 12, month=4)
+    response = client.post(
+        f"/api/v1/admin/employees/{staff.id}/salary",
+        headers=staff.admin,
+        json={"monthly_amount": "18000", "effective_from": "2026-04-16", "reason": "Raise"},
+    )
+    assert response.status_code == 200, response.text
+    at(10, 18, month=5)
+    work(db, staff, days(APRIL, 1, 30, but=(10, 20)))
+    work(db, staff, [date(2026, 4, 10), date(2026, 4, 20)], hours=4)
+
+    # Half of 15000 / 26 and half of 18000 / 26, rounded once.
+    assert str(one(db, staff.id, APRIL).short_deduction) == "634.62"
 
 
 def test_days_before_joining_are_not_absent_and_the_month_is_pro_rated(
@@ -182,6 +245,7 @@ def test_incomplete_and_open_days_have_no_hours_and_are_not_absent(
     assert (figures.attendance_days, figures.incomplete_days) == (2, 2)
     assert figures.absent_days == 7
     assert (figures.worked_minutes, figures.required_minutes, figures.short_minutes) == (0, 0, 0)
+    assert str(figures.short_deduction) == "0.00"
 
 
 def test_the_outlet_is_the_home_outlet_at_the_end_of_the_month(

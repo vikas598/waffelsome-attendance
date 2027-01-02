@@ -203,7 +203,8 @@ def monthly_csv(session: Session, month: date) -> str:
             "Employee code", "Employee", "Outlet", "Month", "Figures",
             "Attendance days", "Paid leave", "Unpaid leave", "Absent days", "Missed checkouts",
             "Required hours", "Worked hours", "Short hours", "Overtime hours", "Net hours",
-            "Monthly salary", "Salary earned", "Deduction", "Estimated payable",
+            "Monthly salary", "Salary earned",
+            "Short time deduction", "Deduction", "Estimated payable",
         ]
     )
     for row in rows:
@@ -226,6 +227,7 @@ def monthly_csv(session: Session, month: date) -> str:
                 _hours(row.net_minutes),
                 f"{row.monthly_salary:.2f}",
                 f"{row.salary_earned:.2f}",
+                f"{row.short_deduction:.2f}",
                 f"{row.deduction:.2f}",
                 f"{row.payable:.2f}",
             ]

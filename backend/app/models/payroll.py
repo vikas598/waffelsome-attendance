@@ -62,3 +62,5 @@ class MonthlySummary(Base):
     payable: Mapped[Decimal | None] = mapped_column(
         Numeric(10, 2), Computed("salary_earned - deduction", persisted=True)
     )
+    # The part of the deduction that is for short time.
+    short_deduction: Mapped[Decimal] = mapped_column(Numeric(10, 2), server_default=text("0"))

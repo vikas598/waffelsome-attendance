@@ -6,17 +6,17 @@ import type { EmployeeMonth } from "../api/types";
 
 const SQUARES = 100;
 
-export type Slice = { key: string; label: string; value: number; fill: string };
+type Slice = { key: string; label: string; value: number; fill: string };
 
 /** What a day of a month can be, in the order the waffle fills. */
-export const DAY_KINDS = [
+const DAY_KINDS = [
   { key: "attended", label: "Attended", fill: "bg-syrup", field: "attendance_days" },
   { key: "paid", label: "Paid leave", fill: "bg-leave", field: "paid_leave_days" },
   { key: "unpaid", label: "Unpaid leave", fill: "bg-unpaid", field: "unpaid_leave_days" },
   { key: "absent", label: "Absent", fill: "bg-absent", field: "absent_days" },
 ] as const;
 
-export const monthSlices = (people: EmployeeMonth[]): Slice[] =>
+const monthSlices = (people: EmployeeMonth[]): Slice[] =>
   DAY_KINDS.map((kind) => ({
     key: kind.key,
     label: kind.label,
@@ -59,7 +59,7 @@ export function MonthWaffle({ figures }: { figures: EmployeeMonth }) {
 }
 
 /** How many of the 100 squares each value gets. Anything above zero gets at least one. */
-export function squares(values: number[]): number[] {
+function squares(values: number[]): number[] {
   const total = values.reduce((sum, value) => sum + value, 0);
   if (total === 0) return values.map(() => 0);
   const exact = values.map((value) => (value / total) * SQUARES);
@@ -76,7 +76,7 @@ export function squares(values: number[]): number[] {
 }
 
 /** A square waffle whose 100 pockets are shared out between the slices. */
-export function WaffleChart({
+function WaffleChart({
   slices,
   active,
   onHover,

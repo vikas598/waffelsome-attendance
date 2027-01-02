@@ -28,11 +28,13 @@ export async function watchLocation(
   };
 }
 
-/** The phone's Back button closes an open sheet, then goes back, then leaves the app. */
+/** The phone's Back button closes an open sheet or list, then goes back, then leaves the app. */
 export async function handleBackButton(): Promise<void> {
   await App.addListener("backButton", ({ canGoBack }) => {
     const sheet = document.querySelector<HTMLDialogElement>("dialog[open]");
+    const list = document.querySelector<HTMLElement>("[aria-haspopup=listbox][aria-expanded=true]");
     if (sheet) sheet.close();
+    else if (list) list.click();
     else if (canGoBack) window.history.back();
     else void App.minimizeApp();
   });

@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import { api } from "../api/client";
 import type { Correction, Today } from "../api/types";
+import Dropdown from "../components/Dropdown";
 import { useAction, useLoad } from "../components/hooks";
 import {
   Badge,
@@ -12,7 +13,6 @@ import {
   Notice,
   PageTitle,
   ROW,
-  Select,
   SIDE_FIRST,
 } from "../components/ui";
 import EmployeeShell from "./EmployeeShell";
@@ -21,6 +21,11 @@ import { REQUEST_STATUS } from "./requestStatus";
 import Loader from "../components/Loader";
 
 const TYPE_LABEL = { missed_checkin: "Missed check-in", missed_checkout: "Missed checkout" };
+
+const MISSED: { value: Correction["type"]; label: string }[] = [
+  { value: "missed_checkout", label: "I forgot to check out" },
+  { value: "missed_checkin", label: "I could not check in" },
+];
 
 function Form({ today, onSent }: { today: string; onSent: () => Promise<void> }) {
   const [type, setType] = useState<Correction["type"]>("missed_checkout");
@@ -50,14 +55,12 @@ function Form({ today, onSent }: { today: string; onSent: () => Promise<void> })
 
   return (
     <form className={`${CARD} space-y-3`} onSubmit={action.submit(send, "Sent to your admin.")}>
-      <Select
+      <Dropdown
         label="What was missed?"
         value={type}
-        onChange={(event) => setType(event.target.value as Correction["type"])}
-      >
-        <option value="missed_checkout">I forgot to check out</option>
-        <option value="missed_checkin">I could not check in</option>
-      </Select>
+        options={MISSED}
+        onChange={setType}
+      />
       <Field
         label="Day"
         type="date"

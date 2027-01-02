@@ -29,8 +29,9 @@ FastAPI, SQLAlchemy 2, Alembic, Pydantic v2, pytest. React, TypeScript, Vite, Ta
 - One check-in (photo and GPS) and one checkout (GPS only) per attendance day. Use server time, never the phone's.
 - A session open for 14 hours becomes `incomplete` and must not block the next check-in. Check this at check-in too, not only in the job.
 - An incomplete day counts zero hours but is not absent, so nothing is deducted.
-- Overtime and short time are displayed only. They never change salary.
-- Deduction = (absent + unpaid leave days) x salary / 26, never more than the salary.
+- Each completed short day is deducted: salary / 26 x minutes short / that day's shift minutes. Each day stands alone: overtime never makes up for it.
+- Overtime is displayed only. It never changes salary.
+- Deduction = (absent + unpaid leave days) x salary / 26, plus the short time deduction, never more than the salary.
 - Four paid leave days per calendar month, then unpaid. No weekly off.
 - Two approved leaves per outlet per day. Admin may override with a reason. Lock the outlet row while counting.
 - Changes to a finalized month are refused until an admin reopens it.

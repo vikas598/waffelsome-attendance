@@ -7,7 +7,6 @@ import { CARD, Notice, PageTitle } from "../components/ui";
 import DaySummary from "./DaySummary";
 import EmployeeShell from "./EmployeeShell";
 import { formatDay } from "./format";
-import MonthSummary from "./MonthSummary";
 import Loader from "../components/Loader";
 
 function Month({ current, timeZone }: { current: string; timeZone: string }) {
@@ -27,7 +26,6 @@ function Month({ current, timeZone }: { current: string; timeZone: string }) {
           month={month}
           calendar={calendar.data}
           days={days.data}
-          aside={<MonthSummary month={month} current={current} />}
           showDay={(day) => (
             <div className={`${CARD} space-y-2`}>
               <h3 className="font-bold">

@@ -23,26 +23,37 @@ Merged into `main` on 2027-01-01. Capacitor 9 wraps the built site; the same Rea
 - Done: the top bar clears the phone's status bar with 0.5rem to spare (`--top-space` in `index.css`), and the status bar icons are always dark, because the app is light even when the phone is in dark mode. Checked on the owner's phone. The website's spacing is unchanged where there is no such inset.
 - Seen on the owner's phone: a photo check-in went through, and the sign-in survived closing and reopening the app.
 - Done: the Wafflesome icon (the name with its heart, without the tagline, on white, with a one-colour version for tinted icons) and splash screen (the round waffle mark on cream), and no dark flash on phones in dark mode. The splash was checked on the emulator in dark mode. Both are installed on the owner's phone, and the owner chose this icon after trying it there.
+- Done: "What was missed?" on the Fix page opens as a list under its box (`components/Dropdown.tsx`), because Android shows a plain select as a pop-up. The Back button closes it. Checked in a browser at phone size. Admin pages still use plain selects.
 - Then: the outlet map in the app, signing and release notes.
 - Ask the owner: SRS section 8.2 lists a native app as out of scope. It has not been edited.
 
 ## Face check, stages 3 and 4 (2027-01-02)
 Same branch, `face-check`. Not merged, pushed or deployed.
-- Done: migration `0007`, comparison at check-in (`services/face_checks.py`, `services/face_match.py`), two more tries, alerts, and the admin's side by side photos with Same person / Different person and a Face check filter in Attendance.
+- Done: migration `0008`, comparison at check-in (`services/face_checks.py`, `services/face_match.py`), two more tries, alerts, and the admin's side by side photos with Same person / Different person and a Face check filter in Attendance.
 - It is off until `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` are set, and then on for everyone. Stage 5 adds the switch per outlet and the record-only trial, so do not set the keys on the live service before that.
-- All 396 backend tests pass (all 35 files), 25 of them new. Both builds pass.
+- Took in `main` (short time deduction) on 2027-01-02 and renumbered these migrations to follow its `0006`. All 403 backend tests pass together and both builds pass. Screens were not opened again after this. The check-in time now affects pay, so the 10-minute rule for retakes does too.
+- Before taking in `main`: all 396 backend tests pass (all 35 files), 25 of them new. Both builds pass.
 - Checked in a browser with the real backend on a temporary database and a stand-in for Amazon: two refusals with advice, the third accepted, the alert, both photos, the decision. Phone and computer width.
 - Not tried: the real Amazon service, real faces, and reading a face photo back from Cloudinary.
-- Migrations `0006` and `0007` must be applied to `trial` before the backend deploy, or check-in itself fails.
+- Migrations `0007` and `0008` must be applied to `trial` before the backend deploy, or check-in itself fails.
 - Next: stage 5. Before real photos go to Amazon: docs/DEPLOYMENT.md part 6, and a legal read of the notice.
 
 ## Face check, stages 1 and 2 (2027-01-01)
-On branch `face-check`, not merged, pushed or deployed. The owner approved the plan: Amazon Rekognition (`boto3`), two more tries, then accept and alert. 
-- Done: migration `0006` (`face_photos`), notice, live selfie and waiting state at Profile > Face photo (`employee/FacePhotoPage.tsx`), admin approval at People and places > Face photos (`admin/FacePhotosPage.tsx`), alerts, audit entries, and deletion on refusal, replacement and deactivation. The scheduled job retries a deletion that failed.
-- Migration `0006` has been applied only to temporary test databases. Apply it to `trial` before the backend deploy, or employee deactivation, the job and these screens fail. The old backend works with it in place.
+On branch `face-check`, not merged, pushed or deployed. The owner approved the plan: Amazon Rekognition (`boto3`), two more tries, then accept and alert.
+- Done: migration `0007` (`face_photos`), notice, live selfie and waiting state at Profile > Face photo (`employee/FacePhotoPage.tsx`), admin approval at People and places > Face photos (`admin/FacePhotosPage.tsx`), alerts, audit entries, and deletion on refusal, replacement and deactivation. The scheduled job retries a deletion that failed.
+- Migration `0007` has been applied only to temporary test databases. Apply it to `trial` before the backend deploy, or employee deactivation, the job and these screens fail. The old backend works with it in place.
 - All 369 backend tests pass (all 34 files), 20 of them new. Both builds pass.
 - Checked in a browser with the real backend on a temporary database, since dropped, with a stand-in camera and photo store: agree, take, send, approve, ask again, the alert, the old photo gone. Phone width for the employee, computer width for the admin.
 - Not tried: a real phone's camera, and a real upload to Cloudinary's `wafflesome/face` folder.
+
+## Short time deduction and Salary page (2027-01-02)
+On branch `short-time-pay`, not merged or deployed. Short days now cost their missed share of a day's pay (`services/payroll.py`), and employees have a Salary page. Admin Payroll and the CSV show the short time deduction apart. The Google Sheet is unchanged: its deduction column is the total.
+- Migration `0006` adds `monthly_summaries.short_deduction`. Apply it before deploying the backend: to the `trial` database first, and to the main one before it is used. The `face-check` branch's migrations follow it, as `0007` and `0008`.
+- Before deploying: finalize any past month that should keep the old rule. Phones with an older app keep the old wording until updated.
+- All 356 backend tests pass. Checked in a browser with made-up figures: the Salary page at phone width, a finalized month, a month not employed, History and admin Payroll. Not tried on a real phone.
+
+## Dashboard without staff days (2027-01-01)
+The project owner found the "Staff days" waffle confusing, so it is gone from the admin Dashboard. Live. The same waffle for one person is unchanged on the Leave page. No backend file changed, so backend tests were not run.
 
 ## Any outlet, if an admin allows it (2027-01-01)
 Merged into `main` and deployed on 2027-01-01. An admin turns on "Can check in and out at any outlet" on an employee's page; it is off for everyone at first.
