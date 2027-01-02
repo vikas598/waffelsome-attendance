@@ -7,7 +7,7 @@ import { useAction } from "../components/hooks";
 import MonthNav from "../components/MonthNav";
 import { Button, CARD, Field, Notice, PageTitle } from "../components/ui";
 import { useMonthly } from "../components/useMonthly";
-import { formatDay, formatMoney, monthName } from "../employee/format";
+import { formatDay, formatDuration, formatMoney, monthName } from "../employee/format";
 import Loader from "../components/Loader";
 import PayChart from "./PayChart";
 
@@ -151,7 +151,9 @@ export default function PayrollPage() {
                       "Salary for the month",
                       "Absent",
                       "Unpaid leave",
-                      "Deduction",
+                      "Short time",
+                      "Short time deduction",
+                      "Total deduction",
                       data.finalized ? "Pay" : "Estimated pay",
                     ].map((heading) => (
                       <th key={heading} className={`${CELL} whitespace-normal!`}>
@@ -172,6 +174,8 @@ export default function PayrollPage() {
                       <td className={CELL}>{formatMoney(row.salary_earned)}</td>
                       <td className={CELL}>{row.absent_days}</td>
                       <td className={CELL}>{row.unpaid_leave_days}</td>
+                      <td className={CELL}>{formatDuration(row.short_minutes)}</td>
+                      <td className={CELL}>{formatMoney(row.short_deduction)}</td>
                       <td className={CELL}>{formatMoney(row.deduction)}</td>
                       <td className={`${CELL} font-semibold`}>{formatMoney(row.payable)}</td>
                     </tr>

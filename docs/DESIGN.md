@@ -110,7 +110,7 @@ Rules that two people could break at the same moment are enforced by the databas
 | Two on leave per outlet per day | Lock the outlet row, count `leave_days`, then insert. A third needs `override_reason` | Row lock and service |
 | Paid or unpaid leave | The first 4 approved days in a calendar month are paid. Recalculated when leave is approved or cancelled | Service |
 | No overlapping leave or assignments | Exclusion constraints on date ranges | Database |
-| Salary estimate | Salary earned is each employed day's salary ÷ days in the month. Deduction is each absent or unpaid day's salary ÷ 26, at most the salary earned. Payable is the difference | Service; the database keeps the deduction in range and computes payable |
+| Salary estimate | Salary earned is each employed day's salary ÷ days in the month. Deduction is each absent or unpaid day's salary ÷ 26, plus each short day's salary ÷ 26 × minutes short ÷ its shift minutes, at most the salary earned. `short_deduction` is the short time part. Payable is the difference | Service; the database keeps the deduction in range and computes payable |
 | Finalized month | Leave and missed entry requests for it, and joining or last working dates that reach into it, are refused until an admin reopens it with a reason | Settings row lock and service |
 | Photos and GPS | Photo deleted and coordinates cleared after 45 days | Job |
 | Audit log | Updates and deletes are refused | Database trigger |
@@ -141,7 +141,7 @@ All paths start with `/api/v1`. Employee routes take the employee from the token
 | POST | `/me/attendance/check-out` | Latitude, longitude, accuracy |
 | GET | `/me/attendance?month=2026-12` | Daily history with colours |
 | GET | `/me/attendance/calendar?month=2026-12` | The month's paid leave, unpaid leave and absent dates, and today's date |
-| GET | `/me/summary?month=2026-12` | Hours, leave, absences, estimated deduction |
+| GET | `/me/summary?month=2026-12` | Hours, leave, absences, estimated deduction and its short time part |
 | GET, POST | `/me/corrections` | List or submit missed check-in and checkout requests |
 | GET, POST | `/me/leaves` | List or submit leave requests |
 | GET | `/me/leaves/preview?start=&end=` | Paid and unpaid split before submitting |

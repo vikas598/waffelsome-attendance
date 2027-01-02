@@ -58,6 +58,19 @@ def test_an_employee_sees_their_own_month(client: TestClient, db: Session, staff
     assert get(client, staff.headers, "/me/summary")["month"] == "2026-03-01"
 
 
+def test_short_time_is_shown_apart_from_the_total_deduction(
+    client: TestClient, db: Session, staff: Staff
+) -> None:
+    work(db, staff, days(1, 26))
+    work(db, staff, days(27, 27), hours=4)
+
+    mine = get(client, staff.headers, f"/me/summary?month={FEBRUARY}")["figures"]
+    (theirs,) = get(client, staff.admin, f"/admin/payroll?month={FEBRUARY}")["rows"]
+
+    assert (mine["short_deduction"], mine["deduction"]) == (288.46, 865.38)
+    assert theirs == mine
+
+
 def test_a_later_or_malformed_month_is_refused(client: TestClient, staff: Staff) -> None:
     for month in ("2026-04", "2026-13", "March", "0000-01"):
         response = client.get(f"/api/v1/me/summary?month={month}", headers=staff.headers)
@@ -215,4 +228,9 @@ def test_the_csv_shows_names_as_text(client: TestClient, db: Session, staff: Sta
     (row,) = csv.DictReader(io.StringIO(response.text.removeprefix("\ufeff")))
     assert row["Employee"] == "'=HYPERLINK(1)"
     assert (row["Figures"], row["Worked hours"], row["Net hours"]) == ("Estimate", "182.00", "-26.00")
-    assert (row["Deduction"], row["Estimated payable"]) == ("1153.85", "13846.15")
+    # 2 absent days, and an hour short on 26 days.
+    assert (row["Short time deduction"], row["Deduction"], row["Estimated payable"]) == (
+        "1875.00",
+        "3028.85",
+        "11971.15",
+    )

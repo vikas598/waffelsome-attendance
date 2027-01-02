@@ -73,7 +73,7 @@
 5. **Checkout** needs the location only. There is one check-in and one checkout per attendance day, which runs from 5 AM to 5 AM India time.
 6. A session still open after 14 hours becomes *incomplete*. It counts no hours, is not an absence, and does not block the next check-in.
 7. Leave: four paid days a month, then unpaid. Approving more than two people on leave at an outlet needs a reason.
-8. **Estimated pay** is the salary for the days employed, less salary ÷ 26 for each absent or unpaid leave day, never below zero. Overtime and short time are shown but never change pay.
+8. **Estimated pay** is the salary for the days employed, less salary ÷ 26 for each absent or unpaid leave day and the missed share of each short day, never below zero. Overtime is shown but never changes pay.
 9. Once a month ends, the admin finalizes it. Changes are then refused until it is reopened, and both versions are kept.
 10. After each change the Google Sheet is updated; the scheduled job retries anything that failed.
 

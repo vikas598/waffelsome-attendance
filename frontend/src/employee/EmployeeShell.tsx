@@ -17,6 +17,7 @@ export default function EmployeeShell({ children }: { children: ReactNode }) {
       items: [
         { to: "/", label: "Today", icon: "home", end: true },
         { to: "/history", label: "History", icon: "calendar" },
+        { to: "/salary", label: "Salary", icon: "wallet" },
         { to: "/leave", label: "Leave", icon: "leave" },
         { to: "/fix", label: "Fix", icon: "fix" },
         { to: "/alerts", label: "Alerts", icon: "bell", count: unread },

@@ -27,8 +27,14 @@ Merged into `main` on 2027-01-01. Capacitor 9 wraps the built site; the same Rea
 - Then: the outlet map in the app, signing and release notes.
 - Ask the owner: SRS section 8.2 lists a native app as out of scope. It has not been edited.
 
+## Short time deduction and Salary page (2027-01-02)
+On branch `short-time-pay`, not merged or deployed. Short days now cost their missed share of a day's pay (`services/payroll.py`), and employees have a Salary page. Admin Payroll and the CSV show the short time deduction apart. The Google Sheet is unchanged: its deduction column is the total.
+- Migration `0006` adds `monthly_summaries.short_deduction`. Apply it before deploying the backend: to the `trial` database first, and to the main one before it is used. The `face-check` branch also has a migration numbered `0006`; whichever merges second must be renumbered to follow the other.
+- Before deploying: finalize any past month that should keep the old rule. Phones with an older app keep the old wording until updated.
+- All 356 backend tests pass. Checked in a browser with made-up figures: the Salary page at phone width, a finalized month, a month not employed, History and admin Payroll. Not tried on a real phone.
+
 ## Dashboard without staff days (2027-01-01)
-The project owner found the "Staff days" waffle confusing, so it is gone from the admin Dashboard. On branch `fix-dropdown`, not merged or deployed. The same waffle for one person is unchanged. No backend file changed, so backend tests were not run.
+The project owner found the "Staff days" waffle confusing, so it is gone from the admin Dashboard. Live. The same waffle for one person is unchanged on the Leave page. No backend file changed, so backend tests were not run.
 
 ## Any outlet, if an admin allows it (2027-01-01)
 Merged into `main` and deployed on 2027-01-01. An admin turns on "Can check in and out at any outlet" on an employee's page; it is off for everyone at first.

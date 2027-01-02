@@ -12,6 +12,7 @@ import FixPage from "./employee/FixPage";
 import HistoryPage from "./employee/HistoryPage";
 import EmployeeHomePage from "./employee/HomePage";
 import LeavePage from "./employee/LeavePage";
+import SalaryPage from "./employee/SalaryPage";
 
 export default function App() {
   return (
@@ -33,6 +34,14 @@ export default function App() {
           element={
             <RequireUser role="employee">
               <HistoryPage />
+            </RequireUser>
+          }
+        />
+        <Route
+          path="/salary"
+          element={
+            <RequireUser role="employee">
+              <SalaryPage />
             </RequireUser>
           }
         />

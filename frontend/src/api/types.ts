@@ -237,7 +237,9 @@ export type EmployeeMonth = {
   net_minutes: number;
   monthly_salary: number;
   salary_earned: number;
+  /** Everything deducted. `short_deduction` is the part of it for short time. */
   deduction: number;
+  short_deduction: number;
   payable: number;
   payroll_divisor: number;
 };

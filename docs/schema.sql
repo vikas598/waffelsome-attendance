@@ -233,10 +233,13 @@ CREATE TABLE monthly_summaries (
     required_minutes   INTEGER       NOT NULL,  -- shift time of the completed days
     deduction          NUMERIC(10,2) NOT NULL,
     payable            NUMERIC(10,2) GENERATED ALWAYS AS (salary_earned - deduction) STORED,
+    short_deduction    NUMERIC(10,2) NOT NULL DEFAULT 0,  -- the part of deduction for short time
     UNIQUE (employee_id, month, version),
     CHECK (reopened_at IS NULL OR (reopened_by IS NOT NULL AND reopen_reason IS NOT NULL)),
     CONSTRAINT monthly_summaries_deduction_check
-        CHECK (deduction >= 0 AND deduction <= salary_earned)
+        CHECK (deduction >= 0 AND deduction <= salary_earned),
+    CONSTRAINT monthly_summaries_short_deduction_check
+        CHECK (short_deduction >= 0 AND short_deduction <= deduction)
 );
 CREATE UNIQUE INDEX uq_one_final_summary ON monthly_summaries (employee_id, month) WHERE reopened_at IS NULL;
 

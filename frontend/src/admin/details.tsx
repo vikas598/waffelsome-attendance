@@ -102,7 +102,9 @@ export function PayCard({ person }: { person: EmployeeMonth }) {
         <Figure label="Salary for the month">{formatMoney(person.salary_earned)}</Figure>
         <Figure label="Absent">{person.absent_days}</Figure>
         <Figure label="Unpaid leave">{person.unpaid_leave_days}</Figure>
-        <Figure label="Deducted">{formatMoney(person.deduction)}</Figure>
+        <Figure label="Short time">{formatDuration(person.short_minutes)}</Figure>
+        <Figure label="Deducted for short time">{formatMoney(person.short_deduction)}</Figure>
+        <Figure label="Deducted in total">{formatMoney(person.deduction)}</Figure>
         <Figure label="Pay">{formatMoney(person.payable)}</Figure>
       </dl>
       <Link to={`/admin/employees/${person.employee_id}`} className={LINK}>

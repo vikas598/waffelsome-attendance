@@ -31,6 +31,7 @@ class EmployeeMonth(BaseModel):
     monthly_salary: float
     salary_earned: float
     deduction: float
+    short_deduction: float
     payable: float
     payroll_divisor: int
 
