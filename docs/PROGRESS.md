@@ -28,7 +28,7 @@ Merged into `main` on 2027-01-01. Capacitor 9 wraps the built site; the same Rea
 - Ask the owner: SRS section 8.2 lists a native app as out of scope. It has not been edited.
 
 ## Employees list and employee page (2027-01-02)
-Frontend only, not deployed. It goes live with face checking, so do that section's database update first.
+Frontend only. Deployed on 2027-01-02 (`6b1acdc`): the live website matches the local build.
 - The Employees page opens on Active, then Pending, Suspended, Deactivated and Rejected.
 - On an employee's page, the underlined links are now buttons with icons (`Actions` in `EmployeeDetailPage.tsx`). Each opens its form below, one at a time per card.
 - Checked in a browser at phone and computer width with made-up data. Backend tests not run, as no backend code changed.
