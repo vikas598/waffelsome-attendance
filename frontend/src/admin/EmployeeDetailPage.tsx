@@ -1,9 +1,10 @@
-import { useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
 
 import { api } from "../api/client";
 import type { EmployeeDetail, Outlet, ShiftPolicy } from "../api/types";
 import { useAction, useLoad } from "../components/hooks";
+import Icon, { type IconName } from "../components/icons";
 import { PASSWORD_HINT } from "../components/RegisterPage";
 import {
   Button,
@@ -67,9 +68,9 @@ export default function EmployeeDetailPage() {
       )}
       <div className={SPLIT}>
         <div className={COLUMN}>
-          <section className={`${CARD} flex items-start gap-3`}>
+          <section className={`${CARD} flex flex-wrap items-start gap-3`}>
             <Avatar name={data.full_name} src={data.photo_url} size="size-24 text-2xl" />
-            <div className="min-w-0 space-y-2">
+            <div className="min-w-0 flex-1 space-y-2">
               <p>
                 <StatusText status={data.status} />
                 <span className="ml-3">
@@ -81,18 +82,18 @@ export default function EmployeeDetailPage() {
                   Joined {data.joining_date}.{data.left_on && ` Left ${data.left_on}.`}
                 </p>
               )}
-              {data.employee_code && (
-                <p>
-                  <Link
-                    to={`/admin/attendance?employee_id=${data.id}`}
-                    className="font-semibold underline"
-                  >
-                    Attendance calendar
-                  </Link>
-                </p>
-              )}
               {data.status === "rejected" && <p>This registration was rejected.</p>}
             </div>
+            {data.employee_code && (
+              <Link
+                to={`/admin/attendance?employee_id=${data.id}`}
+                className={`${ACTION} w-full border-line bg-white hover:bg-tint`}
+              >
+                <Icon name="attendance" className="size-5 shrink-0 text-brand" />
+                <span className="flex-1">Attendance calendar</span>
+                <Icon name="down" className="size-4 shrink-0 -rotate-90 text-muted" />
+              </Link>
+            )}
           </section>
           {current && (
             <>
@@ -125,13 +126,50 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-/** A form that stays folded away until it is needed. */
-function Fold({ summary, children }: { summary: string; children: ReactNode }) {
+const ACTION =
+  "press flex min-h-12 items-center gap-3 rounded-md border px-4 py-2 text-left font-semibold";
+
+type Choice = { label: string; icon: IconName; form: ReactNode };
+
+/** Buttons for what can be changed. Each opens its form below, one at a time. */
+function Actions({ choices }: { choices: Choice[] }) {
+  const [open, setOpen] = useState("");
+  const panel = useId();
+  const chosen = choices.find((choice) => choice.label === open);
+
   return (
-    <details>
-      <summary className="min-h-11 cursor-pointer py-2 font-semibold underline">{summary}</summary>
-      <div className="space-y-3 py-2">{children}</div>
-    </details>
+    <div className="space-y-3">
+      <div className="grid gap-2 sm:grid-cols-[repeat(auto-fit,minmax(13rem,1fr))]">
+        {choices.map(({ label, icon }) => (
+          <button
+            key={label}
+            type="button"
+            aria-expanded={label === open}
+            aria-controls={label === open ? panel : undefined}
+            onClick={() => setOpen(label === open ? "" : label)}
+            className={`${ACTION} ${
+              label === open ? "border-brand bg-tint" : "border-line bg-white hover:bg-tint"
+            }`}
+          >
+            <Icon name={icon} className="size-5 shrink-0 text-brand" />
+            <span className="flex-1">{label}</span>
+            <Icon
+              name="down"
+              className={`size-4 shrink-0 text-muted ${label === open ? "rotate-180" : ""}`}
+            />
+          </button>
+        ))}
+      </div>
+      {chosen && (
+        <section
+          id={panel}
+          aria-label={chosen.label}
+          className="space-y-3 rounded-md border border-line bg-cream p-4"
+        >
+          {chosen.form}
+        </section>
+      )}
+    </div>
   );
 }
 
@@ -317,70 +355,82 @@ function OutletSection({ employee, outlets, change }: Props) {
         </p>
         <Notice error={anywhere.error} done={anywhere.done} />
       </div>
-      <Fold summary="Transfer to another outlet">
-        <form
-          className="space-y-3"
-          onSubmit={transfer.submit(
-            () => change(`${base}/transfer`, { outlet_id: Number(to), start_date: from }),
-            "Transfer saved.",
-          )}
-        >
-          <Select label="New home outlet" required value={to} onChange={(e) => setTo(e.target.value)}>
-            <OutletOptions outlets={outlets} />
-          </Select>
-          <Field
-            label="From date"
-            type="date"
-            required
-            min={employee.today}
-            value={from}
-            onChange={(e) => setFrom(e.target.value)}
-          />
-          <p className="text-sm">This replaces any transfer planned from that date on.</p>
-          <Notice error={transfer.error} done={transfer.done} />
-          <Button type="submit" disabled={transfer.busy}>
-            Transfer
-          </Button>
-        </form>
-      </Fold>
-      <Fold summary="Add temporary cover">
-        <form
-          className="space-y-3"
-          onSubmit={cover.submit(
-            () =>
-              change(`${base}/temporary-assignments`, {
-                outlet_id: Number(at),
-                start_date: start,
-                end_date: end,
-              }),
-            "Cover saved.",
-          )}
-        >
-          <Select label="Cover at" required value={at} onChange={(e) => setAt(e.target.value)}>
-            <OutletOptions outlets={outlets} />
-          </Select>
-          <Field
-            label="First day"
-            type="date"
-            required
-            min={employee.today}
-            value={start}
-            onChange={(e) => setStart(e.target.value)}
-          />
-          <Field
-            label="Last day"
-            type="date"
-            required
-            min={start}
-            value={end}
-            onChange={(e) => setEnd(e.target.value)}
-          />
-          <Notice error={cover.error} done={cover.done} />
-          <Button type="submit" disabled={cover.busy}>
-            Add cover
-          </Button>
-        </form>
-      </Fold>
+      <Actions
+        choices={[
+          {
+            label: "Transfer to another outlet",
+            icon: "swap",
+            form: (
+              <form
+                className="space-y-3"
+                onSubmit={transfer.submit(
+                  () => change(`${base}/transfer`, { outlet_id: Number(to), start_date: from }),
+                  "Transfer saved.",
+                )}
+              >
+                <Select label="New home outlet" required value={to} onChange={(e) => setTo(e.target.value)}>
+                  <OutletOptions outlets={outlets} />
+                </Select>
+                <Field
+                  label="From date"
+                  type="date"
+                  required
+                  min={employee.today}
+                  value={from}
+                  onChange={(e) => setFrom(e.target.value)}
+                />
+                <p className="text-sm">This replaces any transfer planned from that date on.</p>
+                <Notice error={transfer.error} done={transfer.done} />
+                <Button type="submit" disabled={transfer.busy}>
+                  Transfer
+                </Button>
+              </form>
+            ),
+          },
+          {
+            label: "Add temporary cover",
+            icon: "calendar",
+            form: (
+              <form
+                className="space-y-3"
+                onSubmit={cover.submit(
+                  () =>
+                    change(`${base}/temporary-assignments`, {
+                      outlet_id: Number(at),
+                      start_date: start,
+                      end_date: end,
+                    }),
+                  "Cover saved.",
+                )}
+              >
+                <Select label="Cover at" required value={at} onChange={(e) => setAt(e.target.value)}>
+                  <OutletOptions outlets={outlets} />
+                </Select>
+                <Field
+                  label="First day"
+                  type="date"
+                  required
+                  min={employee.today}
+                  value={start}
+                  onChange={(e) => setStart(e.target.value)}
+                />
+                <Field
+                  label="Last day"
+                  type="date"
+                  required
+                  min={start}
+                  value={end}
+                  onChange={(e) => setEnd(e.target.value)}
+                />
+                <Notice error={cover.error} done={cover.done} />
+                <Button type="submit" disabled={cover.busy}>
+                  Add cover
+                </Button>
+              </form>
+            ),
+          },
+        ]}
+      />
     </Section>
   );
 }
@@ -405,34 +455,42 @@ function ShiftSection({ employee, shifts, change }: Props) {
         </ul>
       )}
       <Notice error={action.error} done={action.done} />
-      <Fold summary="Change shift">
-        <form
-          className="space-y-3"
-          onSubmit={action.submit(
-            () =>
-              change(`/admin/employees/${employee.id}/shift-policy`, {
-                shift_policy_id: shift ? Number(shift) : null,
-                start_date: from,
-              }),
-            "Shift saved.",
-          )}
-        >
-          <Select label="Shift" value={shift} onChange={(e) => setShift(e.target.value)}>
-            <ShiftOptions shifts={shifts} blank="Use the outlet's or default shift" />
-          </Select>
-          <Field
-            label="From date"
-            type="date"
-            required
-            min={employee.today}
-            value={from}
-            onChange={(e) => setFrom(e.target.value)}
-          />
-          <Button type="submit" disabled={action.busy}>
-            Save shift
-          </Button>
-        </form>
-      </Fold>
+      <Actions
+        choices={[
+          {
+            label: "Change shift",
+            icon: "clock",
+            form: (
+              <form
+                className="space-y-3"
+                onSubmit={action.submit(
+                  () =>
+                    change(`/admin/employees/${employee.id}/shift-policy`, {
+                      shift_policy_id: shift ? Number(shift) : null,
+                      start_date: from,
+                    }),
+                  "Shift saved.",
+                )}
+              >
+                <Select label="Shift" value={shift} onChange={(e) => setShift(e.target.value)}>
+                  <ShiftOptions shifts={shifts} blank="Use the outlet's or default shift" />
+                </Select>
+                <Field
+                  label="From date"
+                  type="date"
+                  required
+                  min={employee.today}
+                  value={from}
+                  onChange={(e) => setFrom(e.target.value)}
+                />
+                <Button type="submit" disabled={action.busy}>
+                  Save shift
+                </Button>
+              </form>
+            ),
+          },
+        ]}
+      />
     </Section>
   );
 }
@@ -454,48 +512,56 @@ function SalarySection({ employee, change }: Props) {
         ))}
       </ul>
       <Notice error={action.error} done={action.done} />
-      <Fold summary="Change salary">
-        <form
-          className="space-y-3"
-          onSubmit={action.submit(
-            () =>
-              change(`/admin/employees/${employee.id}/salary`, {
-                monthly_amount: amount,
-                effective_from: from,
-                reason,
-              }),
-            "Salary saved.",
-          )}
-        >
-          <Field
-            label="Monthly salary in rupees"
-            type="number"
-            min={0}
-            step="0.01"
-            required
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-          />
-          <Field
-            label="From date"
-            type="date"
-            required
-            min={employee.today}
-            value={from}
-            onChange={(e) => setFrom(e.target.value)}
-          />
-          <Field
-            label="Reason"
-            required
-            maxLength={500}
-            value={reason}
-            onChange={(e) => setReason(e.target.value)}
-          />
-          <Button type="submit" disabled={action.busy}>
-            Save salary
-          </Button>
-        </form>
-      </Fold>
+      <Actions
+        choices={[
+          {
+            label: "Change salary",
+            icon: "wallet",
+            form: (
+              <form
+                className="space-y-3"
+                onSubmit={action.submit(
+                  () =>
+                    change(`/admin/employees/${employee.id}/salary`, {
+                      monthly_amount: amount,
+                      effective_from: from,
+                      reason,
+                    }),
+                  "Salary saved.",
+                )}
+              >
+                <Field
+                  label="Monthly salary in rupees"
+                  type="number"
+                  min={0}
+                  step="0.01"
+                  required
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value)}
+                />
+                <Field
+                  label="From date"
+                  type="date"
+                  required
+                  min={employee.today}
+                  value={from}
+                  onChange={(e) => setFrom(e.target.value)}
+                />
+                <Field
+                  label="Reason"
+                  required
+                  maxLength={500}
+                  value={reason}
+                  onChange={(e) => setReason(e.target.value)}
+                />
+                <Button type="submit" disabled={action.busy}>
+                  Save salary
+                </Button>
+              </form>
+            ),
+          },
+        ]}
+      />
     </Section>
   );
 }
@@ -510,52 +576,64 @@ function AccountSection({ employee, change }: Props) {
 
   return (
     <Section title="Account">
-      <Fold summary="Edit name or phone">
-        <form
-          className="space-y-3"
-          onSubmit={details.submit(
-            () => change(base, { full_name: name, phone }, "PATCH"),
-            "Details saved.",
-          )}
-        >
-          <Field label="Full name" required value={name} onChange={(e) => setName(e.target.value)} />
-          <Field
-            label="Phone number"
-            type="tel"
-            required
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-          />
-          <Notice error={details.error} done={details.done} />
-          <Button type="submit" disabled={details.busy}>
-            Save details
-          </Button>
-        </form>
-      </Fold>
-      <Fold summary="Reset password">
-        <form
-          className="space-y-3"
-          onSubmit={password.submit(async () => {
-            await change(`${base}/reset-password`, { temporary_password: temporary });
-            setTemporary("");
-          }, "Password reset. Tell the employee the temporary password.")}
-        >
-          <Field
-            label="Temporary password"
-            autoComplete="off"
-            required
-            minLength={8}
-            maxLength={128}
-            hint={`${PASSWORD_HINT} They must change it at next sign-in.`}
-            value={temporary}
-            onChange={(e) => setTemporary(e.target.value)}
-          />
-          <Notice error={password.error} done={password.done} />
-          <Button type="submit" disabled={password.busy}>
-            Reset password
-          </Button>
-        </form>
-      </Fold>
+      <Actions
+        choices={[
+          {
+            label: "Edit name or phone",
+            icon: "fix",
+            form: (
+              <form
+                className="space-y-3"
+                onSubmit={details.submit(
+                  () => change(base, { full_name: name, phone }, "PATCH"),
+                  "Details saved.",
+                )}
+              >
+                <Field label="Full name" required value={name} onChange={(e) => setName(e.target.value)} />
+                <Field
+                  label="Phone number"
+                  type="tel"
+                  required
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                />
+                <Notice error={details.error} done={details.done} />
+                <Button type="submit" disabled={details.busy}>
+                  Save details
+                </Button>
+              </form>
+            ),
+          },
+          {
+            label: "Reset password",
+            icon: "key",
+            form: (
+              <form
+                className="space-y-3"
+                onSubmit={password.submit(async () => {
+                  await change(`${base}/reset-password`, { temporary_password: temporary });
+                  setTemporary("");
+                }, "Password reset. Tell the employee the temporary password.")}
+              >
+                <Field
+                  label="Temporary password"
+                  autoComplete="off"
+                  required
+                  minLength={8}
+                  maxLength={128}
+                  hint={`${PASSWORD_HINT} They must change it at next sign-in.`}
+                  value={temporary}
+                  onChange={(e) => setTemporary(e.target.value)}
+                />
+                <Notice error={password.error} done={password.done} />
+                <Button type="submit" disabled={password.busy}>
+                  Reset password
+                </Button>
+              </form>
+            ),
+          },
+        ]}
+      />
     </Section>
   );
 }

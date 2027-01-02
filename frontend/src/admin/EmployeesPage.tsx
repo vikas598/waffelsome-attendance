@@ -15,7 +15,7 @@ import {
 import Loader from "../components/Loader";
 import { MonthPeek, PersonCard } from "./details";
 
-const STATUSES: Status[] = ["pending", "active", "suspended", "deactivated", "rejected"];
+const STATUSES: Status[] = ["active", "pending", "suspended", "deactivated", "rejected"];
 
 export default function EmployeesPage() {
   const { data: employees, error } = useLoad<EmployeeItem[]>("/admin/employees");
@@ -23,7 +23,7 @@ export default function EmployeesPage() {
   // Without a month, the server answers for the current one.
   const month = useLoad<Performance>("/admin/performance");
   const figures = (id: number) => month.data?.rows.find((row) => row.employee_id === id);
-  const selected = (search.get("status") as Status | null) ?? "pending";
+  const selected = (search.get("status") as Status | null) ?? "active";
   const shown = employees?.filter((employee) => employee.status === selected);
 
   return (

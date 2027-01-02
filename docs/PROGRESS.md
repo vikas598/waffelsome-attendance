@@ -27,6 +27,12 @@ Merged into `main` on 2027-01-01. Capacitor 9 wraps the built site; the same Rea
 - Then: the outlet map in the app, signing and release notes.
 - Ask the owner: SRS section 8.2 lists a native app as out of scope. It has not been edited.
 
+## Employees list and employee page (2027-01-02)
+Frontend only, not pushed or deployed.
+- The Employees page opens on Active, then Pending, Suspended, Deactivated and Rejected.
+- On an employee's page, the underlined links are now buttons with icons (`Actions` in `EmployeeDetailPage.tsx`). Each opens its form below, one at a time per card.
+- Checked in a browser at phone and computer width with made-up data. Backend tests not run, as no backend code changed.
+
 ## Alerts that open their page, and a full-screen check-in camera (2027-01-02)
 Deployed on 2027-01-02: the live website matches the local build, and the owner reported both services live. No migration. Alerts have not been tried on the live site yet.
 - Tapping an alert opens what it is about (`alertPage` in `components/alerts.ts`), marks the request on Requests, Leave or Fix for a moment, and takes the alert off the list. A new kind of alert needs a line in `alertPage`, or tapping it only clears it: the `face-check` branch adds some.
