@@ -130,7 +130,7 @@ To turn it off everywhere, clear either key. Check-in goes on without it.
 3. In Render, choose **Manual Deploy** on each service that changed.
 
 ## Before staff use it
-1. On `wafflesome-api`, change the instance type from free to the smallest paid one (about $7 a month), so it no longer sleeps.
+1. Put `wafflesome-api` on the smallest paid instance type (about $7 a month), so it no longer sleeps. `render.yaml` sets this with `plan: starter`; keep it there, or a Blueprint sync undoes a change made in the dashboard.
 2. Change `DATABASE_URL` to the **main** database's pooled link.
 3. In the same edit, replace `JWT_SECRET` with a new one. Without this, a sign-in made on `trial` could open a different person's account on the main database, because both number their users from 1.
    ```powershell

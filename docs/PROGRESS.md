@@ -27,6 +27,9 @@ Merged into `main` on 2027-01-01. Capacitor 9 wraps the built site; the same Rea
 - Then: the outlet map in the app, signing and release notes.
 - Ask the owner: SRS section 8.2 lists a native app as out of scope. It has not been edited.
 
+## Paid backend plan (2027-01-02)
+`render.yaml` now has `plan: starter` for `wafflesome-api`, as the owner is moving it to the $7 plan. The static site stays free. Once on `main`, Blueprint Auto Sync applies it. Not yet confirmed: the plan shown in Render. The backend still uses the `trial` database; the other steps under "Before staff use it" in docs/DEPLOYMENT.md are still to do.
+
 ## Employees list and employee page (2027-01-02)
 Frontend only. Deployed on 2027-01-02 (`6b1acdc`): the live website matches the local build.
 - The Employees page opens on Active, then Pending, Suspended, Deactivated and Rejected.
