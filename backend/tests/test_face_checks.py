@@ -102,6 +102,37 @@ def test_a_match_is_recorded(
     assert alerts(db) == []
 
 
+@pytest.mark.parametrize(
+    ("mode", "answer", "told"),
+    [("on", SAME, True), ("record", SAME, False), ("off", SAME, False), ("on", None, False)],
+)
+def test_the_employee_is_told_of_a_match_only_where_the_check_is_on(
+    client: TestClient, staff: Staff, face_id: int, mode: str, answer: Comparison | None, told: bool
+) -> None:
+    url = f"/api/v1/admin/outlets/{staff.outlet_id}"
+    client.patch(url, headers=staff.admin, json={"face_check": mode})
+    use(answer)
+
+    response = check_in(client, staff)
+
+    assert response.status_code == 201, response.text
+    assert response.json().get("face_matched", False) is told
+    # Otherwise nothing is said about faces at all.
+    assert ("face" in response.text) is told
+
+
+def test_a_check_in_accepted_without_a_match_does_not_claim_one(
+    client: TestClient, staff: Staff, face_id: int
+) -> None:
+    use(OTHER)
+    for _ in range(2):
+        assert check_in(client, staff).status_code == 422
+
+    accepted = check_in(client, staff)
+    assert accepted.status_code == 201, accepted.text
+    assert "face" not in accepted.text
+
+
 def test_two_more_tries_then_it_is_accepted_and_the_admins_are_told(
     client: TestClient, db: Session, staff: Staff, face_id: int, photos: FakePhotos, at: SetTime
 ) -> None:

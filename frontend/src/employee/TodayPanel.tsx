@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import type { Today } from "../api/types";
 import { useLoad } from "../components/hooks";
@@ -12,6 +12,7 @@ import Loader from "../components/Loader";
 
 export default function TodayPanel() {
   const { data: today, error, reload } = useLoad<Today>("/me/today");
+  const [faceMatched, setFaceMatched] = useState(false);
 
   // A phone often keeps this page open overnight.
   useEffect(() => {
@@ -41,6 +42,9 @@ export default function TodayPanel() {
       </div>
       <div className="space-y-4 p-4">
         <Notice error={error} />
+        {faceMatched && today.action === "check_out" && (
+          <Notice done="Face matched. You are checked in." />
+        )}
         {session && (
           <>
             {session.attendance_date !== today.attendance_date && (
@@ -57,7 +61,14 @@ export default function TodayPanel() {
         {today.any_outlet && today.action !== "none" && (
           <p>You can {today.action === "check_in" ? "check in" : "check out"} at any outlet.</p>
         )}
-        {today.action === "check_in" && <CheckIn onDone={reload} />}
+        {today.action === "check_in" && (
+          <CheckIn
+            onDone={(matched) => {
+              setFaceMatched(matched);
+              return reload();
+            }}
+          />
+        )}
         {today.action === "check_out" && <CheckOut onDone={reload} />}
       </div>
     </section>

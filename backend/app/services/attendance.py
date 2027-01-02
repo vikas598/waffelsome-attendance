@@ -299,7 +299,8 @@ def check_in(
     accuracy_m: float,
     photo: bytes,
     mocked: bool = False,
-) -> AttendanceSession:
+) -> tuple[AttendanceSession, bool]:
+    """The new record, and whether to tell the employee that their face matched."""
     if not photo.startswith(JPEG_START) or len(photo) > MAX_PHOTO_BYTES:
         raise AppError(
             "INVALID_PHOTO", "Take the photo again with the camera. It must be under 5 MB.", 422
@@ -377,7 +378,7 @@ def check_in(
         session.rollback()
         photos.delete(photo_id)
         raise
-    return record
+    return record, mode == FaceCheckMode.ON and face.result == FaceResult.MATCHED
 
 
 def check_out(

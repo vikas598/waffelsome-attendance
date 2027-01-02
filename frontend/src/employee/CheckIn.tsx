@@ -17,7 +17,11 @@ type Step = "start" | "locating" | "camera" | "review";
  * Location, then photo, then send. A failure goes back to the start for a fresh location, except
  * a face that did not match, which only needs another photo.
  */
-export default function CheckIn({ onDone }: { onDone: () => Promise<void> }) {
+export default function CheckIn({
+  onDone,
+}: {
+  onDone: (faceMatched: boolean) => Promise<void>;
+}) {
   const [step, setStep] = useState<Step>("start");
   const [position, setPosition] = useState<Position | null>(null);
   const [readAt, setReadAt] = useState(0);
@@ -44,6 +48,7 @@ export default function CheckIn({ onDone }: { onDone: () => Promise<void> }) {
   const send = async () => {
     if (!position || !photo) return;
     let retake = false;
+    let faceMatched = false;
     const sent = await run(async () => {
       const age = Date.now() - readAt;
       // A clock set back gives a negative age, which proves nothing either.
@@ -56,12 +61,16 @@ export default function CheckIn({ onDone }: { onDone: () => Promise<void> }) {
       form.set("mocked", String(here.mocked));
       form.set("photo", photo, "check-in.jpg");
       try {
-        await api("/me/attendance/check-in", { method: "POST", body: form });
+        const answer = await api<{ face_matched?: boolean }>("/me/attendance/check-in", {
+          method: "POST",
+          body: form,
+        });
+        faceMatched = answer.face_matched === true;
       } catch (failure) {
         retake = failure instanceof ApiError && failure.code === "FACE_NOT_MATCHED";
         throw failure;
       }
-      await onDone();
+      await onDone(faceMatched);
     });
     if (!sent) setStep(retake ? "camera" : "start");
   };

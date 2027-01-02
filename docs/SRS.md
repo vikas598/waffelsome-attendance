@@ -177,7 +177,7 @@ The application is a centralized workforce system for multiple outlets. It will 
 
 6.  An admin compares the two photos and records "Same person" or "Different person". The result never changes attendance or salary by itself.
 
-7.  Each outlet has face checking off, record only, or on. It starts off. Record only compares once, keeps the result for admins and changes nothing for staff: no second try and no alert. The outlet the employee is at decides. Checkout is not checked.
+7.  Each outlet has face checking off, record only, or on. It starts off. Record only compares once, keeps the result for admins and changes nothing for staff: no second try and no alert. When it is on and the face matches, the employee is told "Face matched" after checking in. The outlet the employee is at decides. Checkout is not checked.
 
 8.  Admins see, for each outlet, how many check-ins matched, did not match or were not checked, and where they disagreed with the result. They set how alike faces must be in Settings.
 

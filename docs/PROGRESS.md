@@ -27,6 +27,13 @@ Merged into `main` on 2027-01-01. Capacitor 9 wraps the built site; the same Rea
 - Then: the outlet map in the app, signing and release notes.
 - Ask the owner: SRS section 8.2 lists a native app as out of scope. It has not been edited.
 
+## "Face matched" after check-in (2027-01-02)
+Not pushed or deployed. Needs the backend, then the website. No database update.
+- The check-in answer has `face_matched` only for a match at an outlet whose face check is On. Today then shows "Face matched. You are checked in." until the app is reopened. Record only stays unseen by staff.
+- The owner tried a real check-in on the live site and Attendance showed "Face matched", so the Amazon keys on Render work.
+- Backend tests: the full run passed 430 of 431. The one failure (Record only must say nothing about faces) was fixed, then the 14 files that check in were rerun. Neon closed the test connections once during that, which stopped six tests; they passed when run again.
+- Checked in a browser with made-up data: a match, reopening, and an answer without the new field.
+
 ## The app asks for the face photo (2027-01-02)
 Frontend only, not pushed or deployed. Until now it was only behind Profile > Face photo.
 - An active employee without a face photo, or whose photo was refused, sees only the Face photo page and their profile until they send one (`employee/useFacePhotoNeeded.ts`, used by `EmployeeShell.tsx`). They do not wait for approval. If the app cannot find out, it opens as usual.
@@ -44,7 +51,7 @@ Frontend only. Deployed on 2027-01-02 (`6b1acdc`): the live website matches the 
 - Checked in a browser at phone and computer width with made-up data. Backend tests not run, as no backend code changed.
 
 ## Face check, stage 5: complete except for the Amazon key (2027-01-02)
-Merged into `main` on GitHub on 2027-01-02. Not deployed: `trial` needs migrations `0007` to `0009` first.
+Merged into `main` and deployed on 2027-01-02, with migrations `0007` to `0009` applied to `trial`.
 - Done: migration `0009`, a face check switch on each outlet (off, record only, on), Results on the Face photos page, the match level in Settings, and `app.cli check-face-key`.
 - The 170 backend tests that this touches pass, 21 of them new. The owner asked not to run the whole suite; all 403 passed just before this stage. Both builds pass. A made-up picture was stored in, read from and deleted from the real Cloudinary account.
 - Checked in a browser on a temporary database with a stand-in for Amazon: the switch, the note while Amazon is not connected, record only, a review, the results, the level, and the retry once on. The employee screens that came from `main` open.

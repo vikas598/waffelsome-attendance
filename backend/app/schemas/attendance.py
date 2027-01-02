@@ -34,6 +34,11 @@ class DayOut(BaseModel):
     colour: Literal["red", "orange", "green"] | None
 
 
+class CheckInOut(DayOut):
+    # Sent only for a match where the outlet's check is on, so "Record only" stays unseen.
+    face_matched: bool = False
+
+
 # A field named "date" would hide the type inside its class.
 Day = date
 

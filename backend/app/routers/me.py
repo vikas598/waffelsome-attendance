@@ -9,6 +9,7 @@ from app.models import User
 from app.schemas.attendance import (
     Accuracy,
     CalendarOut,
+    CheckInOut,
     CheckOutIn,
     DayOut,
     Latitude,
@@ -100,7 +101,9 @@ def send_face_photo(
     return face_photos.mine(session, photos, user.id)
 
 
-@router.post("/me/attendance/check-in", status_code=201)
+@router.post(
+    "/me/attendance/check-in", status_code=201, response_model_exclude_unset=True
+)
 def check_in(
     user: ActiveEmployee,
     session: SessionDep,
@@ -111,8 +114,8 @@ def check_in(
     accuracy: Annotated[Accuracy, Form()],
     photo: UploadFile,
     mocked: Annotated[bool, Form()] = False,
-) -> DayOut:
-    record = attendance.check_in(
+) -> CheckInOut:
+    record, face_matched = attendance.check_in(
         session,
         photos,
         matcher,
@@ -124,7 +127,8 @@ def check_in(
         # One byte over the limit is enough to refuse it.
         photo=photo.file.read(attendance.MAX_PHOTO_BYTES + 1),
     )
-    return attendance.day_view(session, record, clock.now())
+    day = attendance.day_view(session, record, clock.now())
+    return {**day, "face_matched": True} if face_matched else day
 
 
 @router.post("/me/attendance/check-out")
