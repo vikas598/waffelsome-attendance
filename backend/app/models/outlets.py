@@ -5,6 +5,7 @@ from sqlalchemy import BigInteger, ForeignKey, Index, Numeric, SmallInteger, Str
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base, identity_pk, now_column
+from app.models.enums import FaceCheckMode, face_check_mode
 
 
 class ShiftPolicy(Base):
@@ -42,6 +43,8 @@ class Outlet(Base):
     created_by: Mapped[int] = mapped_column(BigInteger, ForeignKey("users.id"))
     created_at: Mapped[datetime] = now_column()
     updated_at: Mapped[datetime] = now_column()
+    # "record" keeps the results for admins and changes nothing for staff.
+    face_check: Mapped[FaceCheckMode] = mapped_column(face_check_mode, server_default=text("'off'"))
 
 
 Index("uq_outlets_name", func.lower(Outlet.name), unique=True)

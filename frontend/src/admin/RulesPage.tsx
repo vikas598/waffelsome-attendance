@@ -44,6 +44,13 @@ const RULES: { key: Key; label: string; min: number; max: number; hint: string }
     max: 3650,
     hint: "Older ones are deleted and cannot be recovered.",
   },
+  {
+    key: "face_match_pct",
+    label: "How alike faces must be, in %",
+    min: 50,
+    max: 100,
+    hint: "Higher catches more wrong people, but refuses more of the right ones.",
+  },
 ];
 
 export default function RulesPage() {

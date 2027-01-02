@@ -28,14 +28,43 @@ Merged into `main` on 2027-01-01. Capacitor 9 wraps the built site; the same Rea
 - Ask the owner: SRS section 8.2 lists a native app as out of scope. It has not been edited.
 
 ## Employees list and employee page (2027-01-02)
-Frontend only, not pushed or deployed.
+Frontend only, not deployed. It goes live with face checking, so do that section's database update first.
 - The Employees page opens on Active, then Pending, Suspended, Deactivated and Rejected.
 - On an employee's page, the underlined links are now buttons with icons (`Actions` in `EmployeeDetailPage.tsx`). Each opens its form below, one at a time per card.
 - Checked in a browser at phone and computer width with made-up data. Backend tests not run, as no backend code changed.
 
+## Face check, stage 5: complete except for the Amazon key (2027-01-02)
+Merged into `main` on GitHub on 2027-01-02. Not deployed: `trial` needs migrations `0007` to `0009` first.
+- Done: migration `0009`, a face check switch on each outlet (off, record only, on), Results on the Face photos page, the match level in Settings, and `app.cli check-face-key`.
+- The 170 backend tests that this touches pass, 21 of them new. The owner asked not to run the whole suite; all 403 passed just before this stage. Both builds pass. A made-up picture was stored in, read from and deleted from the real Cloudinary account.
+- Checked in a browser on a temporary database with a stand-in for Amazon: the switch, the note while Amazon is not connected, record only, a review, the results, the level, and the retry once on. The employee screens that came from `main` open.
+- Not tried: the real Amazon service, real faces, and a real phone.
+- Took in the newest `main` (alerts that open their page, full-screen camera). The face photo camera is full screen too, and both face alerts open their page. After that the 143 tests it touches pass, both builds pass, and it was checked in a browser at 360 x 640.
+- To go live, in this order: migrations `0007` to `0009` on `trial`, merge and push, deploy the backend, then the website, then the new Android build. Check-in fails if the backend goes first.
+- Then the owner: the AWS account, its opt-out, the two keys on Render, a legal read of the notice, and the trial. Steps: docs/DEPLOYMENT.md part 6.
+
+## Face check, stages 3 and 4 (2027-01-02)
+Same branch, `face-check`. Not merged, pushed or deployed.
+- Done: migration `0008`, comparison at check-in (`services/face_checks.py`, `services/face_match.py`), two more tries, alerts, and the admin's side by side photos with Same person / Different person and a Face check filter in Attendance.
+- It is off until `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` are set, and then on for everyone. Stage 5 above replaces this.
+- Took in `main` (short time deduction) on 2027-01-02 and renumbered these migrations to follow its `0006`. All 403 backend tests pass together and both builds pass. Screens were not opened again after this. The check-in time now affects pay, so the 10-minute rule for retakes does too.
+- Before taking in `main`: all 396 backend tests pass (all 35 files), 25 of them new. Both builds pass.
+- Checked in a browser with the real backend on a temporary database and a stand-in for Amazon: two refusals with advice, the third accepted, the alert, both photos, the decision. Phone and computer width.
+- Not tried: the real Amazon service, real faces, and reading a face photo back from Cloudinary.
+- Migrations `0007` and `0008` must be applied to `trial` before the backend deploy, or check-in itself fails.
+- Before real photos go to Amazon: docs/DEPLOYMENT.md part 6, and a legal read of the notice.
+
+## Face check, stages 1 and 2 (2027-01-01)
+On branch `face-check`, not merged, pushed or deployed. The owner approved the plan: Amazon Rekognition (`boto3`), two more tries, then accept and alert.
+- Done: migration `0007` (`face_photos`), notice, live selfie and waiting state at Profile > Face photo (`employee/FacePhotoPage.tsx`), admin approval at People and places > Face photos (`admin/FacePhotosPage.tsx`), alerts, audit entries, and deletion on refusal, replacement and deactivation. The scheduled job retries a deletion that failed.
+- Migration `0007` has been applied only to temporary test databases. Apply it to `trial` before the backend deploy, or employee deactivation, the job and these screens fail. The old backend works with it in place.
+- All 369 backend tests pass (all 34 files), 20 of them new. Both builds pass.
+- Checked in a browser with the real backend on a temporary database, since dropped, with a stand-in camera and photo store: agree, take, send, approve, ask again, the alert, the old photo gone. Phone width for the employee, computer width for the admin.
+- Not tried: a real phone's camera, and a real upload to Cloudinary's `wafflesome/face` folder.
+
 ## Alerts that open their page, and a full-screen check-in camera (2027-01-02)
 Deployed on 2027-01-02: the live website matches the local build, and the owner reported both services live. No migration. Alerts have not been tried on the live site yet.
-- Tapping an alert opens what it is about (`alertPage` in `components/alerts.ts`), marks the request on Requests, Leave or Fix for a moment, and takes the alert off the list. A new kind of alert needs a line in `alertPage`, or tapping it only clears it: the `face-check` branch adds some.
+- Tapping an alert opens what it is about (`alertPage` in `components/alerts.ts`), marks the request on Requests, Leave or Fix for a moment, and takes the alert off the list. A new kind of alert needs a line in `alertPage`, or tapping it only clears it.
 - The backend lists only unread alerts and sends each one's `data`. Missed checkout, location and returned leave day alerts now carry the `date`; older ones open the employee's current month. Deploy the backend first.
 - The check-in camera and photo review cover the screen (`components/FullScreen.tsx`), so their buttons need no scrolling. Back closes it, except while sending.
 - All 358 backend tests pass. Checked in a browser at 360 x 640 with a simulated camera and made-up alerts.
@@ -45,7 +74,7 @@ The owner asked to remove the "January 2027 so far" waffle from the Leave page, 
 
 ## Short time deduction and Salary page (2027-01-02)
 Merged and deployed on 2027-01-02: the live website matches the local build, and the owner reported the `trial` database updated and both services deployed. The owner confirmed the Salary page is correct on their phone. Short days now cost their missed share of a day's pay (`services/payroll.py`), and employees have a Salary page. Admin Payroll and the CSV show the short time deduction apart. The Google Sheet is unchanged: its deduction column is the total.
-- Migration `0006` adds `monthly_summaries.short_deduction`. The owner applied it to the `trial` database. The main one still needs it before it is used. The `face-check` branch also has migrations `0006` and `0007`, which must become `0007` and `0008` before it is merged.
+- Migration `0006` adds `monthly_summaries.short_deduction`. The owner applied it to the `trial` database. The main one still needs it before it is used.
 - Past months not finalized follow the new rule. Phones with an older app keep the old wording until updated.
 - All 356 backend tests pass. Checked in a browser with made-up figures: the Salary page at phone width, a finalized month, a month not employed, History and admin Payroll. Not tried on a real phone.
 

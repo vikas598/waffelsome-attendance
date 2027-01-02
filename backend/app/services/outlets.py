@@ -20,6 +20,7 @@ _FIELDS = (
     "radius_m",
     "shift_policy_id",
     "is_active",
+    "face_check",
 )
 
 

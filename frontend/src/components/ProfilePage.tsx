@@ -79,6 +79,11 @@ export default function ProfilePage() {
           </dl>
         )}
         <div className="flex flex-wrap gap-3 border-t border-line pt-4">
+          {me.role === "employee" && (
+            <Link to="/face-photo" className={`${buttonClass("plain")} flex items-center`}>
+              Face photo
+            </Link>
+          )}
           <Link to="/change-password" className={`${buttonClass("plain")} flex items-center`}>
             Password
           </Link>

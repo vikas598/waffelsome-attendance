@@ -81,6 +81,8 @@ Support tables · app\_settings, notifications, audit\_logs, sheet\_sync\_jobs
 | `salaries` | employee\_id, monthly\_amount, effective\_from, reason | Salary history |
 | `attendance_sessions` | employee\_id, outlet\_id, attendance\_date, status, check\_in\_at, check\_out\_at, worked\_minutes, required\_minutes | One row per employee per attendance day |
 | `attendance_corrections` | type, session\_id, requested\_in\_at, requested\_out\_at, reason, status, decided\_by | Missed check-in and checkout requests |
+| `face_photos` | employee\_id, photo\_id, status, consent\_version, consented\_at, decided\_by | The photo check-ins are to be compared with. One waiting or approved per employee |
+| `face_tries` | employee\_id, attendance\_date, tries, first\_at | Check-in photos that did not match that day |
 | `leave_requests` | start\_date, end\_date, status, override\_reason, decided\_by | What the employee asked for |
 | `leave_days` | employee\_id, leave\_date, outlet\_id, is\_paid | One row per approved leave day |
 | `monthly_summaries` | month, version, day counts, minutes, deduction, payable, reopen\_reason | Finalized months, with every version kept |
@@ -103,6 +105,7 @@ Rules that two people could break at the same moment are enforced by the databas
 | Missed checkout | An open session older than 14 hours becomes `incomplete`. This runs in the job and again at check-in, so a late job never blocks anyone | Service |
 | Outlet for the day | Temporary assignment first, then home outlet | Service |
 | Any outlet | With `employee_profiles.any_outlet`, check-in and checkout count at any active outlet. The session keeps both outlets; shift and leave follow the outlet for the day | Service |
+| Face check | After the location and before the upload, the photo is compared with the approved face photo. Two more tries, counted on the server, then accepted with an alert. No answer from Amazon, or no approved photo, is "not checked". `outlets.face_check` is `off`, `record` (one comparison, no retry, no alert) or `on`. Nothing is compared until both AWS keys are set. The limit is `app_settings.face_match_pct` | Service |
 | Shift for the day | Employee setting, then outlet, then default. Copied onto the session at check-in | Service |
 | Daily colour | Red under 75% of required minutes, orange under 100%, green from 100% | Service |
 | Absent | A finished day from the joining date onwards with no session and no approved leave | Service |
@@ -137,6 +140,7 @@ All paths start with `/api/v1`. Employee routes take the employee from the token
 | GET | `/me/today` | Outlet, shift, current session, allowed action |
 | POST | `/me/attendance/check-in` | Photo, latitude, longitude, accuracy (multipart) |
 | PUT | `/me/photo` | Add or replace your own profile photo (multipart) |
+| GET, PUT | `/me/face-photo` | Your face photo and its status, or send one with `consent_version` (multipart) |
 | GET | `/me/profile` | Your outlet, shift and joining date |
 | POST | `/me/attendance/check-out` | Latitude, longitude, accuracy |
 | GET | `/me/attendance?month=2026-12` | Daily history with colours |
@@ -175,9 +179,14 @@ All paths start with `/api/v1`. Employee routes take the employee from the token
 
 | Method | Path | Purpose |
 | --- | --- | --- |
-| GET | `/admin/attendance?from=&to=` | Filter by outlet, employee, date and status. Today unless dates are given, up to 31 days, 100 rows a `page`. Never returns coordinates |
+| GET | `/admin/attendance?from=&to=` | Filter by outlet, employee, date, status and face result (`face=to_review`, `matched`, `not_matched`, `not_checked`). Today unless dates are given, up to 31 days, 100 rows a `page`. Never returns coordinates |
 | GET | `/admin/attendance/calendar?employee_id=&month=2026-12` | The same for one employee |
-| GET | `/admin/attendance/{id}/photo` | A link to the check-in photo that expires after 5 minutes |
+| GET | `/admin/attendance/{id}/photo` | Links to the check-in photo and the face photo it was compared with. They expire after 5 minutes |
+| POST | `/admin/attendance/{id}/face-review` | `same_person` true or false. Changes nothing else |
+| GET | `/admin/face-photos?show=pending` | Face photos `pending` or `approved`, or the active employees with none (`missing`) |
+| GET | `/admin/face-photos/results` | Counts per outlet for as long as photos are kept, and whether Amazon is connected |
+| POST | `/admin/face-photos/{id}/approve` | Use this photo for face checks |
+| POST | `/admin/face-photos/{id}/reject` | Delete it and ask for a new one, with a reason. Works on an approved one too |
 | GET | `/admin/corrections?status=pending` | Requests with reasons. With `employee_id`, that person's requests whatever their status |
 | POST | `/admin/corrections/{id}/approve` | Approve with an optional note |
 | POST | `/admin/corrections/{id}/reject` | Reject with an optional note |
@@ -236,7 +245,10 @@ Every error returns `{"code": "...", "message": "..."}`, with extra fields where
 | `ASSIGNMENT_OVERLAP` | 409 | Temporary cover already exists on some of those dates |
 | `GPS_TOO_INACCURATE` | 422 | Reading rougher than 50 m. Returns `accuracy_m` and `max_accuracy_m` |
 | `NO_OUTLET_TODAY` | 409 | Before the joining date, no outlet for the day, or the outlet is not active |
-| `INVALID_PHOTO` | 422 | A check-in or profile photo is not a JPEG, or is over 5 MB |
+| `CONSENT_REQUIRED` | 422 | A face photo sent with an older notice than the current one |
+| `FACE_NOT_MATCHED` | 422 | The check-in photo does not match, or has no face or several. Has `tries_left` |
+| `FACE_PHOTO_APPROVED` | 409 | An employee sending a face photo when theirs is already approved |
+| `INVALID_PHOTO` | 422 | A check-in, profile or face photo is not a JPEG, or is over 5 MB |
 | `BODY_TOO_LARGE` | 413 | Any request over 6 MB, refused before sign-in is checked |
 | `TOO_MANY_REGISTRATIONS` | 429 | 40 people have registered within the hour |
 | `PHOTO_UPLOAD_FAILED` | 503 | Photo storage is not set up or did not answer |

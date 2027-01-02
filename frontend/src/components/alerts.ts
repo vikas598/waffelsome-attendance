@@ -41,12 +41,16 @@ export function alertPage({ type, data }: Alert): string | null {
       return `/admin/requests#correction-${correction}`;
     case "missed_checkout":
     case "leave_day_returned":
+    case "face_not_matched":
     case "fake_location":
     case "location_refused": {
       const page = `/admin/attendance?employee_id=${employee}`;
       // Alerts from before 2 January 2027 do not say which day.
       return typeof date === "string" ? `${page}&month=${date.slice(0, 7)}&day=${date}` : page;
     }
+    case "face_photo":
+      // An admin is told whose it is. An employee only hears about their own.
+      return employee ? "/admin/face-photos" : "/face-photo";
     case "sheet_sync_failed":
       return "/admin/settings/sync";
     // For employees.

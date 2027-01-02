@@ -47,11 +47,13 @@ def pytest_configure(config: pytest.Config) -> None:
     os.environ["DATABASE_URL"] = test_value
     os.environ["DATABASE_URL_UNPOOLED"] = test_value
     os.environ["JWT_SECRET"] = secrets.token_urlsafe(48)
-    # Tests must never reach the real photo account or Sheet.
+    # Tests must never reach the real photo account, Sheet or Amazon.
     os.environ["CLOUDINARY_URL"] = ""
     os.environ["GOOGLE_SERVICE_ACCOUNT_JSON"] = ""
     os.environ["GOOGLE_SHEET_ID"] = ""
     os.environ["JOBS_SECRET"] = ""
+    os.environ["AWS_ACCESS_KEY_ID"] = ""
+    os.environ["AWS_SECRET_ACCESS_KEY"] = ""
     get_settings.cache_clear()
 
 

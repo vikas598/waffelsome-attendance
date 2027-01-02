@@ -8,6 +8,7 @@ import ProfilePage from "./components/ProfilePage";
 import RegisterPage from "./components/RegisterPage";
 import AlertsPage from "./employee/AlertsPage";
 import EmployeeShell from "./employee/EmployeeShell";
+import FacePhotoPage from "./employee/FacePhotoPage";
 import FixPage from "./employee/FixPage";
 import HistoryPage from "./employee/HistoryPage";
 import EmployeeHomePage from "./employee/HomePage";
@@ -66,6 +67,14 @@ export default function App() {
           element={
             <RequireUser role="employee">
               <AlertsPage />
+            </RequireUser>
+          }
+        />
+        <Route
+          path="/face-photo"
+          element={
+            <RequireUser role="employee">
+              <FacePhotoPage />
             </RequireUser>
           }
         />

@@ -40,6 +40,7 @@ def test_the_limits_start_as_the_srs_gives_them(client: TestClient, staff: Staff
         "max_leaves_per_outlet": 2,
         "payroll_divisor": 26,
         "media_retention_days": 45,
+        "face_match_pct": 80,
     }
 
 

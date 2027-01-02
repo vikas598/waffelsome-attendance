@@ -12,6 +12,7 @@ class SettingsOut(BaseModel):
     max_leaves_per_outlet: int
     payroll_divisor: int
     media_retention_days: int
+    face_match_pct: int
 
 
 class SettingsIn(BaseModel):
@@ -24,6 +25,7 @@ class SettingsIn(BaseModel):
     max_leaves_per_outlet: int | None = Field(None, ge=0, le=100)
     payroll_divisor: int | None = Field(None, ge=1, le=31)
     media_retention_days: int | None = Field(None, ge=1, le=3650)
+    face_match_pct: int | None = Field(None, ge=50, le=100)
 
 
 class SyncJobOut(BaseModel):

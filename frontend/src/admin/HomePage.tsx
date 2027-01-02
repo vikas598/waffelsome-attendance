@@ -10,6 +10,7 @@ import AttendancePage from "./AttendancePage";
 import DashboardPage from "./DashboardPage";
 import EmployeeDetailPage from "./EmployeeDetailPage";
 import EmployeesPage from "./EmployeesPage";
+import FacePhotosPage from "./FacePhotosPage";
 import OutletFormPage from "./OutletFormPage";
 import OutletsPage from "./OutletsPage";
 import PayrollPage from "./PayrollPage";
@@ -40,6 +41,7 @@ const menuFor = (unread: number): MenuGroup[] => [
     title: "People and places",
     items: [
       { to: "/admin/employees", label: "Employees", icon: "people", more: true },
+      { to: "/admin/face-photos", label: "Face photos", icon: "face", more: true },
       { to: "/admin/outlets", label: "Outlets", icon: "store", more: true },
       { to: "/admin/shifts", label: "Shifts", icon: "clock", more: true },
       { to: "/admin/admins", label: "Admins", icon: "shield", more: true },
@@ -63,6 +65,7 @@ export default function HomePage() {
         <Route path="outlets/:outletId" element={<OutletFormPage />} />
         <Route path="employees" element={<EmployeesPage />} />
         <Route path="employees/:employeeId" element={<EmployeeDetailPage />} />
+        <Route path="face-photos" element={<FacePhotosPage />} />
         <Route path="shifts" element={<ShiftsPage />} />
         <Route path="admins" element={<AdminsPage />} />
         <Route path="attendance" element={<AttendancePage />} />

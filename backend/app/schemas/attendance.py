@@ -1,9 +1,9 @@
 from datetime import date, datetime
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StrictBool
 
-from app.models.enums import CorrectionType, SessionSource, SessionStatus
+from app.models.enums import CorrectionType, FaceResult, SessionSource, SessionStatus
 
 Latitude = Annotated[float, Field(ge=-90, le=90, allow_inf_nan=False)]
 Longitude = Annotated[float, Field(ge=-180, le=180, allow_inf_nan=False)]
@@ -79,6 +79,21 @@ class ApprovedCorrection(BaseModel):
     approved_at: datetime
 
 
+class FaceCheckOut(BaseModel):
+    result: FaceResult
+    # Out of 100, when exactly one face was compared.
+    similarity: float | None
+    # False when there was no approved photo, so there is nothing to review.
+    compared_with_photo: bool
+    same_person: bool | None
+    reviewed_by: str | None
+    reviewed_at: datetime | None
+
+
+class FaceReviewIn(BaseModel):
+    same_person: StrictBool
+
+
 class AdminDayOut(DayOut):
     id: int
     employee_id: int
@@ -88,6 +103,8 @@ class AdminDayOut(DayOut):
     check_in_distance_m: int | None
     check_out_distance_m: int | None
     has_photo: bool
+    # Null when face checking was off.
+    face: FaceCheckOut | None
     corrections: list[ApprovedCorrection]
 
 
@@ -102,4 +119,6 @@ class AdminAttendanceOut(BaseModel):
 
 class PhotoLinkOut(BaseModel):
     url: str
+    # The approved face photo it was compared with, while that is still kept.
+    face_photo_url: str | None
     expires_at: datetime

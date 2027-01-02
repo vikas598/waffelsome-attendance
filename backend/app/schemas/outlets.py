@@ -3,6 +3,8 @@ from typing import Annotated, Literal
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints
 
+from app.models.enums import FaceCheckMode
+
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
 Address = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
 ShiftName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
@@ -27,6 +29,7 @@ class OutletIn(BaseModel):
     radius_m: Radius
     shift_policy_id: int | None = None
     is_active: bool = True
+    face_check: FaceCheckMode = FaceCheckMode.OFF
 
 
 class OutletPatch(BaseModel):
@@ -39,6 +42,7 @@ class OutletPatch(BaseModel):
     radius_m: Radius | None = None
     shift_policy_id: int | None = None
     is_active: bool | None = None
+    face_check: FaceCheckMode | None = None
 
 
 class OutletOut(BaseModel):
@@ -52,6 +56,7 @@ class OutletOut(BaseModel):
     radius_m: int
     shift_policy_id: int | None
     is_active: bool
+    face_check: FaceCheckMode
     employee_count: int = 0
 
 

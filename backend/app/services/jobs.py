@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.models import AppSettings, AttendanceSession
 from app.models.enums import SessionStatus
-from app.services import attendance, clock, sync
+from app.services import attendance, clock, face_photos, sync
 from app.services.photos import PhotoStore
 from app.services.sheets import Sheets
 
@@ -76,6 +76,8 @@ def run(
 
     def media() -> dict[str, int]:
         cleared, not_cleared = purge_media(session, photos)
+        faces, faces_left = face_photos.purge(session, photos)
+        cleared, not_cleared = cleared + faces, not_cleared + faces_left
         if not_cleared:
             failed.append("media")
         return {"media_deleted": cleared, "media_failed": not_cleared}

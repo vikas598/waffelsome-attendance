@@ -11,6 +11,8 @@ CREATE TYPE session_status    AS ENUM ('open', 'completed', 'incomplete');
 CREATE TYPE session_source    AS ENUM ('app', 'correction');
 CREATE TYPE correction_type   AS ENUM ('missed_checkin', 'missed_checkout');
 CREATE TYPE request_status    AS ENUM ('pending', 'approved', 'rejected', 'cancelled');
+CREATE TYPE face_result       AS ENUM ('matched', 'not_matched', 'not_checked');
+CREATE TYPE face_check_mode   AS ENUM ('off', 'record', 'on');
 CREATE TYPE sync_status       AS ENUM ('pending', 'synced', 'failed');
 
 -- One row of company-wide settings
@@ -22,7 +24,8 @@ CREATE TABLE app_settings (
     paid_leaves_per_month   SMALLINT NOT NULL DEFAULT 4   CHECK (paid_leaves_per_month >= 0),
     max_leaves_per_outlet   SMALLINT NOT NULL DEFAULT 2   CHECK (max_leaves_per_outlet >= 0),
     payroll_divisor         SMALLINT NOT NULL DEFAULT 26  CHECK (payroll_divisor > 0),
-    media_retention_days    SMALLINT NOT NULL DEFAULT 45  CHECK (media_retention_days > 0)
+    media_retention_days    SMALLINT NOT NULL DEFAULT 45  CHECK (media_retention_days > 0),
+    face_match_pct          SMALLINT NOT NULL DEFAULT 80  CHECK (face_match_pct BETWEEN 1 AND 100)
 );
 INSERT INTO app_settings DEFAULT VALUES;
 
@@ -68,7 +71,8 @@ CREATE TABLE outlets (
     is_active        BOOLEAN       NOT NULL DEFAULT TRUE,
     created_by       BIGINT        NOT NULL REFERENCES users(id),
     created_at       TIMESTAMPTZ   NOT NULL DEFAULT now(),
-    updated_at       TIMESTAMPTZ   NOT NULL DEFAULT now()
+    updated_at       TIMESTAMPTZ   NOT NULL DEFAULT now(),
+    face_check       face_check_mode NOT NULL DEFAULT 'off'  -- 'record' keeps results without telling staff
 );
 CREATE UNIQUE INDEX uq_outlets_name ON outlets (lower(name));
 
@@ -122,6 +126,32 @@ CREATE TABLE salaries (
     UNIQUE (employee_id, effective_from)
 );
 
+-- A selfie the employee agreed to, for comparing with check-in photos. The row outlives its photo.
+CREATE TABLE face_photos (
+    id               BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    employee_id      BIGINT         NOT NULL REFERENCES employee_profiles(user_id),
+    photo_id         TEXT,          -- private storage; cleared once the photo is deleted
+    status           request_status NOT NULL DEFAULT 'pending',
+    consent_version  SMALLINT       NOT NULL,  -- the wording they agreed to
+    consented_at     TIMESTAMPTZ    NOT NULL,
+    decided_by       BIGINT         REFERENCES users(id),
+    decided_at       TIMESTAMPTZ,
+    admin_note       TEXT,
+    created_at       TIMESTAMPTZ    NOT NULL DEFAULT now(),
+    CHECK (photo_id IS NOT NULL OR status IN ('rejected', 'cancelled'))
+);
+CREATE UNIQUE INDEX uq_live_face_photo
+    ON face_photos (employee_id) WHERE status IN ('pending', 'approved');
+
+-- Check-in photos that did not match, per attendance day.
+CREATE TABLE face_tries (
+    employee_id      BIGINT      NOT NULL REFERENCES employee_profiles(user_id),
+    attendance_date  DATE        NOT NULL,
+    tries            SMALLINT    NOT NULL CHECK (tries > 0),
+    first_at         TIMESTAMPTZ NOT NULL,
+    PRIMARY KEY (employee_id, attendance_date)
+);
+
 -- One row per employee per attendance day
 CREATE TABLE attendance_sessions (
     id                    BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -146,9 +176,16 @@ CREATE TABLE attendance_sessions (
     media_purged_at       TIMESTAMPTZ,
     created_at            TIMESTAMPTZ    NOT NULL DEFAULT now(),
     check_out_outlet_id   BIGINT         REFERENCES outlets(id),  -- where the app checkout happened
+    face_result           face_result,   -- null when face checking was off
+    face_similarity       NUMERIC(5,2),  -- null unless exactly one face was compared
+    face_photo_id         BIGINT         REFERENCES face_photos(id),  -- what it was compared with
+    face_same_person      BOOLEAN,       -- an admin's own answer
+    face_reviewed_by      BIGINT         REFERENCES users(id),
+    face_reviewed_at      TIMESTAMPTZ,
     UNIQUE (employee_id, attendance_date),
     CHECK (check_out_at > check_in_at),
-    CHECK ((status = 'completed') = (check_out_at IS NOT NULL))
+    CHECK ((status = 'completed') = (check_out_at IS NOT NULL)),
+    CHECK ((face_same_person IS NULL) = (face_reviewed_at IS NULL))
 );
 CREATE UNIQUE INDEX uq_one_open_session ON attendance_sessions (employee_id) WHERE status = 'open';
 CREATE INDEX ix_sessions_outlet_date ON attendance_sessions (outlet_id, attendance_date);

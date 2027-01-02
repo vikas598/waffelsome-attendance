@@ -23,11 +23,17 @@ import Loader from "../components/Loader";
 
 const TYPE_LABEL = { missed_checkin: "Missed check-in", missed_checkout: "Missed checkout" };
 
-/** The check-in photo, fetched only when asked for. The link stops working after five minutes. */
-function Photo({ day }: { day: AdminDay }) {
-  const [url, setUrl] = useState("");
+type Links = { url: string; face_photo_url: string | null };
+
+/**
+ * The check-in photo, beside the face photo it was compared with. Fetched only when asked for.
+ * The links stop working after five minutes.
+ */
+function Photo({ day, onReviewed }: { day: AdminDay; onReviewed: () => Promise<void> }) {
+  const [links, setLinks] = useState<Links | null>(null);
   const [broken, setBroken] = useState(false);
   const action = useAction();
+  const compared = day.face?.compared_with_photo ?? false;
 
   if (!day.has_photo) {
     return (
@@ -42,32 +48,121 @@ function Photo({ day }: { day: AdminDay }) {
   const show = () =>
     action.run(async () => {
       setBroken(false);
-      setUrl((await api<{ url: string }>(`/admin/attendance/${day.id}/photo`)).url);
+      setLinks(await api<Links>(`/admin/attendance/${day.id}/photo`));
     });
 
+  const review = (samePerson: boolean) =>
+    action.run(async () => {
+      await api(`/admin/attendance/${day.id}/face-review`, {
+        method: "POST",
+        body: { same_person: samePerson },
+      });
+      await onReviewed();
+    });
+
+  const open = links !== null && !broken;
+  const picture = "max-h-80 w-full rounded-md border border-line object-contain";
   return (
-    <div className="space-y-2">
+    <div className="space-y-3">
       <Notice error={action.error || (broken ? "The photo could not be loaded." : "")} />
-      {url && !broken && (
-        <img
-          src={url}
-          alt={`Check-in photo of ${day.employee_name}, ${formatDay(day.attendance_date)}`}
-          className="max-h-80 rounded-md border border-line"
-          onError={() => setBroken(true)}
-        />
+      {open && (
+        <div className={compared ? "grid max-w-2xl grid-cols-2 gap-3" : "max-w-sm"}>
+          <figure className="space-y-1">
+            <img
+              src={links.url}
+              alt={`Check-in photo of ${day.employee_name}, ${formatDay(day.attendance_date)}`}
+              className={picture}
+              onError={() => setBroken(true)}
+            />
+            {compared && <figcaption className="text-sm">This check-in</figcaption>}
+          </figure>
+          {compared && (
+            <figure className="space-y-1">
+              {links.face_photo_url ? (
+                <img
+                  src={links.face_photo_url}
+                  alt={`Approved face photo of ${day.employee_name}`}
+                  className={picture}
+                  onError={() => setBroken(true)}
+                />
+              ) : (
+                <p className="rounded-md bg-tint p-3 text-sm">
+                  The face photo has been replaced or deleted since.
+                </p>
+              )}
+              <figcaption className="text-sm">Approved face photo</figcaption>
+            </figure>
+          )}
+        </div>
       )}
-      <Button
-        variant="plain"
-        disabled={action.busy}
-        onClick={() => (url && !broken ? setUrl("") : void show())}
-      >
-        {url && !broken ? "Hide photo" : "Photo"}
-      </Button>
+      <div className="flex flex-wrap gap-3">
+        {open && compared && (
+          <>
+            {day.face?.same_person !== true && (
+              <Button disabled={action.busy} onClick={() => void review(true)}>
+                Same person
+              </Button>
+            )}
+            {day.face?.same_person !== false && (
+              <Button variant="danger" disabled={action.busy} onClick={() => void review(false)}>
+                Different person
+              </Button>
+            )}
+          </>
+        )}
+        <Button
+          variant="plain"
+          disabled={action.busy}
+          onClick={() => (open ? setLinks(null) : void show())}
+        >
+          {open ? "Hide" : compared ? "Compare photos" : "Photo"}
+        </Button>
+      </div>
     </div>
   );
 }
 
-function Row({ day, timeZone }: { day: AdminDay; timeZone: string }) {
+const FACE_RESULT = {
+  matched: { label: "Face matched", tone: "good" },
+  not_matched: { label: "Face not matched", tone: "bad" },
+  not_checked: { label: "Face not checked", tone: "neutral" },
+} as const;
+
+function FaceResult({ face, timeZone }: { face: NonNullable<AdminDay["face"]>; timeZone: string }) {
+  const { label, tone } = FACE_RESULT[face.result];
+  const why =
+    face.result === "not_checked"
+      ? face.compared_with_photo
+        ? "The checking service did not answer."
+        : "No approved face photo."
+      : face.similarity === null
+        ? "No single clear face in the photo."
+        : `${Math.floor(face.similarity)}% alike.`;
+
+  return (
+    <div className="space-y-1">
+      <p className="flex flex-wrap items-center gap-2 text-sm">
+        <Badge tone={tone}>{label}</Badge> {why}
+      </p>
+      {face.same_person !== null && face.reviewed_at && (
+        <p className="text-sm">
+          <strong>{face.same_person ? "Same person" : "Different person"}</strong>, says{" "}
+          {face.reviewed_by}, {formatDateTime(face.reviewed_at, timeZone)}.
+        </p>
+      )}
+    </div>
+  );
+}
+
+function Row({
+  day,
+  timeZone,
+  onReviewed,
+}: {
+  day: AdminDay;
+  timeZone: string;
+  onReviewed: () => Promise<void>;
+}) {
   const distances = [
     day.check_in_distance_m !== null && `Check-in ${day.check_in_distance_m} m`,
     day.check_out_distance_m !== null && `checkout ${day.check_out_distance_m} m`,
@@ -91,7 +186,8 @@ function Row({ day, timeZone }: { day: AdminDay; timeZone: string }) {
           {formatDateTime(correction.approved_at, timeZone)}. Reason: {correction.reason}
         </p>
       ))}
-      <Photo day={day} />
+      {day.face && <FaceResult face={day.face} timeZone={timeZone} />}
+      <Photo day={day} onReviewed={onReviewed} />
     </li>
   );
 }
@@ -152,7 +248,7 @@ function EmployeeMonth({
   onChange: (month: string) => void;
 }) {
   const dates = monthDates(month);
-  const { data: list, error: listError } = useLoad<AdminAttendance>(
+  const { data: list, error: listError, reload } = useLoad<AdminAttendance>(
     `/admin/attendance?employee_id=${employeeId}&from=${dates[0]}&to=${dates[dates.length - 1]}`,
   );
   const { data: calendar, error: calendarError } = useLoad<Calendar>(
@@ -174,7 +270,7 @@ function EmployeeMonth({
           days={list.rows}
           showDay={(day) => (
             <ul className={LIST}>
-              <Row key={day.id} day={day} timeZone={list.timezone} />
+              <Row key={day.id} day={day} timeZone={list.timezone} onReviewed={reload} />
             </ul>
           )}
         />
@@ -232,7 +328,7 @@ function Everyone({
   picker: ReactNode;
   change: Change;
 }) {
-  const { data, error } = useLoad<AdminAttendance>(`/admin/attendance?${search}`);
+  const { data, error, reload } = useLoad<AdminAttendance>(`/admin/attendance?${search}`);
   const outlets = useLoad<Outlet[]>("/admin/outlets");
 
   const value = (name: string) => search.get(name) ?? "";
@@ -283,6 +379,17 @@ function Everyone({
           <option value="completed">Checked out</option>
           <option value="incomplete">Incomplete</option>
         </Select>
+        <Select
+          label="Face check"
+          value={value("face")}
+          onChange={(event) => change({ face: event.target.value })}
+        >
+          <option value="">Any result</option>
+          <option value="to_review">Waiting for review</option>
+          <option value="not_matched">Not matched</option>
+          <option value="matched">Matched</option>
+          <option value="not_checked">Not checked</option>
+        </Select>
       </div>
 
       <Notice error={error || outlets.error} />
@@ -291,7 +398,9 @@ function Everyone({
         <p>No check-ins match. Choose an employee to see every date, with leave and absences.</p>
       )}
       <ul className={LIST}>
-        {data?.rows.map((day) => <Row key={day.id} day={day} timeZone={data.timezone} />)}
+        {data?.rows.map((day) => (
+          <Row key={day.id} day={day} timeZone={data.timezone} onReviewed={reload} />
+        ))}
       </ul>
       {data && (page > 1 || data.has_more) && (
         <div className="flex items-center justify-between gap-3">

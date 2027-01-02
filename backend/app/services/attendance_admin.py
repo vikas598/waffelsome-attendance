@@ -12,10 +12,11 @@ from app.models import (
     AttendanceCorrection,
     AttendanceSession,
     EmployeeProfile,
+    FacePhoto,
     Outlet,
     User,
 )
-from app.models.enums import RequestStatus, SessionStatus
+from app.models.enums import FaceResult, RequestStatus, SessionStatus
 from app.services import attendance, clock
 from app.services.photos import PhotoStore
 
@@ -32,6 +33,7 @@ def records(
     outlet_id: int | None,
     employee_id: int | None,
     status: SessionStatus | None,
+    face: str | None,
     page: int,
 ) -> dict[str, Any]:
     """Days with a check-in, newest first. With no dates, the current attendance day."""
@@ -69,6 +71,12 @@ def records(
         else:
             conditions.append(AttendanceSession.status == status)
 
+    if face == "to_review":
+        conditions.append(AttendanceSession.face_result == FaceResult.NOT_MATCHED)
+        conditions.append(AttendanceSession.face_same_person.is_(None))
+    elif face is not None:
+        conditions.append(AttendanceSession.face_result == FaceResult(face))
+
     found = session.execute(
         select(AttendanceSession, User.full_name, EmployeeProfile.employee_code)
         .join(User, User.id == AttendanceSession.employee_id)
@@ -91,6 +99,13 @@ def records(
     ).all()
     corrections = _approved_corrections(session, [record.id for record, _, _ in shown])
 
+    reviewers = {
+        user.id: user.full_name
+        for user in session.scalars(
+            select(User).where(User.id.in_({record.face_reviewed_by for record, _, _ in shown}))
+        )
+    }
+
     rows = [
         {
             **attendance.day_view(session, record, now),
@@ -102,6 +117,7 @@ def records(
             "check_in_distance_m": record.check_in_distance_m,
             "check_out_distance_m": record.check_out_distance_m,
             "has_photo": record.check_in_photo_id is not None,
+            "face": _face_view(record, reviewers),
             "corrections": corrections.get(record.id, []),
         }
         for record, name, code in shown
@@ -113,6 +129,19 @@ def records(
         "end": end,
         "rows": rows,
         "has_more": len(found) > PAGE_SIZE,
+    }
+
+
+def _face_view(record: AttendanceSession, reviewers: dict[int, str]) -> dict[str, Any] | None:
+    if record.face_result is None:
+        return None
+    return {
+        "result": record.face_result,
+        "similarity": record.face_similarity,
+        "compared_with_photo": record.face_photo_id is not None,
+        "same_person": record.face_same_person,
+        "reviewed_by": reviewers.get(record.face_reviewed_by),
+        "reviewed_at": record.face_reviewed_at,
     }
 
 
@@ -147,4 +176,11 @@ def photo_link(session: Session, photos: PhotoStore, session_id: int) -> dict[st
     if record is None or record.check_in_photo_id is None:
         raise AppError("NOT_FOUND", "There is no photo for that day.", 404)
     expires_at = clock.now() + PHOTO_LINK_LIFETIME
-    return {"url": photos.link(record.check_in_photo_id, expires_at), "expires_at": expires_at}
+    face = session.get(FacePhoto, record.face_photo_id) if record.face_photo_id else None
+    return {
+        "url": photos.link(record.check_in_photo_id, expires_at),
+        "face_photo_url": (
+            photos.link(face.photo_id, expires_at) if face and face.photo_id else None
+        ),
+        "expires_at": expires_at,
+    }

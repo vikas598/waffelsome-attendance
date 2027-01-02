@@ -19,6 +19,46 @@ export type Profile = {
   joining_date: string | null;
 };
 
+/** The photo check-ins are to be compared with. */
+export type FacePhoto = {
+  status: "pending" | "approved" | "rejected" | null;
+  photo_url: string | null;
+  admin_note: string | null;
+};
+
+export type AdminFacePhoto = {
+  /** Null for an employee who has not sent one. */
+  id: number | null;
+  employee_id: number;
+  employee_name: string;
+  employee_code: string;
+  photo_url: string | null;
+  sent_at: string | null;
+  decided_at: string | null;
+};
+
+/** "record" keeps the results for admins and changes nothing for staff. */
+export type FaceCheckMode = "off" | "record" | "on";
+
+export type FaceResults = {
+  connected: boolean;
+  days: number;
+  match_pct: number;
+  lowest_same: number | null;
+  highest_different: number | null;
+  outlets: {
+    outlet_id: number;
+    outlet_name: string;
+    face_check: FaceCheckMode;
+    matched: number;
+    not_matched: number;
+    not_checked: number;
+    to_review: number;
+    wrongly_matched: number;
+    wrongly_not_matched: number;
+  }[];
+};
+
 export type Outlet = {
   id: number;
   name: string;
@@ -28,6 +68,7 @@ export type Outlet = {
   radius_m: number;
   shift_policy_id: number | null;
   is_active: boolean;
+  face_check: FaceCheckMode;
   employee_count: number;
 };
 
@@ -204,6 +245,16 @@ export type AdminDay = DayRecord & {
   check_in_distance_m: number | null;
   check_out_distance_m: number | null;
   has_photo: boolean;
+  /** Null when face checking was off. */
+  face: {
+    result: "matched" | "not_matched" | "not_checked";
+    similarity: number | null;
+    /** False when there was no approved photo to compare with. */
+    compared_with_photo: boolean;
+    same_person: boolean | null;
+    reviewed_by: string | null;
+    reviewed_at: string | null;
+  } | null;
   corrections: {
     type: Correction["type"];
     reason: string;
@@ -300,6 +351,7 @@ export type Settings = {
   max_leaves_per_outlet: number;
   payroll_divisor: number;
   media_retention_days: number;
+  face_match_pct: number;
 };
 
 export type SyncJob = {

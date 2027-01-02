@@ -16,10 +16,12 @@ from sqlalchemy.orm import Mapped, mapped_column
 from app.models.base import Base, identity_pk, now_column
 from app.models.enums import (
     CorrectionType,
+    FaceResult,
     RequestStatus,
     SessionSource,
     SessionStatus,
     correction_type,
+    face_result,
     request_status,
     session_source,
     session_status,
@@ -70,6 +72,14 @@ class AttendanceSession(Base):
     created_at: Mapped[datetime] = now_column()
     # Set by a checkout in the app. Differs from outlet_id only for staff allowed at any outlet.
     check_out_outlet_id: Mapped[int | None] = mapped_column(BigInteger, ForeignKey("outlets.id"))
+    # Null when face checking was off. See services/face_checks.py.
+    face_result: Mapped[FaceResult | None] = mapped_column(face_result)
+    face_similarity: Mapped[Decimal | None] = mapped_column(Numeric(5, 2))
+    face_photo_id: Mapped[int | None] = mapped_column(BigInteger, ForeignKey("face_photos.id"))
+    # An admin's own answer, which changes nothing else.
+    face_same_person: Mapped[bool | None]
+    face_reviewed_by: Mapped[int | None] = mapped_column(BigInteger, ForeignKey("users.id"))
+    face_reviewed_at: Mapped[datetime | None]
 
 
 class AttendanceCorrection(Base):
