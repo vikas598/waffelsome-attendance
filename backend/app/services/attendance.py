@@ -22,7 +22,7 @@ from app.models import (
     ShiftPolicy,
     User,
 )
-from app.models.enums import AccountStatus, FaceResult, SessionStatus
+from app.models.enums import AccountStatus, FaceCheckMode, FaceResult, SessionStatus
 from app.services import audit, clock, face_checks, geo, leave, notifications, shift_policies, sync
 from app.services.face_match import FaceMatcher
 from app.services.placement import in_force, outlet_for
@@ -307,10 +307,12 @@ def check_in(
     # Refuse before uploading anything.
     day = _day_of(session, now)
     _, _, accepted = _check_in_target(session, employee_id, day, now)
+    nearest = nearest_outlet(accepted, latitude, longitude)
+    mode = nearest.face_check
     _position_or_note(
         session,
         employee_id,
-        nearest_outlet(accepted, latitude, longitude),
+        nearest,
         now,
         latitude=latitude,
         longitude=longitude,
@@ -321,7 +323,7 @@ def check_in(
     session.commit()
 
     face = face_checks.check(
-        session, photos, matcher, employee_id=employee_id, day=day, now=now, photo=photo
+        session, photos, matcher, mode, employee_id=employee_id, day=day, now=now, photo=photo
     )
     session.commit()
     photo_id = photos.upload(photo)
@@ -352,7 +354,7 @@ def check_in(
         )
         session.add(record)
         session.flush()
-        if face.result == FaceResult.NOT_MATCHED:
+        if face.result == FaceResult.NOT_MATCHED and mode == FaceCheckMode.ON:
             notifications.notify_admins(
                 session,
                 "face_not_matched",

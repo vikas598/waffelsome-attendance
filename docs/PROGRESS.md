@@ -27,16 +27,25 @@ Merged into `main` on 2027-01-01. Capacitor 9 wraps the built site; the same Rea
 - Then: the outlet map in the app, signing and release notes.
 - Ask the owner: SRS section 8.2 lists a native app as out of scope. It has not been edited.
 
+## Face check, stage 5: complete except for the Amazon key (2027-01-02)
+Branch `face-check`, not merged, pushed or deployed.
+- Done: migration `0009`, a face check switch on each outlet (off, record only, on), Results on the Face photos page, the match level in Settings, and `app.cli check-face-key`.
+- The 170 backend tests that this touches pass, 21 of them new. The owner asked not to run the whole suite; all 403 passed just before this stage. Both builds pass. A made-up picture was stored in, read from and deleted from the real Cloudinary account.
+- Checked in a browser on a temporary database with a stand-in for Amazon: the switch, the note while Amazon is not connected, record only, a review, the results, the level, and the retry once on. The employee screens that came from `main` open.
+- Not tried: the real Amazon service, real faces, and a real phone.
+- To go live, in this order: migrations `0007` to `0009` on `trial`, merge and push, deploy the backend, then the website, then the new Android build. Check-in fails if the backend goes first.
+- Then the owner: the AWS account, its opt-out, the two keys on Render, a legal read of the notice, and the trial. Steps: docs/DEPLOYMENT.md part 6.
+
 ## Face check, stages 3 and 4 (2027-01-02)
 Same branch, `face-check`. Not merged, pushed or deployed.
 - Done: migration `0008`, comparison at check-in (`services/face_checks.py`, `services/face_match.py`), two more tries, alerts, and the admin's side by side photos with Same person / Different person and a Face check filter in Attendance.
-- It is off until `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` are set, and then on for everyone. Stage 5 adds the switch per outlet and the record-only trial, so do not set the keys on the live service before that.
+- It is off until `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` are set, and then on for everyone. Stage 5 above replaces this.
 - Took in `main` (short time deduction) on 2027-01-02 and renumbered these migrations to follow its `0006`. All 403 backend tests pass together and both builds pass. Screens were not opened again after this. The check-in time now affects pay, so the 10-minute rule for retakes does too.
 - Before taking in `main`: all 396 backend tests pass (all 35 files), 25 of them new. Both builds pass.
 - Checked in a browser with the real backend on a temporary database and a stand-in for Amazon: two refusals with advice, the third accepted, the alert, both photos, the decision. Phone and computer width.
 - Not tried: the real Amazon service, real faces, and reading a face photo back from Cloudinary.
 - Migrations `0007` and `0008` must be applied to `trial` before the backend deploy, or check-in itself fails.
-- Next: stage 5. Before real photos go to Amazon: docs/DEPLOYMENT.md part 6, and a legal read of the notice.
+- Before real photos go to Amazon: docs/DEPLOYMENT.md part 6, and a legal read of the notice.
 
 ## Face check, stages 1 and 2 (2027-01-01)
 On branch `face-check`, not merged, pushed or deployed. The owner approved the plan: Amazon Rekognition (`boto3`), two more tries, then accept and alert.

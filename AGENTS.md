@@ -69,6 +69,7 @@ Created in Phase 1. Correct this list if any command changes.
 | Task | Command |
 | --- | --- |
 | Apply migrations | `cd backend && uv run alembic upgrade head` |
+| Try the Amazon key for face checks | `cd backend && uv run python -m app.cli check-face-key` |
 | Create the first admin | `cd backend && uv run python -m app.cli create-admin` |
 | Run backend | `cd backend && uv run uvicorn app.main:app --reload` |
 | Test backend | `cd backend && uv run pytest` |

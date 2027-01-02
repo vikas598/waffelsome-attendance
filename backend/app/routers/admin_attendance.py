@@ -24,7 +24,7 @@ def list_attendance(
     outlet_id: int | None = None,
     employee_id: int | None = None,
     status: SessionStatus | None = None,
-    face: Literal["to_review", "not_matched", "not_checked"] | None = None,
+    face: Literal["to_review", "matched", "not_matched", "not_checked"] | None = None,
     page: Annotated[int, Query(ge=1, le=1000)] = 1,
 ) -> AdminAttendanceOut:
     return attendance_admin.records(

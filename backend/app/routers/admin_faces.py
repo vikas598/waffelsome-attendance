@@ -3,8 +3,10 @@ from fastapi import APIRouter, Depends
 from app.core.auth import AdminUser, SessionDep, require_admin
 from app.schemas.common import Message
 from app.schemas.employees import RejectIn
-from app.schemas.faces import AdminFacePhotoOut
+from app.schemas.faces import AdminFacePhotoOut, FaceResultsOut
+from app.services import face_checks
 from app.services import face_photos as service
+from app.services.face_match import FaceMatcherDep
 from app.services.photos import OptionalPhotoStoreDep
 
 router = APIRouter(
@@ -17,6 +19,11 @@ def list_face_photos(
     session: SessionDep, photos: OptionalPhotoStoreDep, show: service.Show = "pending"
 ) -> list[AdminFacePhotoOut]:
     return service.admin_list(session, photos, show)
+
+
+@router.get("/results")
+def results(session: SessionDep, matcher: FaceMatcherDep) -> FaceResultsOut:
+    return face_checks.results(session, matcher)
 
 
 @router.post("/{face_id}/approve")

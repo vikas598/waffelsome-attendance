@@ -11,6 +11,7 @@ EDITABLE = (
     "max_leaves_per_outlet",
     "payroll_divisor",
     "media_retention_days",
+    "face_match_pct",
 )
 
 

@@ -105,7 +105,7 @@ Rules that two people could break at the same moment are enforced by the databas
 | Missed checkout | An open session older than 14 hours becomes `incomplete`. This runs in the job and again at check-in, so a late job never blocks anyone | Service |
 | Outlet for the day | Temporary assignment first, then home outlet | Service |
 | Any outlet | With `employee_profiles.any_outlet`, check-in and checkout count at any active outlet. The session keeps both outlets; shift and leave follow the outlet for the day | Service |
-| Face check | After the location and before the upload, the photo is compared with the approved face photo. Two more tries, counted on the server, then accepted with an alert. No answer from Amazon, or no approved photo, is "not checked". Off until both AWS keys are set. The limit is `app_settings.face_match_pct` | Service |
+| Face check | After the location and before the upload, the photo is compared with the approved face photo. Two more tries, counted on the server, then accepted with an alert. No answer from Amazon, or no approved photo, is "not checked". `outlets.face_check` is `off`, `record` (one comparison, no retry, no alert) or `on`. Nothing is compared until both AWS keys are set. The limit is `app_settings.face_match_pct` | Service |
 | Shift for the day | Employee setting, then outlet, then default. Copied onto the session at check-in | Service |
 | Daily colour | Red under 75% of required minutes, orange under 100%, green from 100% | Service |
 | Absent | A finished day from the joining date onwards with no session and no approved leave | Service |
@@ -179,11 +179,12 @@ All paths start with `/api/v1`. Employee routes take the employee from the token
 
 | Method | Path | Purpose |
 | --- | --- | --- |
-| GET | `/admin/attendance?from=&to=` | Filter by outlet, employee, date, status and face result (`face=to_review`, `not_matched`, `not_checked`). Today unless dates are given, up to 31 days, 100 rows a `page`. Never returns coordinates |
+| GET | `/admin/attendance?from=&to=` | Filter by outlet, employee, date, status and face result (`face=to_review`, `matched`, `not_matched`, `not_checked`). Today unless dates are given, up to 31 days, 100 rows a `page`. Never returns coordinates |
 | GET | `/admin/attendance/calendar?employee_id=&month=2026-12` | The same for one employee |
 | GET | `/admin/attendance/{id}/photo` | Links to the check-in photo and the face photo it was compared with. They expire after 5 minutes |
 | POST | `/admin/attendance/{id}/face-review` | `same_person` true or false. Changes nothing else |
 | GET | `/admin/face-photos?show=pending` | Face photos `pending` or `approved`, or the active employees with none (`missing`) |
+| GET | `/admin/face-photos/results` | Counts per outlet for as long as photos are kept, and whether Amazon is connected |
 | POST | `/admin/face-photos/{id}/approve` | Use this photo for face checks |
 | POST | `/admin/face-photos/{id}/reject` | Delete it and ask for a new one, with a reason. Works on an approved one too |
 | GET | `/admin/corrections?status=pending` | Requests with reasons. With `employee_id`, that person's requests whatever their status |

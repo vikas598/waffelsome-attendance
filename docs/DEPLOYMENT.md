@@ -95,13 +95,23 @@ python -c "import secrets; print(secrets.token_urlsafe(48))"
 In the app, **Settings**, then **Sheet sync**, shows what is waiting or has failed.
 
 ## 6. Face checking
-Off until both keys below are set on `wafflesome-api`. It then applies to every outlet, so wait for the switch per outlet and the trial (docs/PROGRESS.md) before setting them on the live service.
+Nothing is compared until both keys below are set on `wafflesome-api` and an outlet has its face check on or set to record only.
 
 1. In AWS, make a user with no console access and one policy that allows only `rekognition:CompareFaces`. Create an access key for it.
 2. Turn on the AI services opt-out policy in AWS Organizations before any real photo is sent. Without it Amazon may keep photos to improve its services.
 3. Put the key in `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`. The region is Mumbai (`ap-south-1`) unless `AWS_REGION` says otherwise.
 
-To turn it off, clear either key. Check-in goes on without it.
+4. To try the key from your computer, put both in `.env` and run `cd backend && uv run python -m app.cli check-face-key`. It sends a made-up picture, never a person's photo.
+
+Then the trial:
+
+1. Ask the staff of one outlet to send their face photo, and approve them.
+2. Set that outlet's face check to **Record only**. Staff notice nothing.
+3. Each day for a week or two, open Attendance, choose Face check, and say Same person or Different person. Look at some that matched too.
+4. Open Face photos > Results. The match level belongs above the highest different person and below the lowest same person. Change it in Settings.
+5. Set the outlet to **On**, then do the next one.
+
+To turn it off everywhere, clear either key. Check-in goes on without it.
 
 ## Updating the deployed app
 1. Push to GitHub.

@@ -1,18 +1,20 @@
 """Is the person checking in the one in the approved face photo?
 
 A mismatch can be tried again twice. After that the check-in is accepted and the admins are told,
-so a wrong answer never stops anyone starting work.
+so a wrong answer never stops anyone starting work. Each outlet has it off, on, or recorded only:
+then the first answer is kept for the admins and the employee notices nothing.
 """
 
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
+from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
-from app.models import AppSettings, AttendanceSession, FacePhoto, FaceTries, User
-from app.models.enums import FaceResult, RequestStatus
+from app.models import AppSettings, AttendanceSession, FacePhoto, FaceTries, Outlet, User
+from app.models.enums import FaceCheckMode, FaceResult, RequestStatus
 from app.services import audit, clock
 from app.services.face_match import Comparison, FaceMatcher
 from app.services.photos import PhotoStore
@@ -24,7 +26,7 @@ RETAKES_LAST = timedelta(minutes=10)
 
 @dataclass(frozen=True)
 class Check:
-    # Null when face checking is not set up.
+    # Null when faces are not checked at the outlet, or Amazon is not set up.
     result: FaceResult | None
     similarity: float | None
     face_photo_id: int | None
@@ -56,6 +58,7 @@ def check(
     session: Session,
     photos: PhotoStore,
     matcher: FaceMatcher | None,
+    mode: FaceCheckMode,
     *,
     employee_id: int,
     day: date,
@@ -66,7 +69,7 @@ def check(
 
     Commits, so that no connection is held while Amazon answers.
     """
-    if matcher is None:
+    if matcher is None or mode == FaceCheckMode.OFF:
         return Check(None, None, None, now)
     face = session.scalar(
         select(FacePhoto).where(
@@ -86,6 +89,10 @@ def check(
         result = FaceResult.MATCHED
     else:
         result = FaceResult.NOT_MATCHED
+    if mode == FaceCheckMode.RECORD:
+        return Check(result, similarity, face_id, now)
+
+    if result == FaceResult.NOT_MATCHED:
         left = TRIES - _add_try(session, employee_id, day, now)
         if left > 0:
             times = "1 more time" if left == 1 else f"{left} more times"
@@ -126,3 +133,55 @@ def review(session: Session, *, actor_id: int, session_id: int, same_person: boo
         },
     )
     session.commit()
+
+
+def results(session: Session, matcher: FaceMatcher | None) -> dict[str, Any]:
+    """How the matching has done at each outlet, for as long as check-in photos are kept."""
+    settings = session.get_one(AppSettings, 1)
+    since = clock.today(session) - timedelta(days=settings.media_retention_days)
+    day = AttendanceSession
+    matched = day.face_result == FaceResult.MATCHED
+    not_matched = day.face_result == FaceResult.NOT_MATCHED
+    counts = {
+        "matched": matched,
+        "not_matched": not_matched,
+        "not_checked": day.face_result == FaceResult.NOT_CHECKED,
+        "to_review": and_(not_matched, day.face_same_person.is_(None)),
+        "wrongly_matched": and_(matched, day.face_same_person.is_(False)),
+        "wrongly_not_matched": and_(not_matched, day.face_same_person.is_(True)),
+    }
+    recent = and_(day.attendance_date >= since, day.face_result.is_not(None))
+    rows = session.execute(
+        select(
+            Outlet.id,
+            Outlet.name,
+            Outlet.face_check,
+            *(func.count(day.id).filter(which).label(name) for name, which in counts.items()),
+        )
+        .outerjoin(day, and_(day.outlet_id == Outlet.id, recent))
+        .group_by(Outlet.id)
+        .having(or_(func.count(day.id) > 0, Outlet.face_check != FaceCheckMode.OFF))
+        .order_by(func.lower(Outlet.name))
+    )
+    lowest_same, highest_different = session.execute(
+        select(
+            func.min(day.face_similarity).filter(day.face_same_person.is_(True)),
+            func.max(day.face_similarity).filter(day.face_same_person.is_(False)),
+        ).where(recent)
+    ).one()
+    return {
+        "connected": matcher is not None,
+        "days": settings.media_retention_days,
+        "match_pct": settings.face_match_pct,
+        "lowest_same": lowest_same,
+        "highest_different": highest_different,
+        "outlets": [
+            {
+                "outlet_id": row.id,
+                "outlet_name": row.name,
+                "face_check": row.face_check,
+                **{name: getattr(row, name) for name in counts},
+            }
+            for row in rows
+        ],
+    }

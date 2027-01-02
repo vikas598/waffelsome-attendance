@@ -7,6 +7,7 @@ import { useAction, useLoad } from "../components/hooks";
 import Loader from "../components/Loader";
 import { Button, Field, FilterChip, LIST, Notice, PageTitle, ROW } from "../components/ui";
 import { formatDateTime } from "../employee/format";
+import FaceResults from "./FaceResults";
 
 type Show = "pending" | "approved" | "missing";
 
@@ -118,27 +119,33 @@ function Faces({ show }: { show: Show }) {
 
 export default function FacePhotosPage() {
   const [search, setSearch] = useSearchParams();
+  const results = search.get("show") === "results";
   const show = FILTERS.find((filter) => filter.show === search.get("show"))?.show ?? "pending";
 
   return (
     <>
       <PageTitle>Face photos</PageTitle>
-      <p>
-        Approve a photo only if you know this person and their whole face is clear. Check-ins will be
-        compared with it.
-      </p>
+      {!results && (
+        <p>
+          Approve a photo only if you know this person and their whole face is clear. Check-ins are
+          compared with it.
+        </p>
+      )}
       <div className="flex flex-wrap gap-2" role="group" aria-label="Filter face photos">
         {FILTERS.map((filter) => (
           <FilterChip
             key={filter.show}
-            pressed={filter.show === show}
+            pressed={!results && filter.show === show}
             onClick={() => setSearch({ show: filter.show })}
           >
             {filter.label}
           </FilterChip>
         ))}
+        <FilterChip pressed={results} onClick={() => setSearch({ show: "results" })}>
+          Results
+        </FilterChip>
       </div>
-      <Faces key={show} show={show} />
+      {results ? <FaceResults /> : <Faces key={show} show={show} />}
     </>
   );
 }

@@ -31,7 +31,7 @@ services:
         sync: false
       - key: JOBS_SECRET
         sync: false
-      # Setting both turns face checking on for everyone: docs/DEPLOYMENT.md.
+      # Face checking needs both, and a switch on each outlet: docs/DEPLOYMENT.md, part 6.
       - key: AWS_ACCESS_KEY_ID
         sync: false
       - key: AWS_SECRET_ACCESS_KEY

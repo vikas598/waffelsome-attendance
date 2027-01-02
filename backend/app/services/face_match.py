@@ -80,10 +80,14 @@ def _rekognition(key_id: str, secret: str, region: str) -> Rekognition:
 def get_face_matcher() -> FaceMatcher | None:
     """None until both keys are set, and then no check-in is compared."""
     settings = get_settings()
-    key_id, secret = settings.aws_access_key_id, settings.aws_secret_access_key
-    if not (key_id and key_id.get_secret_value() and secret and secret.get_secret_value()):
+    # A pasted key often brings a space or a new line with it.
+    key_id, secret = (
+        value.get_secret_value().strip() if value else ""
+        for value in (settings.aws_access_key_id, settings.aws_secret_access_key)
+    )
+    if not (key_id and secret):
         return None
-    return _rekognition(key_id.get_secret_value(), secret.get_secret_value(), settings.aws_region)
+    return _rekognition(key_id, secret, settings.aws_region)
 
 
 FaceMatcherDep = Annotated[FaceMatcher | None, Depends(get_face_matcher)]

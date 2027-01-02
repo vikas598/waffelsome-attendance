@@ -37,6 +37,28 @@ export type AdminFacePhoto = {
   decided_at: string | null;
 };
 
+/** "record" keeps the results for admins and changes nothing for staff. */
+export type FaceCheckMode = "off" | "record" | "on";
+
+export type FaceResults = {
+  connected: boolean;
+  days: number;
+  match_pct: number;
+  lowest_same: number | null;
+  highest_different: number | null;
+  outlets: {
+    outlet_id: number;
+    outlet_name: string;
+    face_check: FaceCheckMode;
+    matched: number;
+    not_matched: number;
+    not_checked: number;
+    to_review: number;
+    wrongly_matched: number;
+    wrongly_not_matched: number;
+  }[];
+};
+
 export type Outlet = {
   id: number;
   name: string;
@@ -46,6 +68,7 @@ export type Outlet = {
   radius_m: number;
   shift_policy_id: number | null;
   is_active: boolean;
+  face_check: FaceCheckMode;
   employee_count: number;
 };
 
@@ -326,6 +349,7 @@ export type Settings = {
   max_leaves_per_outlet: number;
   payroll_divisor: number;
   media_retention_days: number;
+  face_match_pct: number;
 };
 
 export type SyncJob = {

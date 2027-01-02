@@ -4,6 +4,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 import pytest
+import requests
 from botocore.exceptions import ConnectTimeoutError
 from botocore.stub import Stubber
 from fastapi.testclient import TestClient
@@ -14,6 +15,7 @@ from app.core.config import get_settings
 from app.main import app
 from app.models import AppSettings, AttendanceSession, AuditLog, FacePhoto, Notification
 from app.services.face_match import Comparison, Rekognition, get_face_matcher
+from app.services.photos import CloudinaryPhotos
 from tests.helpers import JPEG, FakePhotos, SetTime, Staff, check_in, check_out
 
 FACE = "/api/v1/me/face-photo"
@@ -38,6 +40,15 @@ def use(*answers: Comparison | None) -> FakeMatcher:
     matcher = FakeMatcher(*answers)
     app.dependency_overrides[get_face_matcher] = lambda: matcher
     return matcher
+
+
+@pytest.fixture
+def staff(client: TestClient, staff: Staff) -> Staff:
+    """Their outlet checks faces."""
+    url = f"/api/v1/admin/outlets/{staff.outlet_id}"
+    changed = client.patch(url, headers=staff.admin, json={"face_check": "on"})
+    assert changed.status_code == 200, changed.text
+    return staff
 
 
 @pytest.fixture
@@ -369,3 +380,47 @@ def test_both_keys_are_needed(monkeypatch: pytest.MonkeyPatch) -> None:
     assert get_face_matcher() is not None
     monkeypatch.undo()
     get_settings.cache_clear()
+
+
+# Reading the approved photo back from storage
+
+
+class Reply:
+    def __init__(self, status: int) -> None:
+        self.status_code, self.content = status, b"picture"
+
+    def raise_for_status(self) -> None:
+        if self.status_code >= 400:
+            raise requests.HTTPError("404 for https://private-link.test")
+
+
+def read_photo(monkeypatch: pytest.MonkeyPatch, get: object) -> bytes | None:
+    monkeypatch.setattr(requests, "get", get)
+    return CloudinaryPhotos("cloudinary://key:secret@test-cloud").read("wafflesome/face/one")
+
+
+def test_a_stored_photo_is_read_through_a_signed_link(monkeypatch: pytest.MonkeyPatch) -> None:
+    asked: list[tuple[str, object]] = []
+
+    def get(url: str, timeout: object) -> Reply:
+        asked.append((url, timeout))
+        return Reply(200)
+
+    assert read_photo(monkeypatch, get) == b"picture"
+    ((url, timeout),) = asked
+    assert "signature=" in url
+    assert timeout
+
+
+@pytest.mark.parametrize("down", [True, False])
+def test_a_photo_that_cannot_be_read_is_not_an_error(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture, down: bool
+) -> None:
+    def get(url: str, timeout: object) -> Reply:
+        if down:
+            raise requests.ConnectTimeout(f"could not reach {url}")
+        return Reply(404)
+
+    assert read_photo(monkeypatch, get) is None
+    # The link opens the photo, so it must stay out of the log.
+    assert "https://" not in caplog.text

@@ -379,6 +379,7 @@ function Everyone({
           <option value="">Any result</option>
           <option value="to_review">Waiting for review</option>
           <option value="not_matched">Not matched</option>
+          <option value="matched">Matched</option>
           <option value="not_checked">Not checked</option>
         </Select>
       </div>

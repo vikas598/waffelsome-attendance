@@ -12,6 +12,7 @@ CREATE TYPE session_source    AS ENUM ('app', 'correction');
 CREATE TYPE correction_type   AS ENUM ('missed_checkin', 'missed_checkout');
 CREATE TYPE request_status    AS ENUM ('pending', 'approved', 'rejected', 'cancelled');
 CREATE TYPE face_result       AS ENUM ('matched', 'not_matched', 'not_checked');
+CREATE TYPE face_check_mode   AS ENUM ('off', 'record', 'on');
 CREATE TYPE sync_status       AS ENUM ('pending', 'synced', 'failed');
 
 -- One row of company-wide settings
@@ -70,7 +71,8 @@ CREATE TABLE outlets (
     is_active        BOOLEAN       NOT NULL DEFAULT TRUE,
     created_by       BIGINT        NOT NULL REFERENCES users(id),
     created_at       TIMESTAMPTZ   NOT NULL DEFAULT now(),
-    updated_at       TIMESTAMPTZ   NOT NULL DEFAULT now()
+    updated_at       TIMESTAMPTZ   NOT NULL DEFAULT now(),
+    face_check       face_check_mode NOT NULL DEFAULT 'off'  -- 'record' keeps results without telling staff
 );
 CREATE UNIQUE INDEX uq_outlets_name ON outlets (lower(name));
 
